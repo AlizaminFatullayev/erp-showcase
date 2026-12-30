@@ -6,6 +6,8 @@ export const plex = localFont({
   weight: "100 700",
   variable: "--font-plex",
   display: "swap",
+  // Metric-matched fallbacks are declared in globals.css, one per width.
+  adjustFontFallback: false,
   declarations: [{ prop: "font-stretch", value: "85% 100%" }],
 });
 

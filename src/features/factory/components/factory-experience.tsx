@@ -139,9 +139,9 @@ function Explorer({ explore }: { explore: Content["home"]["explore"] }) {
             <h2 id="explore-title" className="subtitle max-w-[20rem] lg:text-[2rem] lg:leading-[1.05]">
               {explore.title}
             </h2>
-            <p className="mt-3 text-[0.95rem] leading-snug text-soft max-lg:hidden">{explore.text}</p>
+            <p className="mt-3 text-[0.95rem] leading-snug text-soft max-lg:hidden [@media(max-height:820px)]:hidden">{explore.text}</p>
           </div>
-          <ZoneIndex className="pointer-events-auto mt-5 max-lg:hidden" />
+          <ZoneIndex className="pointer-events-auto mt-5 max-lg:hidden [@media(max-height:820px)]:mt-3" />
         </div>
         <div className="flex items-end justify-center max-lg:hidden">
           <CameraControls />

@@ -36,6 +36,7 @@ export function IndustryGrid({ industries, wide = false }: { industries: Content
     <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-y-14">
       {industries.map((i, n) => {
         const banner = n === 7 && !wide;
+        const Heading = wide ? "h2" : "h3";
         return (
           <li key={i.slug} className={wide ? "lg:col-span-6" : spans[n]}>
             <Link href={`/industries/${i.slug}`} className={`group block ${banner ? "lg:grid lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-8" : ""}`}>
@@ -49,7 +50,7 @@ export function IndustryGrid({ industries, wide = false }: { industries: Content
                 />
               </div>
               <div>
-                <h3 className="subtitle mt-4 transition-colors group-hover:text-lime">{i.name}</h3>
+                <Heading className="subtitle mt-4 transition-colors group-hover:text-lime">{i.name}</Heading>
                 <p className="mt-1.5 max-w-[48ch] text-soft">{i.summary}</p>
                 <p className="note mt-2">{i.challenges.slice(0, 3).map((c) => c.title).join(", ")}</p>
               </div>

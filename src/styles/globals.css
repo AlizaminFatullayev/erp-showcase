@@ -1,5 +1,37 @@
 @import "tailwindcss";
 
+/* System fonts scaled to IBM Plex Sans, so text keeps its place when the web font arrives. */
+@font-face {
+  font-family: "Plex Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 100 500;
+  font-stretch: 100%;
+  size-adjust: 100.6%;
+  ascent-override: 101.9%;
+  descent-override: 27.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 600 700;
+  font-stretch: 100%;
+  size-adjust: 102.0%;
+  ascent-override: 100.5%;
+  descent-override: 27.0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 100 700;
+  font-stretch: 85%;
+  size-adjust: 91.2%;
+  ascent-override: 112.4%;
+  descent-override: 30.2%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-ink: #090a0b;
   --color-ground: #111416;
@@ -17,7 +49,7 @@
   --color-signal: #6fa8c4;
   --color-fault: #e5806c;
 
-  --font-sans: var(--font-plex-ext), var(--font-plex), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-plex-ext), var(--font-plex), "Plex Fallback", "Helvetica Neue", Arial, sans-serif;
 
   --breakpoint-xs: 26rem;
   --ease-precise: cubic-bezier(0.22, 0.7, 0.2, 1);

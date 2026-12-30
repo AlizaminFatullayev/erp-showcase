@@ -30,7 +30,7 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
     <section aria-label={text.label} className="border border-edge bg-ground">
       <p className="border-b border-edge px-4 py-3 text-sm text-soft sm:px-6">{text.hint}</p>
       <div className="grid lg:grid-cols-[1.7fr_1fr]">
-        <div className="border-edge lg:border-r">
+        <div className="min-w-0 border-edge lg:border-r">
           <div className="p-4 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-semibold">{text.schedule}</h3>
@@ -114,7 +114,7 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
             </table>
           </div>
         </div>
-        <div className="divide-y divide-edge max-lg:border-t max-lg:border-edge">
+        <div className="min-w-0 divide-y divide-edge max-lg:border-t max-lg:border-edge">
           <div className="p-4 sm:p-6">
             <h3 className="font-semibold">{text.load}</h3>
             <ul className="mt-4 space-y-2.5">

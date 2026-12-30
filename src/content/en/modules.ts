@@ -57,7 +57,7 @@ export const modules: ModuleContent[] = [
   {
     slug: "inventory",
     name: "Inventory and Warehouse Management",
-    seoTitle: "Inventory management software and warehouse management system (WMS)",
+    seoTitle: "Inventory and warehouse management system (WMS)",
     seoDescription:
       "Control stock by warehouse, bin, batch and serial number. Barcode receipts, transfers, reorder rules and valuation in one manufacturing ERP.",
     headline: "Know what you have, where it stands and which batch it came from.",

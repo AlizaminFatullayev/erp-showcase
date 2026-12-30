@@ -9,7 +9,7 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   email: "[contact e-mail]",
   phone: "[phone number]",
-  address: "[office address], Baku, Azerbaijan",
+  address: "[office address]",
   social: [
     { label: "LinkedIn", href: null as string | null },
     { label: "YouTube", href: null as string | null },

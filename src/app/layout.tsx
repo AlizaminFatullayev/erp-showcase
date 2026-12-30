@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang={defaultLocale} data-scroll-behavior="smooth" className={`${plex.variable} ${plexExt.variable}`}>
       <body>
-        <a href="#main" className="btn btn-primary fixed top-3 left-3 z-[80] -translate-y-24 focus:translate-y-0">
+        <a href="#main" data-behind-inspection className="btn btn-primary fixed top-3 left-3 z-[80] -translate-y-24 focus:translate-y-0">
           {content.ui.skip}
         </a>
         <SiteHeader text={content.ui.nav} />
