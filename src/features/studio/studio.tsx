@@ -21,6 +21,7 @@ const ready = () => {
 export function Studio({ vignette, machine, embedded }: { vignette?: string; machine?: MachineSlug; embedded: boolean }) {
   useEffect(() => {
     Object.assign(window, { studio: { machineStore: useMachineStore, machineMotion, store: useFactoryStore, stageMotion, hotspotElements, partAnchors, zones } });
+    void import("./cine").then((m) => Object.assign(window, { cineShot: m.cineShot }));
   }, []);
   return (
     <div className="fixed inset-0 z-[90] bg-ink">

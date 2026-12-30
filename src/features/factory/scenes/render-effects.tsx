@@ -41,6 +41,7 @@ function FloorMirror({ height, scale }: { height: number; scale: number }) {
   useFrame(({ camera: view }) => {
     const { target, camera, flip, plane, clip, q } = kit;
     const eye = view as THREE.PerspectiveCamera;
+    cine()?.pose(eye);
     eye.updateMatrixWorld();
     // Mirror the eye in the floor. The extra x flip keeps triangle winding intact.
     flip.set(1, 0, 0, 0, 0, -1, 0, 2 * height, 0, 0, 1, 0, 0, 0, 0, 1);
@@ -78,6 +79,9 @@ function FloorMirror({ height, scale }: { height: number; scale: number }) {
   }, 0.5);
   return null;
 }
+
+/** Set by the studio's cinematic stills renderer (development only). */
+const cine = () => (globalThis as { __cine?: { pose: (c: THREE.PerspectiveCamera) => void; draw: () => void } }).__cine;
 
 const UP = new THREE.Vector3(0, 1, 0);
 const FLIP_X = new THREE.Matrix4().makeScale(-1, 1, 1);
@@ -125,6 +129,6 @@ export function RenderEffects({ mirror = 0, mirrorScale = 0.6, bloom = 0.26, thr
   }, [composer, bloom]);
 
   // A positive priority hands drawing over from React Three Fiber to the composer.
-  useFrame((_, delta) => composer.render(delta), 1);
+  useFrame((_, delta) => (cine() ? cine()!.draw() : composer.render(delta)), 1);
   return mirrorScale === 0 ? null : <FloorMirror height={mirror} scale={mirrorScale} />;
 }
