@@ -87,7 +87,7 @@ export function FactoryStage({ only }: { only?: ZoneId }) {
               <picture>
                 <source media="(max-width: 767px)" srcSet="/images/hero-tall.webp" />
                 {/* Art-directed and already sized; next/image would preload both crops. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src="/images/hero-wide.webp" alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
               </picture>
             )}

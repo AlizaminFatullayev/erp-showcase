@@ -9,6 +9,18 @@ import type { ZoneId } from "../types";
 import { CameraControls } from "./camera-controls";
 import { ExplodeToggle, PartExplorer } from "./part-explorer";
 
+/** Holds the page still without letting it shift by the width of the scrollbar. */
+function lockPageScroll() {
+  const { style, clientWidth } = document.documentElement;
+  const bar = window.innerWidth - clientWidth;
+  style.overflow = "hidden";
+  style.paddingRight = `${bar}px`;
+  return () => {
+    style.overflow = "";
+    style.paddingRight = "";
+  };
+}
+
 /** Full-screen interface around a single area. The page behind it is inert until it closes. */
 export function InspectionOverlay({ zone: id }: { zone: ZoneId }) {
   const { ui, zones: text } = useFactoryText();
@@ -25,10 +37,7 @@ export function InspectionOverlay({ zone: id }: { zone: ZoneId }) {
   useEffect(() => {
     const behind = document.querySelectorAll<HTMLElement>("[data-behind-inspection]");
     behind.forEach((el) => (el.inert = true));
-    const root = document.documentElement;
-    const bar = window.innerWidth - root.clientWidth;
-    root.style.overflow = "hidden";
-    root.style.paddingRight = `${bar}px`;
+    const release = lockPageScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const s = useFactoryStore.getState();
@@ -38,8 +47,7 @@ export function InspectionOverlay({ zone: id }: { zone: ZoneId }) {
     window.addEventListener("keydown", onKey);
     return () => {
       behind.forEach((el) => (el.inert = false));
-      root.style.overflow = "";
-      root.style.paddingRight = "";
+      release();
       window.removeEventListener("keydown", onKey);
       requestAnimationFrame(() => document.getElementById("inspect-area")?.focus({ preventScroll: true }));
     };

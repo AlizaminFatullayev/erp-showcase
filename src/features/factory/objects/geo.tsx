@@ -12,11 +12,11 @@ export function useBuilt(build: BuildFn) {
   const { quality } = useStage();
   const detail = quality === "high";
   // Build functions are module-level or depend only on quality, so once is enough.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const built = useMemo(() => {
     const b = new Builder(detail);
     build(b);
     return b.build(propBounds(detail));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail]);
   useEffect(() => () => built.meshes.forEach((m) => m.geometry.dispose()), [built]);
   return built;
