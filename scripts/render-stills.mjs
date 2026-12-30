@@ -19,6 +19,8 @@ async function open(query, width, height) {
   await page.goto(`${base}/studio${query}`);
   await page.addStyleTag({ content: "nextjs-portal{display:none}" });
   await page.waitForSelector("canvas");
+  // vignettes have no loading phase
+  if (!query.includes("vignette")) await page.waitForSelector("html[data-studio=ready]", { state: "attached", timeout: 90_000 });
   await page.waitForTimeout(3500);
   return page;
 }
@@ -59,7 +61,7 @@ async function factory() {
     }, keys);
 
   await page.evaluate(() => {
-    window.studio.stageMotion.roof = 1;
+    window.studio.stageMotion.hero = window.studio.stageMotion.roof = 1;
     window.studio.store.setState({ phase: "explore" });
   });
   await save(page, "factory-overview", 78);
@@ -75,7 +77,7 @@ async function factory() {
 
   const dusk = await open("", 1920, 1200);
   await dusk.evaluate(() => {
-    window.studio.stageMotion.roof = 1;
+    window.studio.stageMotion.hero = window.studio.stageMotion.roof = 1;
     window.studio.store.setState({ phase: "explore" });
     window.studio.store.getState().select("factory.shipping");
   });

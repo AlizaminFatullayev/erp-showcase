@@ -56,7 +56,9 @@ function Assembly({ node }: { node: MachineNode }) {
       <MaterialsCtx value={l.materials}>
         <Meshes built={built} />
       </MaterialsCtx>
-      {(node.shell || all) && <HoloMeshes built={built} materials={l.holo} />}
+      <group visible={!!node.shell || all}>
+        <HoloMeshes built={built} materials={l.holo} />
+      </group>
       {!node.shell && (
         <mesh
           visible={false}
@@ -145,7 +147,7 @@ export function Subject({ model, anchors }: { model: MachineModel; anchors: Anch
   }, [view, invalidate, reducedMotion]);
 
   useEffect(() => {
-    const tween = gsap.to(machineMotion, { explode: exploded ? 1 : 0, duration: reducedMotion ? 0 : 1.6, ease: "power3.inOut", onUpdate: invalidate });
+    const tween = gsap.to(machineMotion, { explode: exploded ? 1 : 0, duration: reducedMotion ? 0 : 1.6, ease: "expo.inOut", onUpdate: invalidate });
     return () => {
       tween.kill();
     };

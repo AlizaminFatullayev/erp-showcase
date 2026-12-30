@@ -13,6 +13,9 @@ import { forklift } from "./equipment";
 import { Geo, noRaycast } from "./geo";
 import { getProp } from "./props";
 
+/** Marks everything below as in motion, so it is never merged into scenery. */
+export const MOVING = { moving: true };
+
 /** Runs with machine time. Only called on frames that are being drawn anyway. */
 export function useMachine(fn: (t: number) => void) {
   useFrame(() => fn(factoryClock.t));
@@ -84,6 +87,7 @@ export function ConveyorItems({
       castShadow
       receiveShadow
       frustumCulled={false}
+      userData={MOVING}
       raycast={noRaycast}
     />
   ));
@@ -96,7 +100,7 @@ export function Stroke({ travel, period = 4, phase = 0, children }: { travel: nu
     const c = (t / period + phase) % 1;
     ref.current!.position.y = -travel * smooth(c < 0.35 ? c / 0.2 : 1 - (c - 0.45) / 0.35);
   });
-  return <group ref={ref}>{children}</group>;
+  return <group ref={ref} userData={MOVING}>{children}</group>;
 }
 
 export function Spin({ axis = "y", speed = 1, position, children }: { axis?: "x" | "y" | "z"; speed?: number; position?: Vec3; children: ReactNode }) {
@@ -105,7 +109,7 @@ export function Spin({ axis = "y", speed = 1, position, children }: { axis?: "x"
     ref.current!.rotation[axis] = t * speed;
   });
   return (
-    <group ref={ref} position={position}>
+    <group ref={ref} position={position} userData={MOVING}>
       {children}
     </group>
   );
@@ -117,7 +121,7 @@ export function Shuttle({ axis, travel, period, phase = 0, children }: { axis: "
   useMachine((t) => {
     ref.current!.position[axis] = Math.sin((t / period + phase) * Math.PI * 2) * travel;
   });
-  return <group ref={ref}>{children}</group>;
+  return <group ref={ref} userData={MOVING}>{children}</group>;
 }
 
 const loadedTruck: BuildFn = (b) => forklift(b, "pallet-cartons");
@@ -133,7 +137,7 @@ export function Forklift({ position, rotation = 0, travel = 4, period = 14, phas
   });
   return (
     <group position={position} rotation-y={rotation}>
-      <group ref={ref}>
+      <group ref={ref} userData={MOVING}>
         <Geo build={load === "sacks" ? sackTruck : loadedTruck} />
       </group>
     </group>

@@ -34,6 +34,7 @@ export function Meshes({ built, shadows = true }: { built: ReturnType<typeof use
           castShadow={shadows && castsShadow(m.finish)}
           receiveShadow={m.finish !== "emit"}
           raycast={noRaycast}
+          userData={finishTag[m.finish]}
         />
       ))}
       {built.instances.map((i) => (
@@ -81,11 +82,15 @@ function Instances({
       castShadow={shadows && castsShadow(finish)}
       receiveShadow={finish !== "emit"}
       raycast={noRaycast}
+      userData={finishTag[finish]}
     />
   );
 }
 
-const castsShadow = (f: Finish) => f !== "glass" && f !== "emit";
+/** Lets the overview find out which material a mesh belongs to when it merges a zone. */
+const finishTag = Object.fromEntries((["paint", "gloss", "metal", "chrome", "glass", "emit"] as const).map((finish) => [finish, { finish }])) as Record<Finish, { finish: Finish }>;
+
+export const castsShadow = (f: Finish) => f !== "glass" && f !== "emit";
 
 /** Pointer events go to simple hit volumes, never to detailed geometry. */
 export const noRaycast = () => null;

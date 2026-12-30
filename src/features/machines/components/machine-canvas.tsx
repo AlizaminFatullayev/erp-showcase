@@ -1,9 +1,10 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useState } from "react";
-import { PCFShadowMap, type WebGLRenderer } from "three";
-import { Machinery, Ready, ResolutionGuard } from "@/features/factory/components/frame-loop";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PCFShadowMap, type Scene, type WebGLRenderer } from "three";
+import { Boot, Machinery, Pace } from "@/features/factory/components/frame-loop";
+import { tiers } from "@/features/factory/core/tiers";
 import { StageCtx } from "@/features/factory/hooks/use-scope";
 import { disposeProps } from "@/features/factory/objects/props";
 import { RenderEffects } from "@/features/factory/scenes/render-effects";
@@ -33,6 +34,8 @@ export interface MachineCanvasProps {
   quality: Quality;
   reducedMotion: boolean;
   visible: boolean;
+  /** Always draw the full picture. For rendering stills. */
+  fixed?: boolean;
   /** Share of the width covered by the panel on the right. */
   inset: number;
   callouts: boolean;
@@ -40,29 +43,36 @@ export interface MachineCanvasProps {
   onLost: () => void;
 }
 
-export default function MachineCanvas({ slug, quality, reducedMotion, visible, inset, callouts, onReady, onLost }: MachineCanvasProps) {
+export default function MachineCanvas({ slug, quality, reducedMotion, visible, fixed, inset, callouts, onReady, onLost }: MachineCanvasProps) {
   const model = models[slug];
-  const [slow, setSlow] = useState(false);
-  const [guard] = useState(() => () => setSlow(true));
+  const steps = tiers(quality);
+  const [tier, setTier] = useState(0);
+  const [live, setLive] = useState(false);
+  const start = useCallback(() => {
+    setLive(true);
+    onReady();
+  }, [onReady]);
   const [anchors] = useState<Anchors>(() => new Map());
   const stage = useMemo(() => ({ quality, reducedMotion }), [quality, reducedMotion]);
   const playing = useMachineStore((s) => s.playing);
   const pointer = useMachineStore((s) => s.hovered !== null);
-  const rich = quality === "high" && !slow;
+  const step = steps[tier];
+  const rich = quality === "high";
 
   useEffect(() => () => disposeProps(), []);
 
   return (
     <Canvas
-      frameloop="demand"
-      dpr={[1, slow ? 1 : quality === "high" ? 1.75 : 1.5]}
+      frameloop={live ? "demand" : "never"}
+      dpr={[Math.min(1, step.dpr), step.dpr]}
       shadows={quality === "high" ? { type: PCFShadowMap } : false}
-      gl={{ antialias: true, powerPreference: "high-performance", stencil: false }}
+      gl={{ antialias: !rich, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 24, near: 0.1, far: 120, position: [8, 5, 14] }}
       style={{ cursor: pointer ? "pointer" : "grab", touchAction: "pan-y" }}
       aria-hidden
       tabIndex={-1}
-      onCreated={({ gl }: { gl: WebGLRenderer }) => {
+      onCreated={({ gl, scene }: { gl: WebGLRenderer; scene: Scene }) => {
+        scene.userData.composed = rich;
         gl.toneMappingExposure = 1.1;
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
@@ -78,10 +88,10 @@ export default function MachineCanvas({ slug, quality, reducedMotion, visible, i
         <MachineCamera model={model} anchors={anchors} inset={inset} />
         {callouts && <Callouts anchors={anchors} inset={inset} />}
         <StepReporter model={model} />
-        {rich && <RenderEffects mirror={0} mirrorScale={0.5} bloom={0.36} threshold={1.7} />}
-        <Machinery clock={machineMotion} running={visible && playing} quality={quality} idleAfter={40_000} />
-        <ResolutionGuard onSlow={guard} />
-        <Ready onReady={onReady} />
+        {rich && <RenderEffects mirrorScale={step.mirror} bloom={step.bloom ? 0.36 : 0} threshold={1.7} samples={step.samples} />}
+        <Machinery clock={machineMotion} running={live && visible && playing} />
+        <Boot built tier={tier} last={steps.length - 1} fixed={fixed} onTier={setTier} onReady={start} />
+        {live && !fixed && <Pace tier={tier} last={steps.length - 1} onTier={setTier} />}
       </StageCtx>
     </Canvas>
   );

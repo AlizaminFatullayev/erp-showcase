@@ -1,18 +1,19 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { useEffect, useMemo, useState } from "react";
-import { PCFShadowMap, type WebGLRenderer } from "three";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PCFShadowMap, type Scene, type WebGLRenderer } from "three";
 import { useFactoryStore } from "@/store/factory-store";
 import { FactoryCameraController } from "../camera/factory-camera";
 import { factoryClock } from "../core/clock";
+import { tiers } from "../core/tiers";
 import { StageCtx } from "../hooks/use-scope";
 import { HotspotProjector } from "../interactions/hotspot-projector";
 import { disposeProps } from "../objects/props";
 import { RenderEffects } from "../scenes/render-effects";
 import { FactoryScene } from "../scenes/factory-scene";
 import type { Quality, ZoneId } from "../types";
-import { Machinery, Ready, ResolutionGuard } from "./frame-loop";
+import { Boot, Machinery, Pace, Shadows } from "./frame-loop";
 
 export interface FactoryCanvasProps {
   only?: ZoneId;
@@ -20,32 +21,43 @@ export interface FactoryCanvasProps {
   quality: Quality;
   reducedMotion: boolean;
   visible: boolean;
+  /** Always draw the full picture. For rendering stills. */
+  fixed?: boolean;
   onReady: () => void;
   onLost: () => void;
 }
 
-export default function FactoryCanvas({ only, embedded, quality, reducedMotion, visible, onReady, onLost }: FactoryCanvasProps) {
-  const [slow, setSlow] = useState(false);
+export default function FactoryCanvas({ only, embedded, quality, reducedMotion, visible, fixed, onReady, onLost }: FactoryCanvasProps) {
+  const steps = tiers(quality);
+  const [tier, setTier] = useState(0);
+  const [built, setBuilt] = useState(false);
+  const [live, setLive] = useState(false);
   const stage = useMemo(() => ({ quality, reducedMotion, only }), [quality, reducedMotion, only]);
   const pointer = useFactoryStore((s) => s.hovered !== null || s.hoveredPart !== null);
-  const [guard] = useState(() => () => setSlow(true));
+  const inspecting = useFactoryStore((s) => (s.inspecting ? s.selected : null));
+  const onBuilt = useCallback(() => setBuilt(true), []);
+  const start = useCallback(() => {
+    setLive(true);
+    onReady();
+  }, [onReady]);
 
   useEffect(() => () => disposeProps(), []);
 
-  const rich = quality === "high" && !slow;
-  const maxDpr = slow ? 1 : quality === "high" ? 1.75 : 1.4;
+  const step = steps[tier];
+  const rich = quality === "high";
 
   return (
     <Canvas
-      frameloop="demand"
-      dpr={[1, maxDpr]}
+      frameloop={live ? "demand" : "never"}
+      dpr={[Math.min(1, step.dpr), step.dpr]}
       shadows={quality === "high" ? { type: PCFShadowMap } : false}
-      gl={{ antialias: true, powerPreference: "high-performance", stencil: false }}
+      gl={{ antialias: !rich, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 26, near: 1, far: 500, position: [60, 60, 90] }}
       style={{ cursor: pointer ? "pointer" : "grab" }}
       aria-hidden
       tabIndex={-1}
-      onCreated={({ gl }: { gl: WebGLRenderer }) => {
+      onCreated={({ gl, scene }: { gl: WebGLRenderer; scene: Scene }) => {
+        scene.userData.composed = rich;
         gl.toneMappingExposure = 1.12;
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
@@ -58,13 +70,14 @@ export default function FactoryCanvas({ only, embedded, quality, reducedMotion, 
       }}
     >
       <StageCtx value={stage}>
-        <FactoryScene only={only} />
+        <FactoryScene only={only} onBuilt={onBuilt} />
         <FactoryCameraController embedded={embedded} />
         <HotspotProjector />
-        <Machinery clock={factoryClock} running={visible && !reducedMotion} quality={quality} />
-        {rich && <RenderEffects />}
-        <ResolutionGuard onSlow={guard} />
-        <Ready onReady={onReady} />
+        <Machinery clock={factoryClock} running={live && visible && !reducedMotion} />
+        {rich && <RenderEffects mirrorScale={step.mirror} bloom={step.bloom ? 0.26 : 0} samples={step.samples} />}
+        {rich && built && <Shadows live={step.liveShadows || !!inspecting || !!only} stamp={inspecting ?? ""} />}
+        <Boot built={built} tier={tier} last={steps.length - 1} fixed={fixed} onTier={setTier} onReady={start} />
+        {live && !fixed && <Pace tier={tier} last={steps.length - 1} onTier={setTier} />}
       </StageCtx>
     </Canvas>
   );

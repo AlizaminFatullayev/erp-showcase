@@ -44,7 +44,7 @@ function Piece({ node, rig }: { node: MachineNode; rig: Rig }) {
 
   return (
     <group ref={outer} position={[x, y, z]} rotation={node.rot ? [...node.rot] : [0, 0, 0]}>
-      <group ref={moving}>
+      <group ref={moving} userData={{ moving: !!node.move }}>
         {node.build && (rig.inner || !node.inner) && rig.draw(node)}
         {node.children && <MachineNodes nodes={node.children} />}
       </group>

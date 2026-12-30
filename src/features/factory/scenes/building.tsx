@@ -15,19 +15,6 @@ const { minX, maxX, minZ, maxZ, height: H } = building;
 const W = maxX - minX;
 const D = maxZ - minZ;
 
-/** Slab, walkways and floor markings between the zones. */
-export function FactoryFloor() {
-  const ref = useRef<THREE.Group>(null);
-  const materials = useScope(ref, null);
-  return (
-    <group ref={ref}>
-      <MaterialsCtx value={materials}>
-        <Geo build={floorBuild} />
-      </MaterialsCtx>
-    </group>
-  );
-}
-
 const floorBuild: BuildFn = (b) => {
   b.box("concrete", W + 1.2, 0.6, D + 1.2, 0, -0.64, 0);
   // saw-cut joints
@@ -46,19 +33,24 @@ const floorBuild: BuildFn = (b) => {
   for (let i = 0; i < 7; i++) b.box("line", 0.4, 0.01, 1.5, -15 + i * 0.75, -0.034, 9.4);
 };
 
-/** Columns, rear walls, services: the parts of the shell that stay in place. */
+/** Slab, columns, rear walls, services and yard: everything that stays in place, drawn as one piece. */
 export function FactoryBuilding() {
   const ref = useRef<THREE.Group>(null);
   const materials = useScope(ref, null);
   return (
     <group ref={ref}>
       <MaterialsCtx value={materials}>
-        <Geo build={shellBuild} />
-        <Geo build={yardBuild} />
+        <Geo build={standing} />
       </MaterialsCtx>
     </group>
   );
 }
+
+const standing: BuildFn = (b) => {
+  floorBuild(b);
+  shellBuild(b);
+  yardBuild(b);
+};
 
 const bays = 6;
 const bayW = W / bays;

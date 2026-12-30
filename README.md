@@ -64,7 +64,9 @@ Copy `src/content/en` to `src/content/az`, translate it, and register it in `src
 ## 3D behaviour
 
 - All models are built in code, so there are no model files or third-party assets.
-- The scene draws only when something changes. Machines stop when the stage is off screen, the tab is hidden, or the visitor has been idle for 14 seconds.
-- Fast desktop hardware also gets floor reflections and glow. They switch off by themselves when frames become slow.
-- Phones get simpler geometry, no shadows and a lower resolution.
+- The scene draws only when something changes. Machines slow to a stop when the stage is off screen, the tab is hidden, or the visitor has been idle for 45 seconds.
+- From a distance each area is drawn as a few merged meshes (`scenes/zone-batch.tsx`). Its selectable parts appear when it is opened.
+- Before the scene is shown, a few hidden frames are timed and the richest setting the device can hold is chosen (`core/tiers.ts`, `Boot` and `Pace` in `components/frame-loop.tsx`). Resolution, reflections, glow and moving shadows step down in that order of cost.
+- The camera follows one goal with a spring (`camera/spring.ts`), so a movement can change course or be taken over by hand at any time. Scroll position drives the goal directly.
+- Mouse-wheel steps are evened out with Lenis (`components/layout/smooth-scroll.tsx`). Keyboard, touch and scrollbar stay native, and it is not loaded for reduced motion.
 - Without WebGL, rendered pictures replace the scene and every area stays selectable. `npm run stills` renders those pictures again after a scene changes.

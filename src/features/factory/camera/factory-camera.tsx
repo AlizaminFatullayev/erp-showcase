@@ -2,36 +2,37 @@
 
 import { OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import gsap from "gsap";
-import { useCallback, useEffect, useRef, type ComponentRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ComponentRef } from "react";
 import { MathUtils, PerspectiveCamera, Spherical, Vector3 } from "three";
+import { stageMotion } from "../core/clock";
 import { useFactoryStore } from "@/store/factory-store";
 import { building, getZone, heroView, journeyStops, overviewView, yardView } from "../data/zones";
 import { useStage } from "../hooks/use-scope";
 import type { CameraView } from "../types";
+import { PoseSpring, type Pose as SpringPose } from "./spring";
 
 type Controls = ComponentRef<typeof OrbitControls>;
 
-interface Pose {
-  x: number;
-  y: number;
-  z: number;
-  azimuth: number;
-  elevation: number;
-  distance: number;
-  /** Share of the frame the subject is moved by, to clear overlaid panels. */
-  shiftX: number;
-  shiftY: number;
-}
+/** `zoom` is the logarithm of the distance, so moving in and out feels even. The shifts are the share of the frame the subject is moved by, to clear overlaid panels. */
+type Key = "x" | "y" | "z" | "azimuth" | "elevation" | "zoom" | "shiftX" | "shiftY";
+type Pose = SpringPose<Key>;
+
+const mix = (a: Pose, b: Pose, k: number) => Object.fromEntries((Object.keys(a) as Key[]).map((key) => [key, a[key] + (b[key] - a[key]) * k])) as Pose;
 
 const FOV = 26;
 const LIMITS = { minPolar: 0.42, maxPolar: 1.36, swing: 1.15 };
+let fine: boolean | null = null;
+const finePointer = () => (fine ??= window.matchMedia("(pointer: fine)").matches);
+
+/** Response in seconds: flights between areas, and views tied to the scroll position. */
+const FLIGHT = 0.37;
+const SCROLL = 0.2;
 
 /**
- * The only thing that moves the camera. Every state of the store maps to one view;
- * GSAP eases between views along an arc around the target, which stays above the
- * plant and therefore never passes through it. In between, OrbitControls lets the
- * visitor look around inside fixed limits.
+ * The only thing that moves the camera. Every state of the store maps to one view and
+ * scrolling blends between views, so the camera always has exactly one goal. A spring
+ * carries it there along an arc around the target, which stays above the plant and
+ * therefore never passes through it. The visitor can take over at any moment.
  */
 export function FactoryCameraController({ embedded = false }: { embedded?: boolean }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
@@ -39,180 +40,196 @@ export function FactoryCameraController({ embedded = false }: { embedded?: boole
   const invalidate = useThree((s) => s.invalidate);
   const { reducedMotion, only } = useStage();
   const controls = useRef<Controls>(null);
-  const pose = useRef<Pose | null>(null);
-  const tween = useRef<gsap.core.Tween | null>(null);
+  const spring = useRef<PoseSpring<Key> | null>(null);
+  /** Following a view, holding a view asked for with the buttons, or in the visitor's hands. */
+  const mode = useRef<"follow" | "hold" | "free">("follow");
+  const held = useRef<Pose | null>(null);
+  const settled = useRef(false);
+  const seen = useRef({ hero: -1, journey: -1 });
 
   const phase = useFactoryStore((s) => s.phase);
   const selected = useFactoryStore((s) => s.selected);
   const inspecting = useFactoryStore((s) => s.inspecting);
-  const step = useFactoryStore((s) => s.journeyStep);
   const command = useFactoryStore((s) => s.command);
   const exploded = useFactoryStore((s) => s.exploded);
 
-  const resolve = useCallback((): Pose => {
-    const aspect = size.width / size.height;
-    const wide = size.width >= 1024;
-    const phone = size.width < 768;
-    let view: CameraView = overviewView;
-    let shiftX = 0;
-    let shiftY = 0;
-    let room = 1;
-
-    if (inspecting && selected) {
-      const zone = getZone(selected);
-      view = (exploded && zone.exploded) || zone.inspect;
-      if (!embedded) {
-        shiftX = wide ? -0.13 : 0;
-        shiftY = wide ? 0 : -0.17;
-        room = 1.08;
-      } else room = 1.02;
-    } else if (phase === "journey") {
-      const stop = journeyStops[step];
-      const base = getZone(stop.zone).focus;
-      view = step === 0 ? yardView : { ...base, azimuth: base.azimuth + (step % 2 ? 6 : -8) };
-      shiftX = wide ? 0.17 : 0;
-      shiftY = wide ? 0 : -0.2;
-    } else if (selected) {
-      view = getZone(selected).focus;
-      shiftY = wide ? 0 : -0.14;
-    } else if (phase === "hero") {
-      view = heroView;
-      shiftX = wide ? 0.09 : 0;
-      shiftY = wide ? 0.13 : 0.2;
-    } else {
-      room = wide ? 1.12 : 1.02;
-      shiftY = wide ? 0.02 : -0.12;
-    }
-
-    // Fit both extents into the part of the frame the panels leave free.
-    const half = Math.tan(MathUtils.degToRad(FOV / 2));
-    const free = [1 - 2 * Math.abs(shiftX), 1 - 2 * Math.abs(shiftY)];
-    const fitWidth = view.extent[0] / (half * aspect * free[0]);
-    const fitHeight = view.extent[1] / (half * free[1]);
-    const cropped = phase !== "journey" && !selected;
-    const distance = Math.max(fitWidth * (phone && cropped ? 0.8 : 1), fitHeight) * room;
-    return {
-      x: view.target[0],
-      y: view.target[1],
-      z: view.target[2],
-      azimuth: MathUtils.degToRad(view.azimuth),
-      elevation: MathUtils.degToRad(view.elevation),
-      distance,
-      shiftX,
-      shiftY,
-    };
-  }, [size, phase, selected, inspecting, step, exploded, embedded]);
-
-  const apply = useCallback(() => {
-    const p = pose.current!;
-    const polar = Math.PI / 2 - p.elevation;
-    camera.position.setFromSphericalCoords(p.distance, polar, p.azimuth);
-    camera.position.x += p.x;
-    camera.position.y += p.y;
-    camera.position.z += p.z;
-    camera.lookAt(p.x, p.y, p.z);
-    camera.setViewOffset(size.width, size.height, -p.shiftX * size.width, -p.shiftY * size.height, size.width, size.height);
-    controls.current?.target.set(p.x, p.y, p.z);
-    invalidate();
-  }, [camera, invalidate, size]);
-
-  /** Reads the pose back after the visitor has moved the camera by hand. */
-  const capture = useCallback(() => {
-    const p = pose.current;
-    const c = controls.current;
-    if (!p || !c || tween.current?.isActive()) return;
-    const s = new Spherical().setFromVector3(new Vector3().subVectors(camera.position, c.target));
-    Object.assign(p, { x: c.target.x, y: c.target.y, z: c.target.z, azimuth: s.theta, elevation: Math.PI / 2 - s.phi, distance: s.radius });
-  }, [camera]);
-
-  const go = useCallback(
-    (to: Partial<Pose>, duration: number) => {
-      capture();
-      tween.current?.kill();
-      if (controls.current) controls.current.enabled = false;
-      const done = () => {
-        apply();
-        if (controls.current) controls.current.enabled = useFactoryStore.getState().phase !== "hero" || !!only;
+  /** Fits a view into the part of the frame the panels leave free. */
+  const frame = useCallback(
+    (view: CameraView, shiftX: number, shiftY: number, room = 1, cropped = false): Pose => {
+      const half = Math.tan(MathUtils.degToRad(FOV / 2));
+      const fitWidth = view.extent[0] / (half * (size.width / size.height) * (1 - 2 * Math.abs(shiftX)));
+      const fitHeight = view.extent[1] / (half * (1 - 2 * Math.abs(shiftY)));
+      return {
+        x: view.target[0],
+        y: view.target[1],
+        z: view.target[2],
+        azimuth: MathUtils.degToRad(view.azimuth),
+        elevation: MathUtils.degToRad(view.elevation),
+        zoom: Math.log(Math.max(fitWidth * (size.width < 768 && cropped ? 0.8 : 1), fitHeight) * room),
+        shiftX,
+        shiftY,
       };
-      tween.current = gsap.to(pose.current!, {
-        ...to,
-        duration: reducedMotion ? 0 : duration,
-        ease: "power3.inOut",
-        overwrite: true,
-        onUpdate: apply,
-        onComplete: done,
-      });
     },
-    [apply, capture, only, reducedMotion],
+    [size],
   );
 
-  // Move to the view the state asks for.
+  /** The goal for the current state, as a function of the scroll position where that matters. */
+  const goal = useMemo<() => Pose>(() => {
+    const wide = size.width >= 1024;
+    const fixed = (pose: Pose) => () => pose;
+    if (inspecting && selected) {
+      const zone = getZone(selected);
+      const view = (exploded && zone.exploded) || zone.inspect;
+      return fixed(embedded ? frame(view, 0, 0, 1.02) : frame(view, wide ? -0.13 : 0, wide ? 0 : -0.17, 1.08));
+    }
+    if (phase === "journey") {
+      const stops = journeyStops.map((stop, i) => {
+        const base = getZone(stop.zone).focus;
+        return frame(i === 0 ? yardView : { ...base, azimuth: base.azimuth + (i % 2 ? 6 : -8) }, wide ? 0.17 : 0, wide ? 0 : -0.2);
+      });
+      return () => {
+        const at = MathUtils.clamp(stageMotion.journey, 0, stops.length - 1);
+        const i = Math.min(Math.floor(at), stops.length - 2);
+        // rest at each stop, travel in between
+        return mix(stops[i], stops[i + 1], MathUtils.smootherstep(at - i, 0.18, 0.82));
+      };
+    }
+    if (selected) return fixed(frame(getZone(selected).focus, 0, wide ? 0 : -0.14));
+    const hero = frame(heroView, wide ? 0.09 : 0, wide ? 0.13 : 0.2, 1, true);
+    const overview = frame(overviewView, 0, wide ? 0.02 : -0.12, wide ? 1.12 : 1.02, true);
+    if (only) return fixed(overview);
+    return () => mix(hero, overview, MathUtils.smoothstep(stageMotion.hero, 0.08, 0.92));
+  }, [size, phase, selected, inspecting, exploded, embedded, only, frame]);
+
+  /** The visitor takes hold: from here they can look around the current view, not leave it. */
+  const grab = useCallback(() => {
+    const c = controls.current!;
+    const home = goal();
+    const distance = Math.exp(home.zoom);
+    c.minAzimuthAngle = home.azimuth - LIMITS.swing;
+    c.maxAzimuthAngle = home.azimuth + LIMITS.swing;
+    c.minDistance = distance * 0.42;
+    c.maxDistance = distance * 1.4;
+    mode.current = "free";
+  }, [goal]);
+
+  /** What the camera shows now, after the visitor may have moved it. */
+  const read = useCallback((): Partial<Pose> => {
+    const target = controls.current!.target;
+    const s = new Spherical().setFromVector3(new Vector3().subVectors(camera.position, target));
+    return { x: target.x, y: target.y, z: target.z, azimuth: s.theta, elevation: Math.PI / 2 - s.phi, zoom: Math.log(s.radius) };
+  }, [camera]);
+
+  const release = useCallback(
+    (to: "follow" | "hold") => {
+      if (mode.current === "free" && spring.current) spring.current.place(read());
+      mode.current = to;
+      const c = controls.current;
+      if (c) {
+        // the limits are for the visitor's hands; flights pass through any angle
+        c.minAzimuthAngle = c.minDistance = -Infinity;
+        c.maxAzimuthAngle = c.maxDistance = Infinity;
+      }
+      settled.current = false;
+      invalidate();
+    },
+    [read, invalidate],
+  );
+
+  // A new state always takes the camera back.
   useEffect(() => {
-    const target = resolve();
-    if (!pose.current) {
+    const home = goal();
+    if (!spring.current) {
+      // Start exactly where the still picture was taken, so the fade to the live scene shows no jump.
       camera.fov = FOV;
       camera.near = 1;
       camera.far = 500;
-      pose.current = only || reducedMotion ? target : { ...target, azimuth: target.azimuth + 0.22, distance: target.distance * 1.12 };
-      apply();
+      spring.current = new PoseSpring<Key>(home);
     }
-    go(target, inspecting ? 1.5 : 1.35);
-  }, [resolve, go, apply, camera, only, reducedMotion, inspecting]);
+    release("follow");
+    const c = controls.current;
+    if (!c) return;
+    c.enabled = phase !== "hero" || !!only || !!selected;
+    // Vertical swipes keep scrolling the page unless the scene is open full screen.
+    c.domElement!.style.touchAction = inspecting && !embedded ? "none" : "pan-y";
+  }, [goal, release, camera, only, reducedMotion, phase, selected, inspecting, embedded]);
 
   // Buttons in the HTML overlay.
   useEffect(() => {
-    if (!command || !pose.current) return;
-    capture();
-    const p = pose.current;
-    const home = resolve();
-    if (command.type === "reset") return go(home, 1.1);
-    if (command.type === "zoom-in") return go({ distance: Math.max(home.distance * 0.45, p.distance * 0.75) }, 0.5);
-    if (command.type === "zoom-out") return go({ distance: Math.min(home.distance * 1.35, p.distance * 1.3) }, 0.5);
-    const turn = command.type === "left" ? -0.35 : 0.35;
-    go({ azimuth: MathUtils.clamp(p.azimuth + turn, home.azimuth - LIMITS.swing, home.azimuth + LIMITS.swing) }, 0.6);
+    if (!command || !spring.current) return;
+    if (command.type === "reset") return release("follow");
+    const home = goal();
+    const from = { ...(mode.current === "hold" ? held.current! : spring.current.now), ...(mode.current === "free" ? read() : {}) };
+    if (command.type === "zoom-in") from.zoom = Math.max(home.zoom + Math.log(0.45), from.zoom - 0.29);
+    if (command.type === "zoom-out") from.zoom = Math.min(home.zoom + Math.log(1.35), from.zoom + 0.26);
+    if (command.type === "left") from.azimuth = Math.max(home.azimuth - LIMITS.swing, from.azimuth - 0.35);
+    if (command.type === "right") from.azimuth = Math.min(home.azimuth + LIMITS.swing, from.azimuth + 0.35);
+    held.current = from;
+    release("hold");
     // Only a new command should trigger this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [command]);
 
-  useEffect(
-    () => () => {
-      tween.current?.kill();
-      camera.clearViewOffset();
-    },
-    [camera],
-  );
+  useEffect(() => () => camera.clearViewOffset(), [camera]);
 
-  const home = useRef<Pose | null>(null);
-  useEffect(() => {
-    home.current = resolve();
-    const c = controls.current;
-    if (!c) return;
-    c.minAzimuthAngle = home.current.azimuth - LIMITS.swing;
-    c.maxAzimuthAngle = home.current.azimuth + LIMITS.swing;
-    c.minDistance = home.current.distance * 0.42;
-    c.maxDistance = home.current.distance * 1.4;
-    // Vertical swipes keep scrolling the page unless the scene is open full screen.
-    c.domElement!.style.touchAction = inspecting && !embedded ? "none" : "pan-y";
-  }, [resolve, inspecting, embedded]);
+  useFrame(({ pointer }, delta) => {
+    const s = spring.current;
+    if (!s) return;
+    // Scrolling on takes the camera back from the visitor.
+    const at = seen.current;
+    if (Math.abs(stageMotion.journey - at.journey) > 0.03 || Math.abs(stageMotion.hero - at.hero) > 0.01) {
+      at.journey = stageMotion.journey;
+      at.hero = stageMotion.hero;
+      if (!inspecting && !(selected && phase !== "journey")) release("follow");
+    }
+    if (mode.current === "free") return;
+    const scrolled = !inspecting && !selected;
+    const to = { ...(mode.current === "hold" ? held.current! : goal()) };
+    if (scrolled && phase === "hero" && !reducedMotion && finePointer()) {
+      // the plant turns very slightly with the pointer
+      const k = 1 - stageMotion.hero;
+      to.azimuth -= pointer.x * 0.035 * k;
+      to.elevation += pointer.y * 0.018 * k;
+    }
+    if (reducedMotion) {
+      s.place(to);
+      settled.current = true;
+    } else settled.current = s.step(to, scrolled && mode.current === "follow" ? SCROLL : FLIGHT, Math.min(delta, 0.05));
+
+    const p = s.now;
+    camera.position.setFromSphericalCoords(Math.exp(p.zoom), Math.PI / 2 - p.elevation, p.azimuth);
+    camera.position.x += p.x;
+    camera.position.y += p.y;
+    camera.position.z += p.z;
+    camera.lookAt(p.x, p.y, p.z);
+    const v = camera.view;
+    const ox = -p.shiftX * size.width;
+    const oy = -p.shiftY * size.height;
+    if (!v || v.offsetX !== ox || v.offsetY !== oy || v.fullWidth !== size.width || v.fullHeight !== size.height)
+      camera.setViewOffset(size.width, size.height, ox, oy, size.width, size.height);
+    controls.current?.target.set(p.x, p.y, p.z);
+    if (!settled.current) invalidate();
+  }, -0.5);
 
   // Keep the pan target over the plant, or over the zone being inspected.
   const clampTarget = useCallback(() => {
     const c = controls.current;
-    if (!c || tween.current?.isActive() || !home.current) return;
-    const h = home.current;
+    if (!c || mode.current !== "free") return;
+    const h = goal();
     const span = inspecting || selected ? 7 : 40;
     c.target.x = MathUtils.clamp(c.target.x, Math.max(building.minX, h.x - span), Math.min(building.maxX, h.x + span));
     c.target.z = MathUtils.clamp(c.target.z, Math.max(building.minZ, h.z - span), Math.min(building.maxZ + 6, h.z + span));
     c.target.y = MathUtils.clamp(c.target.y, 0, 6);
-  }, [inspecting, selected]);
+  }, [goal, inspecting, selected]);
   useFrame(clampTarget);
 
   return (
     <OrbitControls
       ref={controls}
+      onStart={grab}
       makeDefault
       enableDamping
-      dampingFactor={0.09}
+      dampingFactor={0.06}
       rotateSpeed={0.55}
       panSpeed={0.6}
       zoomSpeed={0.7}

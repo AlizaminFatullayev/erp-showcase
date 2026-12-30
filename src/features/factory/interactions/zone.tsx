@@ -8,6 +8,7 @@ import type { BuildFn } from "../core/builder";
 import { getZone } from "../data/zones";
 import { MaterialsCtx, useScope, useStage, ZoneCtx } from "../hooks/use-scope";
 import { Geo } from "../objects/geo";
+import { ZoneBatch } from "../scenes/zone-batch";
 import type { ZoneId } from "../types";
 
 /** Shell shared by every factory area: placement, look, and the overview's pointer target. */
@@ -17,6 +18,7 @@ export function Zone({ id, base, children }: { id: ZoneId; base: BuildFn; childr
   const materials = useScope(ref, id);
   const { only } = useStage();
   const overview = useFactoryStore((s) => !s.inspecting && s.phase !== "journey") && !only;
+  const close = useFactoryStore((s) => s.inspecting && s.selected === id);
   const { hover, select } = useFactoryStore.getState();
 
   return (
@@ -27,6 +29,7 @@ export function Zone({ id, base, children }: { id: ZoneId; base: BuildFn; childr
           {children}
         </MaterialsCtx>
       </ZoneCtx>
+      {!only && <ZoneBatch zone={ref} materials={materials} close={close} />}
       {overview && (
         <mesh
           visible={false}

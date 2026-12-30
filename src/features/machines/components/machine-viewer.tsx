@@ -120,7 +120,7 @@ export function MachineViewer(props: ViewerProps) {
 
       {!flat && <Controls {...props} />}
 
-      <aside className="scrollbar-thin border-edge bg-ground/85 max-lg:border-t lg:absolute lg:inset-y-0 lg:right-0 lg:w-[26rem] lg:overflow-y-auto lg:border-l lg:pt-[4.5rem] lg:backdrop-blur-md">
+      <aside className="scrollbar-thin border-edge bg-ground/95 max-lg:border-t lg:absolute lg:inset-y-0 lg:right-0 lg:w-[26rem] lg:overflow-y-auto lg:border-l lg:pt-[4.5rem]">
         <SystemPanel {...props} />
       </aside>
     </section>

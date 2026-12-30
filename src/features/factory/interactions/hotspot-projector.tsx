@@ -28,7 +28,8 @@ export function HotspotProjector() {
       el.style.visibility = inside ? "visible" : "hidden";
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       // open the label towards the middle of the frame
-      el.dataset.side = x > size.width * (size.width < 768 ? 0.5 : 0.72) ? "left" : "right";
+      const side = x > size.width * (size.width < 768 ? 0.5 : 0.72) ? "left" : "right";
+      if (el.dataset.side !== side) el.dataset.side = side;
     });
   });
   return null;

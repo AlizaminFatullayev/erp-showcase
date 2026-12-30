@@ -35,11 +35,13 @@ export function FactoryExperience({ text, home }: { text: FactoryText; home: Pic
         start: "top top",
         end: "bottom top",
         onUpdate: ({ progress }) => {
+          stageMotion.hero = progress;
           stageMotion.roof = gsap.utils.clamp(0, 1, (progress - 0.05) / 0.75);
           stageMotion.invalidate();
           if (useFactoryStore.getState().phase !== "journey") setPhase(progress < 0.45 ? "hero" : "explore");
         },
         onRefresh: ({ progress }) => {
+          stageMotion.hero = progress;
           stageMotion.roof = gsap.utils.clamp(0, 1, (progress - 0.05) / 0.75);
         },
       });
@@ -71,6 +73,7 @@ export function FactoryExperience({ text, home }: { text: FactoryText; home: Pic
     return () => {
       ctx.revert();
       useFactoryStore.getState().reset();
+      stageMotion.hero = 0;
       stageMotion.roof = 0;
       stageMotion.journey = 0;
     };

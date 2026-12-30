@@ -15,7 +15,7 @@ export function Plinth({ radius }: { radius: number }) {
       material: new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { uMirror: world.uMirror, uMirrorMatrix: world.uMirrorMatrix, uMirrorOn: world.uMirrorOn, uR: { value: radius }, uBeat: { value: 0 } },
+        uniforms: { uMirror: world.uMirror, uMirrorMatrix: world.uMirrorMatrix, uMirrorOn: world.uMirrorOn, uNoise: world.uNoise, uR: { value: radius }, uBeat: { value: 0 } },
         vertexShader: `varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
         fragmentShader: /* glsl */ `
           uniform float uR, uBeat; varying vec3 vP;

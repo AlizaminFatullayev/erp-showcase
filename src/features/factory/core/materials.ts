@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Finish } from "./palette";
-import { mirrorGlsl, noiseGlsl, world } from "./world";
+import { mirrorGlsl, noiseGlsl, poolsGlsl, world } from "./world";
 
 /**
  * Interaction state is drawn in the shader, not by swapping materials: every zone
@@ -35,7 +35,7 @@ function patch(material: THREE.Material, uniforms: ScopeUniforms, finish: Finish
   const lit = finish !== "emit";
   const floor = finish === "paint";
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms, scan, { uAccent: { value: ACCENT } }, { uMirror: world.uMirror, uMirrorMatrix: world.uMirrorMatrix, uMirrorOn: world.uMirrorOn, uBoost: world.uBoost });
+    Object.assign(shader.uniforms, uniforms, scan, { uAccent: { value: ACCENT } }, { uMirror: world.uMirror, uMirrorMatrix: world.uMirrorMatrix, uMirrorOn: world.uMirrorOn, uBoost: world.uBoost, uNoise: world.uNoise, uPools: world.uPools });
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace(
@@ -57,6 +57,7 @@ function patch(material: THREE.Material, uniforms: ScopeUniforms, finish: Finish
         uniform float uBoost;
         ${scan ? "uniform vec4 uScan; uniform float uKeep;" : ""}
         ${noiseGlsl}
+        ${lit ? poolsGlsl : ""}
         ${floor ? mirrorGlsl : ""}
         float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
         float bayer8(vec2 a){ return ((bayer2(.25*a)*.25 + bayer2(.5*a))*.25 + bayer2(a)); }`,
@@ -96,6 +97,7 @@ function patch(material: THREE.Material, uniforms: ScopeUniforms, finish: Finish
         }`
             : ""
         }
+        ${lit ? "if (uPools > 0.) gl_FragColor.rgb += diffuseColor.rgb * (1. - .82 * metalnessFactor) * pools(vWPos, inverseTransformDirection(normalize(normal), viewMatrix));" : ""}
         ${lit ? "" : "gl_FragColor.rgb *= uBoost;"}
         ${scan ? "gl_FragColor.rgb += uAccent * (exp(-scanSide * 60.) * 1.7 + exp(-scanSide * 7.) * .07);" : ""}
         float lum = dot(gl_FragColor.rgb, vec3(.3, .6, .1));

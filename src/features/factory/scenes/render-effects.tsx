@@ -83,8 +83,19 @@ const UP = new THREE.Vector3(0, 1, 0);
 const FLIP_X = new THREE.Matrix4().makeScale(-1, 1, 1);
 const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
-/** Reflection, bloom and tone mapping. Mounted only on hardware that can carry them. */
-export function RenderEffects({ mirror = 0, mirrorScale = 0.6, bloom = 0.26, threshold = 1.25 }: { mirror?: number | null; mirrorScale?: number; bloom?: number; threshold?: number }) {
+interface EffectsProps {
+  /** Height of the reflecting floor. */
+  mirror?: number;
+  /** Resolution of the reflection relative to the picture; 0 for none. */
+  mirrorScale?: number;
+  /** Strength of the glow; 0 for none. */
+  bloom?: number;
+  threshold?: number;
+  samples?: number;
+}
+
+/** Reflection, bloom and tone mapping for the richer picture on desktop hardware. */
+export function RenderEffects({ mirror = 0, mirrorScale = 0.6, bloom = 0.26, threshold = 1.25, samples = 4 }: EffectsProps) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
@@ -92,12 +103,12 @@ export function RenderEffects({ mirror = 0, mirrorScale = 0.6, bloom = 0.26, thr
   const dpr = useThree((s) => s.viewport.dpr);
 
   const composer = useMemo(() => {
-    const c = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+    const c = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples }));
     c.addPass(new RenderPass(scene, camera));
-    c.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), bloom, 0.55, threshold));
+    if (bloom > 0) c.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), bloom, 0.55, threshold));
     c.addPass(new OutputPass());
     return c;
-  }, [gl, scene, camera, bloom, threshold]);
+  }, [gl, scene, camera, bloom, threshold, samples]);
 
   useEffect(() => {
     composer.setPixelRatio(dpr);
@@ -105,15 +116,15 @@ export function RenderEffects({ mirror = 0, mirrorScale = 0.6, bloom = 0.26, thr
   }, [composer, size, dpr]);
 
   useEffect(() => {
-    world.uBoost.value = 1.9;
+    world.uBoost.value = bloom > 0 ? 1.9 : 1;
     return () => {
       world.uBoost.value = 1;
       composer.passes.forEach((p) => p.dispose());
       composer.dispose();
     };
-  }, [composer]);
+  }, [composer, bloom]);
 
   // A positive priority hands drawing over from React Three Fiber to the composer.
   useFrame((_, delta) => composer.render(delta), 1);
-  return mirror === null ? null : <FloorMirror height={mirror} scale={mirrorScale} />;
+  return mirrorScale === 0 ? null : <FloorMirror height={mirror} scale={mirrorScale} />;
 }

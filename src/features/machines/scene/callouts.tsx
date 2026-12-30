@@ -11,6 +11,8 @@ const GAP = 40;
 /** Sorts the callouts into two columns beside the machine and draws a leader to each part. */
 export function Callouts({ anchors, inset }: { anchors: Anchors; inset: number }) {
   const v = useMemo(() => new Vector3(), []);
+  // Measured once: reading layout on every frame would force the browser to redo it.
+  const widths = useRef(new WeakMap<HTMLElement, number>());
   const sides = useRef(new Map<string, -1 | 1>());
   useFrame(({ camera, size }) => {
     const width = size.width * (1 - inset);
@@ -44,7 +46,8 @@ export function Callouts({ anchors, inset }: { anchors: Anchors; inset: number }
     for (const r of rows) {
       const el = calloutElements.get(r.id)!;
       const lx = r.side < 0 ? edge : width - edge;
-      const w = el.label.offsetWidth;
+      let w = widths.current.get(el.label);
+      if (!w) widths.current.set(el.label, (w = el.label.offsetWidth));
       const inner = r.side < 0 ? lx + w + 10 : lx - w - 10;
       el.label.style.transform = `translate3d(${(r.side < 0 ? lx : lx - w).toFixed(1)}px, ${(r.at - 16).toFixed(1)}px, 0)`;
       el.label.style.visibility = "visible";

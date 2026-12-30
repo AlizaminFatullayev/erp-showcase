@@ -9,6 +9,8 @@ export const partAnchors = new Map<string, { x: number; y: number; z: number }>(
 
 /** Scroll-driven values, written by ScrollTrigger outside React and read while drawing. */
 export const stageMotion = {
+  /** 0 to 1 while the hero scrolls away. */
+  hero: 0,
   /** 0 roof in place, 1 roof lifted away. */
   roof: 0,
   /** 0 to 9, fractional position along the material journey. */

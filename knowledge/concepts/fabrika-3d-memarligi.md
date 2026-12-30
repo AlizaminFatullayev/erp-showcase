@@ -20,6 +20,9 @@ ERP saytının 3D fabriki xarici model faylı olmadan, kodla qurulub (2026-12-30
 - Render tələb olduqda işləyir, daimi dövr yoxdur.
 - Qərar (AELI, 2026-12-30): Tools bölməsində CNC dəzgahının içi hologram kimi göstərilir və oradakı dəzgahlar ana səhifədəki fabrikdəkilərlə eynidir. Bunun üçün hər dəzgahın bir modeli var: `src/features/machines/models/`.
 - Döşəmə əksi və işıqlanma yalnız güclü kompüterdə açılır, kadrlar yavaşlayanda özü sönür.
+- AELI (2026-12-30): sayt istədiyi qədər axıcı deyildi. Ölçmə: ana səhifə hər kadrda 1568 çəkiliş edirdi. Uzaqdan görünən zonalar birləşdirildi, tam keyfiyyətdə 603, ən yüngül səviyyədə 204 qaldı.
+- Qərar: keyfiyyət səviyyəsi səhnə görünməzdən əvvəl gizli kadrlarla ölçülüb seçilir. Səbəb: ziyarətçi ləngiməni görməsin.
+- Qərar: kamera GSAP tween ilə yox, yay (spring) ilə hərəkət edir. Səbəb: tween kəsiləndə sıfır sürətdən başlayır və silkələnir. three.js forumunda da kəsilə bilən, sürəti saxlayan hərəkət tövsiyə olunur: https://discourse.threejs.org/t/scroll-base-animation-jerking-while-when-scroll-fast-or-scroll-reverse/45256
 
 Mənbə: Claude-un mühəndislik qərarları, AELI-nin 2026-12-30 tarixli layihə tapşırığı əsasında.
 

@@ -12,6 +12,10 @@ const FactoryCanvas = dynamic(() => import("@/features/factory/components/factor
 const VignetteStage = dynamic(() => import("./vignettes").then((m) => m.VignetteStage), { ssr: false });
 const MachineCanvas = dynamic(() => import("@/features/machines/components/machine-canvas"), { ssr: false });
 const noop = () => {};
+/** render-stills.mjs waits for this attribute. */
+const ready = () => {
+  document.documentElement.dataset.studio = "ready";
+};
 
 /** Bare stage that scripts/render-stills.mjs drives to produce the still images. */
 export function Studio({ vignette, machine, embedded }: { vignette?: string; machine?: MachineSlug; embedded: boolean }) {
@@ -23,8 +27,8 @@ export function Studio({ vignette, machine, embedded }: { vignette?: string; mac
       {vignette ? (
         <VignetteStage id={vignette} />
       ) : machine ? (
-        <MachineCanvas slug={machine} quality="high" reducedMotion visible inset={0} callouts={false} onReady={noop} onLost={noop} />
-      ) : <FactoryCanvas embedded={embedded} quality="high" reducedMotion visible onReady={noop} onLost={noop} />}
+        <MachineCanvas slug={machine} quality="high" reducedMotion visible fixed inset={0} callouts={false} onReady={ready} onLost={noop} />
+      ) : <FactoryCanvas embedded={embedded} quality="high" reducedMotion visible fixed onReady={ready} onLost={noop} />}
     </div>
   );
 }
