@@ -1,3 +1,4 @@
+import { asset } from "@/lib/utils/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { ProductionBoard } from "@/features/manufacturing/components/production-board";
@@ -42,7 +43,7 @@ export function IndustryGrid({ industries, wide = false }: { industries: Content
             <Link href={`/industries/${i.slug}`} className={`group block ${banner ? "lg:grid lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-8" : ""}`}>
               <div className={`relative overflow-hidden bg-raised ${wide ? "aspect-[16/9]" : "aspect-[16/10] lg:aspect-auto lg:h-[24rem]"}`}>
                 <Image
-                  src={`/images/industries/${i.slug}.webp`}
+                  src={asset(`/images/industries/${i.slug}.webp`)}
                   alt={i.imageAlt}
                   fill
                   sizes="(min-width: 64rem) 50vw, (min-width: 40rem) 50vw, 100vw"
@@ -135,7 +136,7 @@ export function BusinessOutcomes({ text, names }: { text: Content["home"]["outco
 export function FinalCta({ text }: { text: Content["home"]["cta"] }) {
   return (
     <section aria-labelledby="cta-title" className="relative isolate flex min-h-[46rem] items-start overflow-hidden bg-ink lg:min-h-svh">
-      <Image src="/images/factory-dusk.webp" alt="" fill sizes="100vw" className="-z-10 object-cover object-bottom max-md:object-[70%_100%]" />
+      <Image src={asset("/images/factory-dusk.webp")} alt="" fill sizes="100vw" className="-z-10 object-cover object-bottom max-md:object-[70%_100%]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#090a0b_4%,rgb(9_10_11/0.72)_38%,transparent_72%)]" />
       <div className="wrap py-24 lg:py-32">
         <h2 id="cta-title" className="display">

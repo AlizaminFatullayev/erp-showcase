@@ -1,3 +1,4 @@
+import { asset } from "@/lib/utils/paths";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageIntro } from "@/components/layout/page-intro";
@@ -24,7 +25,7 @@ export default function CompanyPage() {
     <>
       <PageIntro title={t.title} text={t.text} trail={[{ name: ui.nav.company, path: "/company" }]} />
       <div className="relative h-[42vw] max-h-[40rem] min-h-[16rem]">
-        <Image src="/images/factory-dusk.webp" alt="" fill preload sizes="100vw" className="object-cover object-[60%_70%]" />
+        <Image src={asset("/images/factory-dusk.webp")} alt="" fill preload sizes="100vw" className="object-cover object-[60%_70%]" />
       </div>
       <section aria-labelledby="services-title" className="wrap py-20 lg:py-28">
         <h2 id="services-title" className="title !text-[clamp(2rem,3.4vw,3.1rem)]">{t.servicesTitle}</h2>

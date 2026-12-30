@@ -24,6 +24,8 @@ function useInquiry<T extends Consultation | Demo>() {
   const submit = async (data: T, readable: [string, string | undefined][]) => {
     setCopyText(readable.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n"));
     setOutcome(null);
+    // A static host has no endpoint to receive the request.
+    if (process.env.NEXT_PUBLIC_STATIC === "1") return setOutcome("not_configured");
     try {
       const res = await fetch("/api/inquiries", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
       const { result } = (await res.json()) as { result: InquiryResult };

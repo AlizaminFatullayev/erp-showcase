@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/utils/paths";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,7 +17,7 @@ const FactoryCanvas = dynamic(() => import("./factory-canvas"), { ssr: false });
 
 const positions = stills as unknown as StillPositions;
 
-export const zoneStill = (id: ZoneId) => `/images/zones/${getZone(id).slug}.webp`;
+export const zoneStill = (id: ZoneId) => asset(`/images/zones/${getZone(id).slug}.webp`);
 
 /**
  * Shows the pre-rendered still first, fades to the live scene when its first frame
@@ -85,9 +86,9 @@ export function FactoryStage({ only }: { only?: ZoneId }) {
               <Image src={zoneStill(only)} alt="" fill sizes="100vw" className="object-contain" />
             ) : (
               <picture>
-                <source media="(max-width: 767px)" srcSet="/images/hero-tall.webp" />
+                <source media="(max-width: 767px)" srcSet={asset("/images/hero-tall.webp")} />
                 {/* Art-directed and already sized; next/image would preload both crops. */}
-                <img src="/images/hero-wide.webp" alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+                <img src={asset("/images/hero-wide.webp")} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
               </picture>
             )}
           </div>
@@ -111,7 +112,7 @@ function Still({ zone, hotspots }: { zone: ZoneId | null; hotspots: boolean }) {
     <div className="absolute inset-0 grid place-items-center">
       <div className="relative aspect-video w-full max-w-[calc(100svh*16/9)]">
         <Image
-          src={zone ? zoneStill(zone) : "/images/factory-overview.webp"}
+          src={zone ? zoneStill(zone) : asset("/images/factory-overview.webp")}
           alt={zone ? zones[zone].name : ui.stillAlt}
           fill
           sizes="100vw"

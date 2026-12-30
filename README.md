@@ -24,11 +24,13 @@ To use the project notes as well, run `bash setup-beyin.sh` once after cloning. 
 
 "VICTUS" is a working name. Missing facts appear on the site in amber square brackets so none can go live unnoticed. Copy `.env.example` to `.env.local` for local values.
 
-### Deploy from GitHub
+### Publish with GitHub Pages
 
-Import the repository at https://vercel.com/new and keep the detected Next.js settings. Every push to the production branch then publishes the site. The site address is picked up automatically; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
+1. The repository must be public, or the account must have a paid GitHub plan.
+2. In Settings, Pages, choose **GitHub Actions** as the source.
+3. In Actions, open **Publish to GitHub Pages** and choose **Run workflow**. After that every push to the listed branches publishes the site (`.github/workflows/pages.yml`).
 
-GitHub Pages is not a fit as the project stands: it serves static files only, so the form endpoint and image resizing would not work there.
+The address and base path are filled in automatically. Pages has no server, so on this version the forms cannot deliver: they tell the visitor that nothing was sent and offer the text to copy. For delivery, host the normal build (`npm run build`, `npm start`) on a server.
 
 Search engines are told not to index the site while the company facts in `site.ts` are placeholders. That stops by itself once legal name, e-mail, phone and address are filled in.
 

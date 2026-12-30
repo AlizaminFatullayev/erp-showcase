@@ -1,10 +1,11 @@
+import { absoluteUrl } from "@/lib/utils/paths";
 import { site } from "@/content/site";
 
 export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-const abs = (path: string) => new URL(path, site.url).toString();
+const abs = absoluteUrl;
 
 export const breadcrumbLd = (trail: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",

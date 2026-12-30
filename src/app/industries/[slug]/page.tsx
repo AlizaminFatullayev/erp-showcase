@@ -1,3 +1,4 @@
+import { asset } from "@/lib/utils/paths";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function IndustryPage({ params }: PageProps<"/industries/[s
         <Link href="/contact" className="btn btn-primary mt-8">{ui.nav.consult}</Link>
       </PageIntro>
       <div className="relative h-[56vw] max-h-[46rem] min-h-[18rem] bg-raised">
-        <Image src={`/images/industries/${i.slug}.webp`} alt={i.imageAlt} fill preload sizes="100vw" className="object-cover" />
+        <Image src={asset(`/images/industries/${i.slug}.webp`)} alt={i.imageAlt} fill preload sizes="100vw" className="object-cover" />
       </div>
 
       <section aria-labelledby="flow-title" className="border-b border-edge bg-ground">

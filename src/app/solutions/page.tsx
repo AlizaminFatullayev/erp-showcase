@@ -1,3 +1,4 @@
+import { asset } from "@/lib/utils/paths";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,7 +21,7 @@ export default function SolutionsPage() {
             <li key={m.slug} className="border-t border-edge last:border-b">
               <Link href={`/solutions/${m.slug}`} className="group grid items-center gap-x-10 gap-y-4 py-6 md:grid-cols-[14rem_1fr] lg:grid-cols-[17rem_1fr_1fr]">
                 <div className="relative aspect-video overflow-hidden bg-ink max-md:order-last">
-                  <Image src={`/images/zones/${getZone(m.scene).slug}.webp`} alt="" fill sizes="(min-width: 48rem) 17rem, 100vw" className="object-contain transition-transform duration-500 ease-(--ease-precise) group-hover:scale-105" />
+                  <Image src={asset(`/images/zones/${getZone(m.scene).slug}.webp`)} alt="" fill sizes="(min-width: 48rem) 17rem, 100vw" className="object-contain transition-transform duration-500 ease-(--ease-precise) group-hover:scale-105" />
                 </div>
                 <div>
                   <h2 className="subtitle transition-colors group-hover:text-lime">{m.name}</h2>

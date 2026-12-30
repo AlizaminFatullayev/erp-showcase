@@ -1,6 +1,8 @@
+import { absoluteUrl } from "@/lib/utils/paths";
 import type { MetadataRoute } from "next";
 import { getContent } from "@/content";
-import { site } from "@/content/site";
+
+export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const { modules, industries, guides } = getContent();
@@ -10,5 +12,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...industries.map((i) => `/industries/${i.slug}`),
     ...guides.map((g) => `/resources/${g.slug}`),
   ];
-  return paths.map((p) => ({ url: new URL(p, site.url).toString() }));
+  return paths.map((p) => ({ url: absoluteUrl(p) }));
 }
