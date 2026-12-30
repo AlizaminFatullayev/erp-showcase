@@ -100,16 +100,20 @@
   36.86
  ],
  "factory.production_line_a/press": [
-  36.73,
-  20.81
+  36.79,
+  25.12
  ],
  "factory.production_line_a/robot": [
   48.56,
   41.44
  ],
  "factory.production_line_a/cnc": [
-  67.71,
-  37.63
+  67.46,
+  36.44
+ ],
+ "factory.production_line_a/lathe": [
+  84.83,
+  44.24
  ],
  "factory.production_line_a/terminal": [
   67.72,
@@ -120,8 +124,8 @@
   46.81
  ],
  "factory.production_line_b/mixer": [
-  28.06,
-  19.32
+  30.27,
+  14.56
  ],
  "factory.production_line_b/dosing": [
   15.49,
@@ -216,8 +220,8 @@
   19.57
  ],
  "factory.maintenance/machine": [
-  39.44,
-  37.12
+  39.69,
+  37.67
  ],
  "factory.maintenance/spares": [
   42.29,

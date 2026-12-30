@@ -1,5 +1,6 @@
 import { guides } from "./en/guides";
 import { industries } from "./en/industries";
+import { machines, tools } from "./en/machines";
 import { modules } from "./en/modules";
 import { home } from "./en/home";
 import { pages } from "./en/pages";
@@ -11,7 +12,7 @@ import { zoneTexts } from "./en/zones";
  * copy content/en to content/az, translate, and register it below. `Content`
  * makes the compiler reject a translation with a missing string.
  */
-const en = { ui, home, pages, modules, industries, guides, zones: zoneTexts };
+const en = { ui, home, pages, modules, industries, guides, machines, tools, zones: zoneTexts };
 
 export type Content = typeof en;
 export type Locale = "en";

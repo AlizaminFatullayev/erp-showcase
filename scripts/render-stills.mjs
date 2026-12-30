@@ -4,7 +4,7 @@
  *   npm run dev            (in one terminal)
  *   npm run stills         (in another; needs Playwright and sharp)
  */
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import sharp from "sharp";
 
@@ -92,6 +92,25 @@ async function industries() {
   }
 }
 
-const jobs = { hero, factory, industries };
+/** Closed and opened view of every machine, from the same camera, so one can be laid over the other. */
+async function machines() {
+  await mkdir(`${out}/machines`, { recursive: true });
+  for (const slug of ["cnc-machining-centre", "cnc-turning-centre", "hydraulic-press", "handling-robot", "geared-motor"]) {
+    const page = await open(`?machine=${slug}`, 1440, 960);
+    for (const [name, view] of [["closed", "solid"], ["inside", "xray"]]) {
+      await page.evaluate((v) => {
+        const { machineStore, machineMotion } = window.studio;
+        machineMotion.scan = 1;
+        machineMotion.t = 3;
+        machineStore.setState({ view: v });
+        setTimeout(() => machineMotion.invalidate(), 200);
+      }, view);
+      await save(page, `machines/${slug}-${name}`, 82, 1800);
+    }
+    await page.close();
+  }
+}
+
+const jobs = { hero, factory, industries, machines };
 for (const [name, run] of Object.entries(jobs)) if (!only || name === only) await run();
 await browser.close();

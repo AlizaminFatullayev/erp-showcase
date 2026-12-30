@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useFactoryStore } from "@/store/factory-store";
+import { machineAt } from "@/features/machines/data";
 import { getZone } from "../data/zones";
 import { useFactoryText } from "../hooks/use-factory-text";
 import type { ZoneId } from "../types";
@@ -18,6 +19,7 @@ export function PartExplorer({ zone }: { zone: ZoneId }) {
         const item = t.parts[p.id];
         const open = part === p.id;
         const panel = `part-${p.id}`;
+        const machine = machineAt(zone, p.id);
         return (
           <li key={p.id} className="border-b border-edge">
             <button
@@ -32,7 +34,7 @@ export function PartExplorer({ zone }: { zone: ZoneId }) {
               className="group flex min-h-[3.4rem] w-full items-center justify-between gap-4 py-2.5 text-left"
             >
               <span>
-                <span className={`block leading-snug font-semibold transition-colors ${open ? "text-lime" : "group-hover:text-lime"}`}>{item.name}</span>
+                <span className={`block leading-snug font-semibold transition-colors ${open ? "text-accent" : "group-hover:text-accent"}`}>{item.name}</span>
                 <span className="block text-sm leading-snug text-soft">{item.erp}</span>
               </span>
               <svg viewBox="0 0 24 24" className={`size-4 shrink-0 text-muted transition-transform duration-300 ${open ? "rotate-45" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -44,11 +46,16 @@ export function PartExplorer({ zone }: { zone: ZoneId }) {
               <ul className="mt-3 space-y-1 text-[0.95rem]">
                 {item.features.map((f) => (
                   <li key={f} className="flex gap-2.5">
-                    <span aria-hidden className="mt-[0.62em] h-px w-3 shrink-0 bg-lime" />
+                    <span aria-hidden className="mt-[0.62em] h-px w-3 shrink-0 bg-accent" />
                     {f}
                   </li>
                 ))}
               </ul>
+              {machine && (
+                <Link href={`/tools/${machine}`} className="btn btn-small btn-primary mt-4 mb-1 flex w-full">
+                  {ui.seeInside}
+                </Link>
+              )}
               <Link href={`/solutions/${p.module}`} className="link mt-3 inline-block py-1 text-[0.95rem]">
                 {modules[p.module].name}
               </Link>

@@ -44,7 +44,7 @@ export default function CompanyPage() {
           <ol>
             {t.method.map((s, i) => (
               <li key={s.title} className="grid grid-cols-[3rem_1fr] border-t border-edge py-7 last:border-b">
-                <span className="subtitle text-lime tabular-nums">{i + 1}</span>
+                <span className="subtitle text-accent tabular-nums">{i + 1}</span>
                 <div>
                   <h3 className="subtitle">{s.title}</h3>
                   <p className="mt-2 max-w-[56ch] text-soft">{s.text}</p>

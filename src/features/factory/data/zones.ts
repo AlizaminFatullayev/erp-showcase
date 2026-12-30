@@ -69,12 +69,13 @@ const defs: Def[] = [
     hitHeight: 2.8,
     modules: ["manufacturing", "maintenance", "human-resources"],
     explodable: true,
-    exploded: frame([0.5, 2.6, -5.6], 18, 20, [9, 5], 6.4),
+    exploded: frame([-0.5, 2.8, -5.0], 16, 20, [24, 7], 7),
     parts: [
       ["infeed", "manufacturing"],
       ["press", "manufacturing"],
       ["robot", "manufacturing"],
       ["cnc", "manufacturing"],
+      ["lathe", "manufacturing"],
       ["terminal", "manufacturing"],
       ["scrap", "manufacturing"],
     ],
@@ -248,7 +249,7 @@ export const zonesForModule = (slug: ModuleSlug) =>
     .sort((a, b) => a.modules.indexOf(slug) - b.modules.indexOf(slug));
 
 export const overviewView = frame([0, 1, 1], 25, 38, [74, 46], 9);
-export const heroView = frame([1, 2, 0], 33, 27, [72, 42], 9, 0.94);
+export const heroView: CameraView = { target: [2.5, 1.2, -1.5], azimuth: 27, elevation: 21, extent: [25, 13] };
 export const yardView = frame([-28, 1, 24], 38, 30, [26, 24], 5, 1.1);
 
 /** Building shell, shared by the scene and the HTML floor plan. */

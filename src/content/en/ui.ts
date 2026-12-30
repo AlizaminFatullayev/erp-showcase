@@ -4,6 +4,7 @@ export const ui = {
   nav: {
     solutions: "Solutions",
     industries: "Industries",
+    tools: "Tools",
     technology: "Technology",
     resources: "Resources",
     company: "Company",
@@ -39,6 +40,7 @@ export const ui = {
     choosePart: "Select equipment in the scene or from the list.",
     openModule: "Open module page",
     explode: "Exploded view",
+    seeInside: "See inside this machine",
     assemble: "Assembled view",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",

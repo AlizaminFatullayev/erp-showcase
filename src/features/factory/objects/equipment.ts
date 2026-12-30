@@ -64,12 +64,12 @@ export function conveyor(b: Builder, length: number, o: { width?: number; height
     }
     b.box("graphite", 0.05, 0.05, w, x, 0.25, 0);
   }
-  b.box("green", 0.34, 0.24, 0.22, length / 2 - 0.6, h - 0.42, w / 2 + 0.16, { ch: 0.03 });
+  b.box("cobalt", 0.34, 0.24, 0.22, length / 2 - 0.6, h - 0.42, w / 2 + 0.16, { ch: 0.03 });
 }
 
-export function stackLight(b: Builder, x: number, y: number, z: number, on: "greenLight" | "amberLight" | "limeLight" = "greenLight") {
+export function stackLight(b: Builder, x: number, y: number, z: number, on: "greenLight" | "amberLight" | "iceLight" = "greenLight") {
   b.cyl("steelDark", 0.025, 0.4, x, y, z, { seg: 6 });
-  b.cyl(on === "greenLight" || on === "limeLight" ? on : "greenDark", 0.055, 0.12, x, y + 0.4, z, { seg: 10 });
+  b.cyl(on === "greenLight" || on === "iceLight" ? on : "cobaltDark", 0.055, 0.12, x, y + 0.4, z, { seg: 10 });
   b.cyl(on === "amberLight" ? on : "amberDark", 0.055, 0.12, x, y + 0.53, z, { seg: 10 });
   b.cyl("red", 0.055, 0.12, x, y + 0.66, z, { seg: 10 });
 }
@@ -83,7 +83,7 @@ export function terminal(b: Builder, x: number, z: number, ry = 0) {
     b.box("screen", 0.62, 0.4, 0.01, 0, 1.15, 0.075, { rx: -0.25 });
     b.box("screenLine", 0.3, 0.025, 0.012, -0.12, 1.42, 0.045, { rx: -0.25 });
     b.box("screenLine", 0.44, 0.02, 0.012, -0.05, 1.34, 0.062, { rx: -0.25 });
-    b.box("limeLight", 0.2, 0.04, 0.012, -0.17, 1.24, 0.085, { rx: -0.25 });
+    b.box("iceLight", 0.2, 0.04, 0.012, -0.17, 1.24, 0.085, { rx: -0.25 });
     b.box("housingDark", 0.5, 0.03, 0.2, 0, 1.0, 0.18);
   });
 }
@@ -101,27 +101,6 @@ export function controlCabinet(b: Builder, x: number, z: number, o: { w?: number
     b.box("amberLight", 0.05, 0.05, 0.02, w / 4 + 0.06, h - 0.45, 0.254);
     for (let i = 0; i < 4; i++) b.box("housingDark", w * 0.3, 0.02, 0.01, w / 4, 0.3 + i * 0.06, 0.254);
   });
-}
-
-/** Four-post hydraulic press without its moving ram. */
-export function pressFrame(b: Builder) {
-  b.box("graphite", 2.6, 0.35, 2, 0, 0, 0, { ch: 0.05 });
-  b.box("steelDark", 1.7, 0.5, 1.3, 0, 0.35, 0, { ch: 0.04 });
-  b.box("steel", 1.5, 0.08, 1.1, 0, 0.85, 0);
-  for (const x of [-1.02, 1.02])
-    for (const z of [-0.72, 0.72]) {
-      b.cyl("silver", 0.11, 2.75, x, 0.35, z);
-      b.cyl("steelDark", 0.19, 0.18, x, 0.35, z, { seg: 6 });
-      b.cyl("steelDark", 0.19, 0.18, x, 3.62, z, { seg: 6 });
-    }
-  b.box("green", 2.7, 0.75, 2.05, 0, 2.85, 0, { ch: 0.07 });
-  b.box("greenDark", 1.5, 0.35, 1.3, 0, 3.6, 0, { ch: 0.05 });
-  b.cyl("steelDark", 0.32, 0.6, 0.3, 3.95, 0, {});
-  b.cyl("housingDark", 0.2, 0.75, -0.45, 4.15, 0, { axis: "x" });
-  b.bar("copper", 0.035, [0.3, 4.4, 0.32], [1.2, 4.1, 0.5]);
-  b.bar("copper", 0.035, [1.2, 4.1, 0.5], [1.25, 2.95, 1.05]);
-  b.box("amber", 2.72, 0.09, 0.02, 0, 2.9, 1.03);
-  stackLight(b, 1.1, 3.6, 0.7);
 }
 
 export function forklift(b: Builder, load?: string) {
@@ -154,11 +133,11 @@ export function forklift(b: Builder, load?: string) {
 export function truck(b: Builder) {
   b.box("housing", 2.5, 2.7, 10, 0, 1.15, 5.1, { ch: 0.05 });
   for (let i = 0; i < 9; i++) for (const x of [-1.26, 1.26]) b.box("housingDark", 0.02, 2.4, 0.04, x, 1.3, 0.9 + i * 1.08);
-  b.box("greenDark", 2.52, 0.45, 9.2, 0, 1.6, 5.1);
+  b.box("cobaltDark", 2.52, 0.45, 9.2, 0, 1.6, 5.1);
   b.box("charcoal", 1.2, 0.2, 9.6, 0, 0.95, 5.1);
   for (const z of [1.6, 2.7, 3.8]) for (const x of [-1, 1]) wheel(b, x, z);
-  b.box("green", 2.4, 1.0, 2.3, 0, 0.55, 12.1, { ch: 0.1 });
-  b.box("green", 2.4, 1.55, 1.9, 0, 1.5, 12.2, { ch: 0.14 });
+  b.box("cobalt", 2.4, 1.0, 2.3, 0, 0.55, 12.1, { ch: 0.1 });
+  b.box("cobalt", 2.4, 1.55, 1.9, 0, 1.5, 12.2, { ch: 0.14 });
   b.box("charcoal", 2.1, 0.75, 0.05, 0, 2.05, 13.16);
   for (const x of [-1.21, 1.21]) b.box("charcoal", 0.02, 0.65, 0.9, x, 2.1, 12.5);
   b.box("charcoal", 2.2, 0.35, 0.1, 0, 0.55, 13.28, { ch: 0.03 });
@@ -216,7 +195,7 @@ export function shelving(b: Builder, w: number, levels: number, o: { contents: "
       const x = -w / 2 + 0.2 + i * ((w - 0.4) / Math.max(1, n - 1));
       if (o.contents === "bins") b.inst("bin", x, y + 0.025, 0, 0, [0.95, 1, d / 0.5]);
       else if (o.contents === "boxes") b.box(r() > 0.5 ? "carton" : "cartonLight", 0.3, 0.2 + r() * 0.12, d * 0.8, x, y + 0.025, 0, { ch: 0.01 });
-      else for (let k = 0; k < 4; k++) b.box(k % 3 === 0 ? "green" : k % 3 === 1 ? "housing" : "graphite", 0.07, 0.31, d * 0.75, x - 0.13 + k * 0.085, y + 0.025, 0);
+      else for (let k = 0; k < 4; k++) b.box(k % 3 === 0 ? "cobalt" : k % 3 === 1 ? "housing" : "graphite", 0.07, 0.31, d * 0.75, x - 0.13 + k * 0.085, y + 0.025, 0);
     }
   }
 }
@@ -267,7 +246,7 @@ export function meshPanel(b: Builder, w: number, h = 1.9, colour: "amber" | "red
 }
 
 /** Painted floor rectangle outline. */
-export function floorLines(b: Builder, w: number, d: number, colour: "line" | "amber" | "lime" = "line", t = 0.08) {
+export function floorLines(b: Builder, w: number, d: number, colour: "line" | "amber" | "ice" = "line", t = 0.08) {
   b.box(colour, w, 0.012, t, 0, 0.004, -d / 2);
   b.box(colour, w, 0.012, t, 0, 0.004, d / 2);
   b.box(colour, t, 0.012, d, -w / 2, 0.004, 0);

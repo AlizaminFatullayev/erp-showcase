@@ -1,7 +1,9 @@
 "use client";
 
 import type { BuildFn } from "../core/builder";
-import { Exploding, Part } from "../interactions/part";
+import { gearedMotor } from "@/features/machines/models/geared-motor";
+import { FloorMachine } from "@/features/machines/scene/floor-machine";
+import { Part } from "../interactions/part";
 import { Zone } from "../interactions/zone";
 import { controlCabinet, desk, dockDoor, floorLines, glazing, meshPanel, officeChair, shelving, terminal, workbench } from "../objects/equipment";
 import { Geo } from "../objects/geo";
@@ -27,7 +29,7 @@ const cmmBridge: BuildFn = (b) => {
   b.box("housing", 0.22, 1.55, 0.35, -1.35, 0.83, 0, { ch: 0.04 });
   b.box("housing", 0.22, 1.55, 0.35, 1.35, 0.83, 0, { ch: 0.04 });
   b.box("housing", 2.95, 0.34, 0.4, 0, 2.3, 0, { ch: 0.05 });
-  b.box("green", 0.4, 0.62, 0.5, 0.1, 2.2, 0.02, { ch: 0.05 });
+  b.box("cobalt", 0.4, 0.62, 0.5, 0.1, 2.2, 0.02, { ch: 0.05 });
 };
 const cmmQuill: BuildFn = (b) => {
   b.box("silver", 0.13, 1.15, 0.13, 0.1, 1.72, 0.1);
@@ -45,7 +47,7 @@ const qcBench: BuildFn = (b) => {
   // analyser
   b.box("housing", 0.8, 0.5, 0.5, -0.3, 0.9, -0.05, { ch: 0.04 });
   b.box("screen", 0.3, 0.2, 0.01, -0.45, 1.08, 0.205);
-  for (let i = 0; i < 5; i++) b.cyl(i % 2 ? "glass" : "green", 0.05, 0.18, 0.5 + i * 0.16, 0.9, 0.12, { seg: 12 });
+  for (let i = 0; i < 5; i++) b.cyl(i % 2 ? "glass" : "cobalt", 0.05, 0.18, 0.5 + i * 0.16, 0.9, 0.12, { seg: 12 });
   b.box("charcoal", 0.58, 0.36, 0.04, 1.65, 1.02, -0.15);
   b.box("screen", 0.53, 0.31, 0.01, 1.65, 1.045, -0.125);
   for (const x of [-1.4, 0.9]) b.inst("stool", x, 0, 0.75);
@@ -56,10 +58,10 @@ const qcTensile: BuildFn = (b) => {
   b.box("housing", 1.1, 0.28, 0.5, 0, 2.35, 0, { ch: 0.05 });
   b.box("steelDark", 0.16, 0.35, 0.16, 0, 0.6, 0);
   b.box("charcoal", 0.4, 0.3, 0.05, 0.85, 1.2, 0.2);
-  b.box("limeLight", 0.22, 0.03, 0.01, 0.82, 1.38, 0.23);
+  b.box("iceLight", 0.22, 0.03, 0.01, 0.82, 1.38, 0.23);
 };
 const tensileHead: BuildFn = (b) => {
-  b.box("green", 1.02, 0.22, 0.42, 0, 1.55, 0, { ch: 0.03 });
+  b.box("cobalt", 1.02, 0.22, 0.42, 0, 1.55, 0, { ch: 0.03 });
   b.box("steelDark", 0.16, 0.3, 0.16, 0, 1.28, 0);
   b.box("steel", 0.05, 0.36, 0.02, 0, 0.94, 0);
 };
@@ -70,7 +72,7 @@ const qcSamples: BuildFn = (b) => {
       for (let l = 0; l < 6; l++) {
         b.box("housingDark", 0.96, 0.26, 0.02, 0, 0.14 + l * 0.3, 0.235);
         b.box("steel", 0.22, 0.03, 0.03, 0, 0.26 + l * 0.3, 0.255);
-        b.box(l === 2 && i === 1 ? "limeLight" : "white", 0.12, 0.06, 0.01, -0.36, 0.25 + l * 0.3, 0.25);
+        b.box(l === 2 && i === 1 ? "iceLight" : "white", 0.12, 0.06, 0.01, -0.36, 0.25 + l * 0.3, 0.25);
       }
     });
 };
@@ -110,7 +112,7 @@ export function QualityLaboratory() {
 const mntBase: BuildFn = (b) => {
   b.box("concreteDark", 16, 0.03, 10, 0, -0.02, 0);
   floorLines(b, 15.8, 9.8);
-  b.box("greenDark", 5.6, 0.012, 4.4, -1.8, 0.004, 0.8);
+  b.box("lane", 5.6, 0.012, 4.4, -1.8, 0.004, 0.8);
   b.at(-1.8, 0, 0.8, 0, () => floorLines(b, 5.6, 4.4, "amber"));
 };
 const mntScenery: BuildFn = (b) => {
@@ -121,73 +123,21 @@ const mntScenery: BuildFn = (b) => {
     b.cyl("steelDark", 0.3, 0.16, -1.18, 0.62, 0, { axis: "x" });
     b.box("graphite", 0.7, 0.24, 0.4, -0.65, 0.14, 0);
     b.cyl("silver", 0.08, 0.5, 0.05, 0.62, 0, { axis: "x" });
-    b.cyl("green", 0.46, 0.42, 0.55, 0.66, 0, { axis: "x" });
-    b.cyl("green", 0.16, 0.6, 0.55, 0.95, 0);
-    b.cyl("greenDark", 0.24, 0.06, 0.55, 1.5, 0);
-    b.cyl("green", 0.18, 0.4, 0.95, 0.66, 0, { axis: "x" });
-    b.cyl("greenDark", 0.26, 0.06, 1.15, 0.66, 0, { axis: "x" });
+    b.cyl("cobalt", 0.46, 0.42, 0.55, 0.66, 0, { axis: "x" });
+    b.cyl("cobalt", 0.16, 0.6, 0.55, 0.95, 0);
+    b.cyl("cobaltDark", 0.24, 0.06, 0.55, 1.5, 0);
+    b.cyl("cobalt", 0.18, 0.4, 0.95, 0.66, 0, { axis: "x" });
+    b.cyl("cobaltDark", 0.26, 0.06, 1.15, 0.66, 0, { axis: "x" });
   });
   for (let i = 0; i < 3; i++) b.inst("drum", -7.1 + i * 0.7, 0, 3.9);
   b.inst("pallet-low", -4.6, 0, 3.9);
   for (let i = 0; i < 4; i++) b.inst("pallet", 7, i * 0.15, -3.9, Math.PI / 2);
 };
-// A geared motor on a service stand: seven assemblies along one shaft.
-const Y = 1.35;
-export const standBuild: BuildFn = (b) => {
-  b.box("graphite", 3.8, 0.12, 1.3, 0, 0.62, 0, { ch: 0.02 });
-  for (const x of [-1.7, 1.7]) for (const z of [-0.52, 0.52]) b.box("graphite", 0.12, 0.62, 0.12, x, 0, z);
-  b.box("steelDark", 3.4, 0.05, 0.05, 0, 0.2, 0);
-};
-export const motorBody: BuildFn = (b) => {
-  b.cyl("green", 0.48, 1.2, -0.95, Y, 0, { axis: "x", seg: 28 });
-  for (let i = 0; i < 20; i++) {
-    const a = (i / 20) * Math.PI * 2;
-    b.box("greenDark", 1.1, 0.09, 0.025, -0.95, Y - 0.045 + Math.cos(a) * 0.51, Math.sin(a) * 0.51, { rx: a });
-  }
-  b.box("green", 0.45, 0.22, 0.4, -0.95, Y + 0.45, 0, { ch: 0.03 });
-  for (const z of [-0.32, 0.32]) b.box("greenDark", 0.9, 0.24, 0.14, -0.95, 0.74, z);
-};
-export const motorFan: BuildFn = (b) => {
-  b.cyl("steelDark", 0.46, 0.26, -1.7, Y, 0, { axis: "x", seg: 28 });
-  for (let i = 0; i < 5; i++) b.torus("charcoal", 0.08 + i * 0.08, 0.012, -1.84, Y, 0, "x");
-};
-export const motorShaft: BuildFn = (b) => {
-  b.cyl("silver", 0.11, 0.6, -0.1, Y, 0, { axis: "x" });
-  b.cyl("steel", 0.26, 0.14, -0.02, Y, 0, { axis: "x" });
-  b.cyl("amber", 0.29, 0.1, 0.12, Y, 0, { axis: "x" });
-};
-export const gearHousing: BuildFn = (b) => {
-  b.box("housing", 1.15, 1.05, 1.05, 0.88, 0.76, 0, { ch: 0.08 });
-  b.cyl("housingDark", 0.32, 0.08, 0.28, Y, 0, { axis: "x" });
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    b.cyl("steelDark", 0.03, 0.06, 0.29, Y + Math.sin(a) * 0.38, Math.cos(a) * 0.38, { axis: "x", seg: 6 });
-  }
-  b.box("housingDark", 0.8, 0.05, 0.75, 0.88, 1.81, 0, { ch: 0.01 });
-};
-export const gears: BuildFn = (b) => {
-  const gear = (r: number, x: number, y: number, n: number) => {
-    b.cyl("steel", r, 0.14, x, y, 0, { axis: "x", seg: 28 });
-    b.cyl("steelDark", r * 0.4, 0.2, x, y, 0, { axis: "x" });
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      b.box("steel", 0.14, 0.09, 0.06, x, y - 0.045 + Math.cos(a) * (r + 0.02), Math.sin(a) * (r + 0.02), { rx: a });
-    }
-  };
-  gear(0.22, 0.66, Y, 14);
-  gear(0.36, 0.92, Y - 0.12, 22);
-  gear(0.28, 1.12, Y + 0.05, 18);
-};
-export const outputShaft: BuildFn = (b) => {
-  b.cyl("housingDark", 0.36, 0.1, 1.52, Y, 0, { axis: "x" });
-  b.cyl("copper", 0.24, 0.1, 1.61, Y, 0, { axis: "x" });
-  b.cyl("silver", 0.13, 0.6, 1.88, Y, 0, { axis: "x" });
-  b.box("steelDark", 0.35, 0.04, 0.05, 1.95, Y + 0.115, 0);
-};
-const machineHit: BuildFn = (b) => {
-  standBuild(b);
+const machineKerb: BuildFn = (b) => {
+  b.box("rubber", 3.4, 0.02, 1.7, 0.1, 0.005, 0.1);
   b.box("graphite", 0.05, 0.05, 0.05, 0, 1.95, 0);
 };
+const { nodes: motorNodes, cycle: motorCycle } = gearedMotor;
 const mntSpares: BuildFn = (b) => {
   shelving(b, 4.4, 5, { contents: "bins", seed: 31 });
   b.at(3.1, 0, 0, 0, () => shelving(b, 1.6, 5, { contents: "boxes", seed: 12 }));
@@ -216,7 +166,7 @@ export const mntHoist: BuildFn = (b) => {
 const mntBoard: BuildFn = (b) => {
   for (const x of [-0.95, 0.95]) b.box("graphite", 0.06, 2.05, 0.06, x, 0, 0);
   b.box("white", 2.1, 1.2, 0.05, 0, 0.9, 0);
-  const c = ["green", "green", "amber", "green", "red", "green", "green", "blue"] as const;
+  const c = ["cobalt", "cobalt", "amber", "cobalt", "red", "cobalt", "cobalt", "blue"] as const;
   for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) if ((r * 5 + i * 3) % 4) b.box(c[(r * 3 + i) % 8], 0.22, 0.16, 0.012, -0.78 + i * 0.31, 1.02 + r * 0.25, 0.03);
 };
 
@@ -224,13 +174,8 @@ export function MaintenanceWorkshop() {
   return (
     <Zone id="factory.maintenance" base={mntBase}>
       <Geo build={mntScenery} />
-      <Part id="machine" build={machineHit} position={[-1.8, 0, 0.8]}>
-        <Exploding offset={[-1.1, 0, 0]} build={motorFan} />
-        <Exploding offset={[-0.35, 0, 0]} build={motorBody} />
-        <Exploding offset={[0, 0.65, 0]} build={motorShaft} />
-        <Exploding offset={[0.2, 1.35, 0]} build={gears} />
-        <Exploding offset={[0.35, 0, 0]} build={gearHousing} />
-        <Exploding offset={[1.2, 0, 0]} build={outputShaft} />
+      <Part id="machine" build={machineKerb} position={[-1.8, 0, 0.8]}>
+        <FloorMachine nodes={motorNodes} cycle={motorCycle} />
       </Part>
       <Part id="spares" build={mntSpares} position={[-4.4, 0, -4.2]} />
       <Part id="workbench" build={mntBench} position={[3.4, 0, -4]} />
@@ -245,7 +190,7 @@ export function MaintenanceWorkshop() {
 const shpBase: BuildFn = (b) => {
   b.box("concreteDark", 15, 0.03, 14, 0, -0.02, 0);
   floorLines(b, 14.8, 13.8);
-  b.box("greenDark", 14.6, 0.012, 1.1, 0, 0.004, -6.2);
+  b.box("lane", 14.6, 0.012, 1.1, 0, 0.004, -6.2);
 };
 const shpDock: BuildFn = (b) => {
   for (const [x, open] of [[-4.4, false], [0, true], [4.4, false]] as const) b.at(x, 0, 0, 0, () => dockDoor(b, open));
@@ -253,7 +198,7 @@ const shpDock: BuildFn = (b) => {
 const shpStaging: BuildFn = (b) => {
   for (let k = 0; k < 3; k++)
     b.at(k * 2, 0, 0, 0, () => {
-      floorLines(b, 1.6, 4.6, "lime");
+      floorLines(b, 1.6, 4.6, "ice");
       for (let i = 0; i < 3 - (k === 2 ? 2 : 0); i++) b.inst(k % 2 ? "pallet-cartons" : "pallet-wrapped", 0, 0, -1.4 + i * 1.35);
     });
 };
@@ -301,8 +246,8 @@ const offBase: BuildFn = (b) => {
   b.at(7.5, 0, 0, Math.PI / 2, () => glazing(b, 11, 1.1));
   for (const [x, z] of [[-6.8, 4.8], [6.8, -4.8]] as const) {
     b.cyl("charcoal", 0.26, 0.45, x, 0, z, { top: 0.32 });
-    b.sphere("greenDark", 0.48, x, 1.0, z, 1.25);
-    b.sphere("green", 0.32, x + 0.22, 1.35, z + 0.12, 1.1);
+    b.sphere("clothBlue", 0.48, x, 1.0, z, 1.25);
+    b.sphere("clothGreen", 0.32, x + 0.22, 1.35, z + 0.12, 1.1);
   }
 };
 const offAccounts: BuildFn = (b) => {
@@ -312,7 +257,7 @@ const offCosting: BuildFn = (b) => {
   for (let i = 0; i < 2; i++) b.at(i * 2, 0, 0, 0, () => desk(b, 3));
   b.box("charcoal", 2.4, 1.35, 0.06, 1, 1.35, -1.05);
   b.box("screen", 2.28, 1.24, 0.01, 1, 1.4, -1.015);
-  for (let i = 0; i < 7; i++) b.box(i === 4 ? "limeLight" : "screenLine", 0.16, 0.2 + ((i * 41) % 70) / 100, 0.012, 0.18 + i * 0.27, 1.5, -1.01);
+  for (let i = 0; i < 7; i++) b.box(i === 4 ? "iceLight" : "screenLine", 0.16, 0.2 + ((i * 41) % 70) / 100, 0.012, 0.18 + i * 0.27, 1.5, -1.01);
 };
 const offMeeting: BuildFn = (b) => {
   b.box("wood", 3.4, 0.07, 1.35, 0, 0.72, 0, { ch: 0.02 });
@@ -372,11 +317,11 @@ const ctlWall: BuildFn = (b) => {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) b.box("screen", 2.1, 0.98, 0.01, -3.24 + i * 2.16, 0.6 + j * 1.02, 0.085);
   // schedule bars
   for (let r = 0; r < 4; r++)
-    for (let i = 0; i < 4; i++) b.box((r + i) % 5 === 2 ? "limeLight" : (r * i) % 4 === 3 ? "amberLight" : "screenLine", 0.55 + ((r * 7 + i * 5) % 4) * 0.12, 0.11, 0.012, -3.9 + i * 1.02 + r * 0.09, 1.76 + r * 0.19, 0.095);
-  for (let i = 0; i < 12; i++) b.box(i === 8 ? "limeLight" : "screenLine", 0.09, 0.15 + ((i * 53) % 60) / 100, 0.012, 1.3 + i * 0.24, 1.72, 0.095);
+    for (let i = 0; i < 4; i++) b.box((r + i) % 5 === 2 ? "iceLight" : (r * i) % 4 === 3 ? "amberLight" : "screenLine", 0.55 + ((r * 7 + i * 5) % 4) * 0.12, 0.11, 0.012, -3.9 + i * 1.02 + r * 0.09, 1.76 + r * 0.19, 0.095);
+  for (let i = 0; i < 12; i++) b.box(i === 8 ? "iceLight" : "screenLine", 0.09, 0.15 + ((i * 53) % 60) / 100, 0.012, 1.3 + i * 0.24, 1.72, 0.095);
   // plant outline
   for (const [w, h, x, y] of [[1.6, 0.02, -3.2, 0.72], [1.6, 0.02, -3.2, 1.44], [0.02, 0.72, -4, 0.72], [0.02, 0.72, -2.4, 0.72], [0.02, 0.72, -3.3, 0.72], [0.9, 0.02, -2.85, 1.05]] as const) b.box("screenLine", w, h, 0.012, x, y, 0.095);
-  b.box("limeLight", 0.3, 0.2, 0.012, -2.8, 1.18, 0.095);
+  b.box("iceLight", 0.3, 0.2, 0.012, -2.8, 1.18, 0.095);
   for (let i = 0; i < 5; i++) b.box("screenLine", 1.4 - i * 0.2, 0.05, 0.012, -1.1 - i * 0.1, 1.38 - i * 0.14, 0.095);
   for (let i = 0; i < 14; i++) b.box("screenLine", 0.1, 0.03, 0.012, 0.5 + i * 0.13, 0.95 + Math.sin(i * 0.7) * 0.18, 0.095);
   for (let i = 0; i < 6; i++) b.box(i === 1 ? "amberLight" : "greenLight", 0.22, 0.22, 0.012, 2.6 + (i % 3) * 0.6, 0.8 + Math.floor(i / 3) * 0.35, 0.095);
@@ -388,14 +333,14 @@ const ctlTable: BuildFn = (b) => {
   b.box("graphite", 2.6, 0.78, 1.5, 0, 0, 0, { ch: 0.06 });
   b.box("screen", 2.4, 0.02, 1.3, 0, 0.78, 0);
   for (const [w, d, x, z] of [[1.8, 0.03, 0, -0.45], [1.8, 0.03, 0, 0.45], [0.03, 0.9, -0.9, 0], [0.03, 0.9, 0.9, 0], [0.03, 0.9, -0.2, 0], [1.1, 0.03, 0.35, 0.05]] as const) b.box("screenLine", w, 0.012, d, x, 0.798, z);
-  b.box("limeLight", 0.4, 0.014, 0.25, 0.4, 0.798, -0.2);
+  b.box("iceLight", 0.4, 0.014, 0.25, 0.4, 0.798, -0.2);
 };
 const ctlServers: BuildFn = (b) => {
   for (let i = 0; i < 3; i++) {
     b.box("charcoal", 0.75, 2.05, 0.95, i * 0.8, 0, 0, { ch: 0.02 });
     for (let l = 0; l < 9; l++) {
       b.box("graphite", 0.62, 0.15, 0.02, i * 0.8, 0.15 + l * 0.2, 0.475);
-      b.box((l + i) % 4 ? "greenLight" : "limeLight", 0.05, 0.03, 0.012, i * 0.8 + 0.2, 0.21 + l * 0.2, 0.49);
+      b.box((l + i) % 4 ? "greenLight" : "iceLight", 0.05, 0.03, 0.012, i * 0.8 + 0.2, 0.21 + l * 0.2, 0.49);
     }
   }
 };

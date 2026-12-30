@@ -42,7 +42,10 @@
   --color-soft: #a3a9aa;
   /* Lifted from #6F7779 to reach 4.5:1 on the raised surface. */
   --color-muted: #868e90;
-  --color-lime: #c6f432;
+  /* Cold light on machined steel. */
+  --color-accent: #93d6ee;
+  --color-cobalt: #1c4f96;
+  --color-platinum: #e6ecef;
   --color-steel: #8a9599;
   --color-moss: #7fa08a;
   --color-amber: #e0a03a;
@@ -72,8 +75,8 @@
   h1, h2, h3, h4 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
   button, a, summary, [role="button"] { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-lime); outline-offset: 3px; }
-  ::selection { background: var(--color-lime); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  ::selection { background: var(--color-accent); color: var(--color-ink); }
 }
 
 @layer components {
@@ -94,20 +97,36 @@
     font-weight: 550; line-height: 1.2; text-align: center;
     transition: background-color 0.2s, border-color 0.2s, color 0.2s;
   }
-  .btn-primary { background: var(--color-lime); color: var(--color-ink); }
-  .btn-primary:hover { background: #d8ff52; }
+  .btn-primary { background: var(--color-platinum); color: var(--color-ink); }
+  .btn-primary:hover { background: #fff; }
   .btn-secondary { border: 1px solid var(--color-edge-strong); background: color-mix(in srgb, var(--color-ink) 55%, transparent); }
   .btn-secondary:hover { border-color: var(--color-text); }
   .btn-small { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 0.9375rem; }
 
   .link { text-decoration: underline; text-decoration-color: var(--color-edge-strong); text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; }
-  .link:hover { text-decoration-color: var(--color-lime); }
+  .link:hover { text-decoration-color: var(--color-accent); }
 
   .panel { background: color-mix(in srgb, var(--color-ground) 90%, transparent); border: 1px solid var(--color-edge); border-radius: 3px; }
 
   .field { width: 100%; min-height: 3rem; padding: 0.65rem 0.85rem; background: var(--color-ground); border: 1px solid var(--color-edge-strong); border-radius: 2px; color: var(--color-text); transition: border-color 0.2s; }
   .field:hover { border-color: var(--color-steel); }
   .field[aria-invalid="true"] { border-color: var(--color-fault); }
+
+  /* Range input drawn as a measuring line. */
+  .scan { appearance: none; background: transparent; cursor: ew-resize; }
+  .scan::-webkit-slider-runnable-track { height: 2px; background: var(--color-edge-strong); }
+  .scan::-moz-range-track { height: 2px; background: var(--color-edge-strong); }
+  .scan::-webkit-slider-thumb { appearance: none; width: 10px; height: 22px; margin-top: -10px; border-radius: 2px; background: var(--color-accent); }
+  .scan::-moz-range-thumb { width: 10px; height: 22px; border: 0; border-radius: 2px; background: var(--color-accent); }
+
+  .reveal { --cut: 58%; }
+  .reveal-over { clip-path: polygon(0 0, calc(var(--cut) + 9%) 0, calc(var(--cut) - 9%) 100%, 0 100%); }
+  /* 18% of the width over a 3:2 frame is a lean of 15.1 degrees. */
+  .reveal-line { position: absolute; inset-block: 0; left: var(--cut); width: 2px; transform: skewX(-15.1deg); background: #dff5fd; box-shadow: 0 0 18px 3px color-mix(in srgb, var(--color-accent) 70%, transparent); pointer-events: none; }
+
+  /* Hologram still laid over the closed machine, cut along the same diagonal as the 3D scan. */
+  .unveil { clip-path: polygon(0 0, 56% 0, 38% 100%, 0 100%); transition: clip-path 1.1s var(--ease-precise); }
+  .group:hover .unveil, .group:focus-visible .unveil { clip-path: polygon(0 0, 118% 0, 100% 100%, 0 100%); }
 
   .placeholder { border-bottom: 1px dashed var(--color-amber); color: var(--color-amber); }
 }

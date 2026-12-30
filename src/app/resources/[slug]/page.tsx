@@ -38,7 +38,7 @@ export default async function GuidePage({ params }: PageProps<"/resources/[slug]
                   <ul className="mt-5 space-y-2.5">
                     {s.list.map((l) => (
                       <li key={l} className="flex gap-3.5 text-[1.05rem]">
-                        <span aria-hidden className="mt-[0.78em] h-px w-4 shrink-0 bg-lime" />
+                        <span aria-hidden className="mt-[0.78em] h-px w-4 shrink-0 bg-accent" />
                         {l}
                       </li>
                     ))}

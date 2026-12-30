@@ -3,7 +3,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { hallEnvironment } from "../core/environment";
 import { getZone } from "../data/zones";
 import { useStage } from "../hooks/use-scope";
 import type { ZoneId } from "../types";
@@ -12,22 +12,18 @@ import { JourneyTrace } from "./journey-trace";
 import { zoneScenes } from "./registry";
 
 /** Reflections for painted and bare metal, generated once on the GPU instead of downloaded. */
-export function StudioReflections() {
+export function StudioReflections({ intensity = 0.62 }: { intensity?: number }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = pmrem.fromScene(room, 0.04);
+    const target = hallEnvironment(gl);
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.34;
-    room.dispose();
-    pmrem.dispose();
+    scene.environmentIntensity = intensity;
     return () => {
       scene.environment = null;
       target.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, intensity]);
   return null;
 }
 
@@ -39,13 +35,13 @@ function Lighting({ only }: { only?: ZoneId }) {
   const target = useMemo(() => new THREE.Object3D(), []);
   return (
     <>
-      <hemisphereLight args={["#dfe9ea", "#2a2c2a", 0.75]} />
+      <hemisphereLight args={["#c4dcf2", "#1b2229", 0.55]} />
       <primitive object={target} position={centre} />
       <directionalLight
         position={[centre[0] - 26, 58, centre[2] + 24]}
         target={target}
-        intensity={2.5}
-        color="#fff1da"
+        intensity={2.1}
+        color="#e8f1ff"
         castShadow={quality === "high"}
         shadow-mapSize={[map, map]}
         shadow-bias={-0.0004}
@@ -53,7 +49,14 @@ function Lighting({ only }: { only?: ZoneId }) {
       >
         <orthographicCamera attach="shadow-camera" args={[-reach, reach, reach, -reach, 1, 140]} />
       </directionalLight>
-      <directionalLight position={[40, 30, -30]} intensity={0.55} color="#a8c6cf" />
+      <directionalLight position={[40, 30, -30]} intensity={0.8} color="#7fb4e6" />
+      {quality === "high" && !only && (
+        <>
+          <pointLight position={[-8, 11, 9]} intensity={190} distance={30} decay={1.6} color="#ffae66" />
+          <pointLight position={[26, 11, 4]} intensity={170} distance={30} decay={1.6} color="#ffae66" />
+          <pointLight position={[-27, 11, 10]} intensity={150} distance={30} decay={1.7} color="#9fd2ff" />
+        </>
+      )}
     </>
   );
 }

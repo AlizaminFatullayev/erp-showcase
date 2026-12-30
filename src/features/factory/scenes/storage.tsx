@@ -13,7 +13,7 @@ const rawBase: BuildFn = (b) => {
   b.box("concreteDark", 17, 0.03, 15, 0, -0.02, 0);
   floorLines(b, 16.8, 14.8);
   // aisle walkway
-  b.box("greenDark", 16.6, 0.012, 1.1, 0, 0.005, 6.6);
+  b.box("lane", 16.6, 0.012, 1.1, 0, 0.005, 6.6);
   b.box("line", 16.6, 0.014, 0.06, 0, 0.005, 6.02);
 };
 const rawRacks: BuildFn = (b) => {
@@ -27,7 +27,7 @@ const rawPallets: BuildFn = (b) => {
   floorLines(b, 6, 2.9, "amber");
 };
 const rawIncoming: BuildFn = (b) => {
-  floorLines(b, 2.9, 4.4, "lime");
+  floorLines(b, 2.9, 4.4, "ice");
   b.inst("coil", -0.6, 0, -1.3);
   b.inst("coil", 0.65, 0, -1.3);
   b.inst("coil", -0.6, 0, -0.2);
@@ -38,16 +38,16 @@ const rawScan: BuildFn = (b) => {
   // barcode portal over the aisle
   for (const x of [-1.5, 1.5]) {
     b.box("housing", 0.28, 2.7, 0.4, x, 0, 0, { ch: 0.05 });
-    for (let i = 0; i < 4; i++) b.box("limeLight", 0.02, 0.05, 0.2, x - Math.sign(x) * 0.15, 0.5 + i * 0.55, 0);
+    for (let i = 0; i < 4; i++) b.box("iceLight", 0.02, 0.05, 0.2, x - Math.sign(x) * 0.15, 0.5 + i * 0.55, 0);
   }
   b.box("housing", 3.28, 0.28, 0.4, 0, 2.7, 0, { ch: 0.05 });
-  b.box("limeLight", 1.8, 0.03, 0.05, 0, 2.68, 0);
+  b.box("iceLight", 1.8, 0.03, 0.05, 0, 2.68, 0);
   terminal(b, 2.4, 0.2);
 };
 const rawBins: BuildFn = (b) => {
   shelving(b, 3.4, 5, { contents: "bins", seed: 3 });
   b.at(0, 0, 0.62, Math.PI, () => shelving(b, 3.4, 5, { contents: "bins", seed: 9 }));
-  b.box("lime", 3.4, 0.08, 0.02, 0, 2.38, 0.9);
+  b.box("ice", 3.4, 0.08, 0.02, 0, 2.38, 0.9);
 };
 const rawTransfer: BuildFn = (b) => {
   b.box("amber", 6.4, 0.012, 0.1, 0, 0.006, -0.75);
@@ -58,7 +58,7 @@ const rawFinished: BuildFn = (b) => {
   floorLines(b, 1.6, 4.4, "line");
   for (let i = 0; i < 3; i++) b.inst("pallet-wrapped", 0, 0, -1.35 + i * 1.35);
   b.box("graphite", 0.06, 1.9, 0.06, 0.7, 0, -2.1);
-  b.box("green", 0.8, 0.4, 0.04, 0.4, 1.55, -2.1);
+  b.box("cobalt", 0.8, 0.4, 0.04, 0.4, 1.55, -2.1);
 };
 
 export function RawMaterialWarehouse() {
@@ -82,7 +82,7 @@ export function RawMaterialWarehouse() {
 const finBase: BuildFn = (b) => {
   b.box("concreteDark", 15, 0.03, 15, 0, -0.02, 0);
   floorLines(b, 14.8, 14.8);
-  b.box("greenDark", 14.6, 0.012, 1.1, 0, 0.005, 6.6);
+  b.box("lane", 14.6, 0.012, 1.1, 0, 0.005, 6.6);
 };
 const finRacks: BuildFn = (b) => {
   const loads = ["pallet-cartons", "pallet-wrapped", "pallet-wrapped"];
@@ -92,7 +92,7 @@ const finRacks: BuildFn = (b) => {
 const finReserved: BuildFn = (b) => {
   for (let k = 0; k < 3; k++) {
     b.at(k * 2 - 2, 0, 0, 0, () => {
-      floorLines(b, 1.6, 4, "lime");
+      floorLines(b, 1.6, 4, "ice");
       for (let i = 0; i < 3 - (k === 1 ? 1 : 0); i++) b.inst(k === 2 ? "pallet-cartons" : "pallet-wrapped", 0, 0, -1.3 + i * 1.25);
     });
   }
@@ -129,7 +129,7 @@ export function FinishedGoodsWarehouse() {
 const recBase: BuildFn = (b) => {
   b.box("concreteDark", 17, 0.03, 24, 0, -0.02, 0);
   floorLines(b, 16.8, 23.8);
-  b.box("greenDark", 1.1, 0.012, 23.4, 7.6, 0.005, 0);
+  b.box("lane", 1.1, 0.012, 23.4, 7.6, 0.005, 0);
   b.box("line", 0.06, 0.014, 23.4, 7.0, 0.005, 0);
 };
 const recScenery: BuildFn = (b) => {
@@ -147,7 +147,7 @@ const recDock: BuildFn = (b) => {
 const recUnloading: BuildFn = (b) => {
   for (let k = 0; k < 2; k++)
     b.at(k * 2.1, 0, 0, 0, () => {
-      floorLines(b, 1.7, 5.4, "lime");
+      floorLines(b, 1.7, 5.4, "ice");
       for (let i = 0; i < 4 - k; i++) b.inst(k ? "pallet-totes" : "pallet-sacks", 0, 0, -1.95 + i * 1.3);
     });
 };
@@ -157,12 +157,12 @@ const recScale: BuildFn = (b) => {
   b.inst("pallet-sacks", 0, 0.11, 0);
   b.box("graphite", 0.09, 1.7, 0.09, 1.3, 0, -0.7);
   b.box("charcoal", 0.6, 0.34, 0.1, 1.3, 1.6, -0.66, { ch: 0.02 });
-  b.box("limeLight", 0.4, 0.1, 0.01, 1.3, 1.74, -0.605);
+  b.box("iceLight", 0.4, 0.1, 0.01, 1.3, 1.74, -0.605);
 };
 const recInspect: BuildFn = (b) => {
   workbench(b, 3, { pegboard: true, top: "steel" });
   b.inst("carton", -0.9, 0.9, 0.05);
-  b.box("green", 0.35, 0.18, 0.3, 0, 0.9, 0.05);
+  b.box("cobalt", 0.35, 0.18, 0.3, 0, 0.9, 0.05);
   b.cyl("glass", 0.08, 0.25, 0.5, 0.9, 0.1);
   b.cyl("glass", 0.08, 0.25, 0.72, 0.9, 0.1);
   b.box("charcoal", 0.45, 0.3, 0.04, 1.15, 0.98, -0.12);

@@ -16,7 +16,7 @@ export default function ResourcesPage() {
         {guides.map((g) => (
           <li key={g.slug} className="border-t border-edge last:border-b">
             <Link href={`/resources/${g.slug}`} className="group grid gap-x-12 gap-y-2 py-8 lg:grid-cols-[1.3fr_1fr] lg:py-10">
-              <h2 className="title !text-[clamp(1.6rem,2.8vw,2.6rem)] transition-colors group-hover:text-lime">{g.title}</h2>
+              <h2 className="title !text-[clamp(1.6rem,2.8vw,2.6rem)] transition-colors group-hover:text-accent">{g.title}</h2>
               <p className="max-w-[46ch] text-soft">{g.summary}</p>
             </Link>
           </li>

@@ -42,7 +42,7 @@ export default async function IndustryPage({ params }: PageProps<"/industries/[s
             {i.flow.map((f, n) => (
               <li key={f} className="flex items-center gap-3 text-[1.1rem] font-semibold [font-stretch:88%]">
                 {n > 0 && (
-                  <svg viewBox="0 0 24 10" className="h-2.5 w-6 text-lime" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                  <svg viewBox="0 0 24 10" className="h-2.5 w-6 text-accent" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                     <path d="M0 5h22M18 1l4 4-4 4" />
                   </svg>
                 )}
@@ -73,14 +73,14 @@ export default async function IndustryPage({ params }: PageProps<"/industries/[s
               {i.modules.map((m) => (
                 <li key={m.module} className="border-t border-edge last:border-b">
                   <Link href={`/solutions/${m.module}`} className="group block py-5">
-                    <h3 className="subtitle transition-colors group-hover:text-lime">{modules.find((x) => x.slug === m.module)!.name}</h3>
+                    <h3 className="subtitle transition-colors group-hover:text-accent">{modules.find((x) => x.slug === m.module)!.name}</h3>
                     <p className="mt-1.5 text-soft">{m.why}</p>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
-          <aside aria-labelledby="example-title" className="self-start border-l-2 border-lime pl-7 lg:mt-24">
+          <aside aria-labelledby="example-title" className="self-start border-l-2 border-accent pl-7 lg:mt-24">
             <p className="text-[0.95rem] text-soft">{t.example}</p>
             <h2 id="example-title" className="subtitle mt-2">{i.example.title}</h2>
             <p className="mt-4 text-[1.1rem] leading-relaxed">{i.example.text}</p>

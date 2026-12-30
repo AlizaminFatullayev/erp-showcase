@@ -98,7 +98,7 @@ export function FactoryExperience({ text, home }: { text: FactoryText; home: Pic
 function Hero({ hero, skip }: { hero: Content["home"]["hero"]; skip: string }) {
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative h-svh min-h-[36rem]">
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_10_11/0.92)_0%,rgb(9_10_11/0.55)_34%,transparent_58%)] md:bg-[linear-gradient(100deg,rgb(9_10_11/0.9)_0%,rgb(9_10_11/0.45)_36%,transparent_56%)]" />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_10_11/0.92)_0%,rgb(9_10_11/0.55)_34%,transparent_58%)] md:bg-[linear-gradient(100deg,rgb(9_10_11/0.92)_0%,rgb(9_10_11/0.6)_38%,transparent_62%),linear-gradient(180deg,rgb(9_10_11/0.7)_0%,rgb(9_10_11/0.35)_40%,transparent_58%)]" />
       <div className="wrap relative flex h-full flex-col pt-24 pb-6 md:justify-between md:pt-32 md:pb-10">
         <div>
           <p className="text-[0.95rem] text-soft">{hero.label}</p>
@@ -185,10 +185,10 @@ function Journey({ journey, skip }: { journey: Content["home"]["journey"]; skip:
             {journey.steps.map((s, i) => (
               <li key={s.name} data-journey-step className="flex min-h-[84svh] items-end pb-[9svh] lg:items-center lg:pb-0">
                 <div className={`w-full transition-opacity duration-500 max-lg:bg-ink/90 max-lg:p-5 ${step === i ? "opacity-100" : "lg:opacity-45"}`}>
-                  <p className="text-[0.95rem] text-lime tabular-nums">{String(i + 1).padStart(2, "0")}</p>
+                  <p className="text-[0.95rem] text-accent tabular-nums">{String(i + 1).padStart(2, "0")}</p>
                   <h3 className="title mt-1 !text-[clamp(1.9rem,3.3vw,3.1rem)]">{s.name}</h3>
                   <p className="mt-4 max-w-[42ch] text-[1.05rem] text-soft">{s.text}</p>
-                  <p className="mt-5 flex flex-wrap items-baseline gap-x-3 border-l-2 border-lime pl-3.5">
+                  <p className="mt-5 flex flex-wrap items-baseline gap-x-3 border-l-2 border-accent pl-3.5">
                     <span className="font-semibold">{s.record}</span>
                     <span className="text-soft tabular-nums">{s.ref}</span>
                   </p>
@@ -219,7 +219,7 @@ function RecordTrail({ journey }: { journey: Content["home"]["journey"] }) {
           const s = journey.steps[i];
           const done = i <= step;
           return (
-            <li key={s.ref} className={`flex items-baseline justify-between gap-3 border-t border-edge py-1.5 text-[0.9rem] transition-colors duration-500 ${i === step ? "text-lime" : done ? "text-text" : "text-edge-strong"}`}>
+            <li key={s.ref} className={`flex items-baseline justify-between gap-3 border-t border-edge py-1.5 text-[0.9rem] transition-colors duration-500 ${i === step ? "text-accent" : done ? "text-text" : "text-edge-strong"}`}>
               <span>{s.record}</span>
               <span className="tabular-nums">{done ? s.ref : ""}</span>
             </li>

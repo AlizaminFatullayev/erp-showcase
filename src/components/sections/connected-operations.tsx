@@ -60,7 +60,7 @@ export function ConnectedOperations({ text, rows, names }: { text: Content["home
                 className="border-t border-edge last:border-b"
               >
                 <Link href={`/solutions/${r.slug}`} className="group block py-6 lg:py-7">
-                  <h3 className={`subtitle transition-colors duration-300 ${active === r.slug ? "text-lime" : ""}`}>{r.name}</h3>
+                  <h3 className={`subtitle transition-colors duration-300 ${active === r.slug ? "text-accent" : ""}`}>{r.name}</h3>
                   <p className="mt-2 max-w-[52ch] text-soft">{r.summary}</p>
                   <p className="mt-3 max-w-[56ch] text-[0.95rem]">{r.features.join(", ")}</p>
                   <p className="note mt-2">

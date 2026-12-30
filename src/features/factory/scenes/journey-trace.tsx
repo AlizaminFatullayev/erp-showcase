@@ -26,7 +26,7 @@ const legs: [number, number][][] = [
 
 const crate: BuildFn = (b) => {
   b.inst("pallet-wrapped", 0, 0, 0, 0, 1.15);
-  b.torus("limeLight", 1.15, 0.05, 0, 0.06, 0, "y");
+  b.torus("iceLight", 1.15, 0.05, 0, 0.06, 0, "y");
 };
 
 /** The path a batch takes across the floor, drawn as it is travelled. */
@@ -70,7 +70,7 @@ export function JourneyTrace() {
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      uniforms: { uAt: { value: 0 }, uColor: { value: new THREE.Color("#c6f432") } },
+      uniforms: { uAt: { value: 0 }, uColor: { value: new THREE.Color("#8fdcf4") } },
       vertexShader: `attribute float along; varying float vA; void main(){ vA = along; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
       fragmentShader: `uniform float uAt; uniform vec3 uColor; varying float vA;
         void main(){ if (vA > uAt) discard; float tail = smoothstep(uAt - 60., uAt, vA); gl_FragColor = vec4(uColor, .18 + .75 * tail);

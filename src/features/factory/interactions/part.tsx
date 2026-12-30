@@ -1,13 +1,12 @@
 "use client";
 
-import { useThree, type ThreeEvent } from "@react-three/fiber";
-import gsap from "gsap";
+import { type ThreeEvent } from "@react-three/fiber";
 import { useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Vector3, type Group } from "three";
 import { useFactoryStore } from "@/store/factory-store";
 import { partAnchors } from "../core/clock";
 import type { BuildFn } from "../core/builder";
-import { MaterialsCtx, useScope, useStage, ZoneCtx } from "../hooks/use-scope";
+import { MaterialsCtx, useScope, ZoneCtx } from "../hooks/use-scope";
 import { Meshes, useBuilt } from "../objects/geo";
 import type { Vec3 } from "../types";
 
@@ -75,38 +74,6 @@ export function Part({ id, build = noop, position = [0, 0, 0], rotation = 0, chi
           <boxGeometry args={[hit.size.x + 0.2, hit.size.y + 0.2, hit.size.z + 0.2]} />
         </mesh>
       )}
-    </group>
-  );
-}
-
-/** An assembly that moves out along `offset` when the exploded view is on. */
-export function Exploding({ offset, build, children }: { offset: Vec3; build?: BuildFn; children?: ReactNode }) {
-  const ref = useRef<Group>(null);
-  const zone = useContext(ZoneCtx);
-  const built = useBuilt(build ?? noop);
-  const invalidate = useThree((s) => s.invalidate);
-  const { reducedMotion } = useStage();
-  const open = useFactoryStore((s) => s.exploded && s.inspecting && s.selected === zone);
-  const [x, y, z] = offset;
-
-  useEffect(() => {
-    const tween = gsap.to(ref.current!.position, {
-      x: open ? x : 0,
-      y: open ? y : 0,
-      z: open ? z : 0,
-      duration: reducedMotion ? 0 : 1.1,
-      ease: "power3.inOut",
-      onUpdate: invalidate,
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [open, x, y, z, invalidate, reducedMotion]);
-
-  return (
-    <group ref={ref}>
-      <Meshes built={built} />
-      {children}
     </group>
   );
 }

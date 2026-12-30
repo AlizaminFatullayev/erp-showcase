@@ -29,10 +29,10 @@ export function ZoneIndex({ className = "" }: { className?: string }) {
                 onFocus={(e) => e.currentTarget.matches(":focus-visible") && hover(z.id)}
                 onBlur={() => hover(null)}
                 className={`flex min-h-11 items-center rounded-[2px] border px-4 text-left text-[0.95rem] whitespace-nowrap transition-colors lg:min-h-[2.35rem] lg:[@media(max-height:820px)]:min-h-[2rem] lg:w-full lg:border-0 lg:px-0 lg:py-1 ${
-                  on ? "border-lime text-lime" : hovered === z.id ? "border-edge-strong text-text" : "border-edge-strong text-soft max-lg:bg-ink/85"
+                  on ? "border-accent text-accent" : hovered === z.id ? "border-edge-strong text-text" : "border-edge-strong text-soft max-lg:bg-ink/85"
                 }`}
               >
-                <span aria-hidden className={`mr-0 hidden h-3.5 bg-lime transition-all duration-300 lg:block ${on ? "mr-2.5 w-1" : "w-0"}`} />
+                <span aria-hidden className={`mr-0 hidden h-3.5 bg-accent transition-all duration-300 lg:block ${on ? "mr-2.5 w-1" : "w-0"}`} />
                 {text[z.id].name}
               </button>
             </li>

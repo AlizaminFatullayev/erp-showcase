@@ -5,10 +5,14 @@ import { useEffect, useMemo } from "react";
 import type { BuildFn } from "@/features/factory/core/builder";
 import { createMaterialSet, createUniforms } from "@/features/factory/core/materials";
 import { MaterialsCtx, StageCtx } from "@/features/factory/hooks/use-scope";
-import { conveyor, controlCabinet, pressFrame, stackLight, storageRack, workbench } from "@/features/factory/objects/equipment";
+import { conveyor, controlCabinet, stackLight, storageRack, workbench } from "@/features/factory/objects/equipment";
 import { Geo } from "@/features/factory/objects/geo";
 import { StudioReflections } from "@/features/factory/scenes/factory-scene";
-import { gearHousing, mntHoist, motorBody, motorFan, motorShaft, outputShaft, standBuild } from "@/features/factory/scenes/support";
+import { RenderEffects } from "@/features/factory/scenes/render-effects";
+import { mntHoist } from "@/features/factory/scenes/support";
+import { gearedMotor } from "@/features/machines/models/geared-motor";
+import { hydraulicPress } from "@/features/machines/models/hydraulic-press";
+import { bake } from "@/features/machines/scene/rig";
 
 /** Product close-ups for the industry pages, built from the same kit as the factory. */
 interface Vignette {
@@ -27,7 +31,7 @@ const food: BuildFn = (b) => {
     b.cyl("steel", r, 0.4, x, 3.6, -2.6, { top: 0.35 });
     b.torus("steelDark", r + 0.01, 0.04, x, 1.3, -2.6, "y");
     b.torus("steelDark", r + 0.01, 0.04, x, 3.5, -2.6, "y");
-    b.box("green", 0.45, 0.6, 0.45, x, 3.95, -2.6, { ch: 0.05 });
+    b.box("cobalt", 0.45, 0.6, 0.45, x, 3.95, -2.6, { ch: 0.05 });
     b.bar("silver", 0.06, [x, 0.55, -2.6], [x, 0.55, -1.2], 10);
     b.bar("silver", 0.06, [x, 0.55, -1.2], [x, 2.0, -1.2], 10);
     b.cyl("steelDark", 0.2, 0.05, x + 0.6, 2.2, -1.62, { axis: "z" });
@@ -37,7 +41,7 @@ const food: BuildFn = (b) => {
   b.box("housing", 2.5, 0.5, 0.7, 0, 1.75, -0.45, { ch: 0.05 });
   for (let i = 0; i < 6; i++) b.cyl("silver", 0.045, 0.34, -0.85 + i * 0.34, 1.42, -0.18, { seg: 10 });
   b.box("screen", 0.5, 0.26, 0.02, 0.7, 1.86, -0.09);
-  b.box("limeLight", 0.2, 0.04, 0.02, 0.62, 2.0, -0.075);
+  b.box("iceLight", 0.2, 0.04, 0.02, 0.62, 2.0, -0.075);
 };
 const furniture: BuildFn = (b) => {
   for (let s = 0; s < 2; s++) for (let i = 0; i < 16; i++) b.box(i % 4 === 3 ? "cartonLight" : "wood", 2.5, 0.055, 1.25, -2.5, 0.2 + i * 0.06, -1.6 + s * 1.5, { ry: (i % 3) * 0.006 });
@@ -84,7 +88,7 @@ const textile: BuildFn = (b) => {
   b.at(2.9, 0, 1, 0, () => {
     b.box("steelDark", 0.18, 0.9, 2.1, 0, 0.95, 0, { ch: 0.03 });
     b.box("housing", 0.5, 0.35, 0.4, -0.1, 1.2, -0.2, { ch: 0.05 });
-    b.box("limeLight", 0.02, 0.04, 0.2, -0.36, 1.36, -0.2);
+    b.box("iceLight", 0.02, 0.04, 0.2, -0.36, 1.36, -0.2);
   });
   b.at(4.6, 0, 1, 0, () => b.cyl("clothBlue", 0.36, 1.7, 0, 1.0, 0, { axis: "z", seg: 30 }).cyl("carton", 0.08, 1.9, 0, 1.0, 0, { axis: "z" }));
 };
@@ -92,9 +96,7 @@ const metal: BuildFn = (b) => {
   for (let i = 0; i < 3; i++) b.inst("coil", -3.1 + i * 1.25, 0, 0.7, 0, 1.12);
   for (let i = 0; i < 2; i++) b.inst("coil", -2.45 + i * 1.25, 1.02, 0.7, 0, 1.12);
   b.at(1.7, 0, -1.5, 0, () => {
-    pressFrame(b);
-    b.box("steelDark", 1.7, 0.45, 1.3, 0, 1.75, 0, { ch: 0.04 });
-    b.box("steel", 1.2, 0.05, 0.9, 0, 0.93, 0);
+    bake(b, hydraulicPress.nodes, 1.2);
   });
   for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) {
     const x = 0.9 + r * 0.21 + i * 0.42;
@@ -131,7 +133,7 @@ const packaging: BuildFn = (b) => {
   b.box("graphite", 6.2, 0.75, 1.3, 0.3, 0, -1.4, { ch: 0.05 });
   b.box("housing", 2.6, 1.3, 1.35, -1.4, 0.75, -1.4, { ch: 0.06 });
   b.box("glass", 1.6, 0.75, 0.03, -1.4, 1.05, -0.71);
-  b.box("green", 0.35, 1.1, 1.1, 0.35, 0.8, -1.4, { ch: 0.04 });
+  b.box("cobalt", 0.35, 1.1, 1.1, 0.35, 0.8, -1.4, { ch: 0.04 });
   b.cyl("steelDark", 0.24, 1.7, 1.4, 1.35, -1.4, { axis: "x" });
   for (let i = 0; i < 4; i++) b.cyl("copper", 0.27, 0.2, 0.85 + i * 0.36, 1.35, -1.4, { axis: "x" });
   b.box("housing", 1.1, 0.9, 1, 2.75, 0.85, -1.4, { ch: 0.05 });
@@ -139,10 +141,10 @@ const packaging: BuildFn = (b) => {
   b.cyl("steel", 0.55, 0.45, 2.0, 2.15, -1.4);
   b.box("charcoal", 0.6, 0.6, 0.06, 0.2, 1.6, -0.66, { ch: 0.02 });
   b.box("screen", 0.52, 0.42, 0.02, 0.2, 1.73, -0.625);
-  b.box("limeLight", 0.2, 0.04, 0.02, 0.1, 2.0, -0.61);
+  b.box("iceLight", 0.2, 0.04, 0.02, 0.1, 2.0, -0.61);
   stackLight(b, -2.4, 2.05, -1.2);
   // film rolls
-  const rolls = [["film", 0.5], ["clothGreen", 0.42], ["white", 0.5], ["film", 0.36], ["lime", 0.3]] as const;
+  const rolls = [["film", 0.5], ["clothGreen", 0.42], ["white", 0.5], ["film", 0.36], ["ice", 0.3]] as const;
   rolls.forEach(([c, r], i) => {
     const x = -2.7 + i * 1.08;
     b.cyl(c, r, 0.85, x, r, 0.95, { axis: "z", seg: 36 });
@@ -175,7 +177,7 @@ const electronics: BuildFn = (b) => {
       for (let i = 0; i < 3; i++) b.box("charcoal", 0.5, 0.11, 0.3, -1.2 + i * 0.75, 0.09, -1.4, { ch: 0.015 });
       b.box("housing", 0.4, 0.4, 1.4, 1.55, 0.09, 0.9, { ch: 0.03 });
       for (let i = 0; i < 9; i++) b.box("copper", 0.12, 0.005, 0.02, -1.6, 0.092, -1 + i * 0.14);
-      b.box("limeLight", 0.09, 0.05, 0.06, 0.55, 0.09, -0.75);
+      b.box("iceLight", 0.09, 0.05, 0.06, 0.55, 0.09, -0.75);
     });
   pcb(-2.05, 1);
   pcb(2.05, 5);
@@ -192,8 +194,7 @@ const electronics: BuildFn = (b) => {
   b.box("steelDark", 9, 0.35, 0.5, 0, 2.7, -0.75, { ch: 0.05 });
 };
 const equipment: BuildFn = (b) => {
-  standBuild(b);
-  [motorBody, motorFan, motorShaft, gearHousing, outputShaft].forEach((f) => f(b));
+  bake(b, gearedMotor.nodes);
   b.at(-2.6, 0, -0.9, 0, () => mntHoist(b));
   b.at(0.4, 0, -3.3, 0, () => storageRack(b, { bays: 3, levels: 2, loads: ["pallet-low", "pallet-totes"], seed: 3 }));
   b.box("red", 1, 0.95, 0.6, 3.1, 0.12, -0.6, { ch: 0.03 });
@@ -233,10 +234,11 @@ export function VignetteStage({ id }: { id: string }) {
       <color attach="background" args={["#0c0e0f"]} />
       <fog attach="fog" args={["#0c0e0f", 9, 24]} />
       <StageCtx value={stage}>
-        <StudioReflections />
-        <hemisphereLight args={["#cfdcdd", "#22241f", 0.45]} />
-        <spotLight position={[-6, 9, 6]} angle={0.62} penumbra={0.8} intensity={420} color="#ffeccd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.03} />
-        <directionalLight position={[8, 5, -7]} intensity={1.5} color="#9fc3cf" />
+        <StudioReflections intensity={0.95} />
+        <RenderEffects mirror={0} />
+        <hemisphereLight args={["#c4dcf2", "#1b2229", 0.6]} />
+        <spotLight position={[-6, 9, 6]} angle={0.62} penumbra={0.8} intensity={560} color="#fff0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.03} />
+        <directionalLight position={[8, 5, -7]} intensity={2.4} color="#7fb8ee" />
         <MaterialsCtx value={materials}>
           <Geo build={floor} />
           <Geo build={v.build} />

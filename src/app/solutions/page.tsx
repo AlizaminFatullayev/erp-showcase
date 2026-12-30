@@ -24,7 +24,7 @@ export default function SolutionsPage() {
                   <Image src={asset(`/images/zones/${getZone(m.scene).slug}.webp`)} alt="" fill sizes="(min-width: 48rem) 17rem, 100vw" className="object-contain transition-transform duration-500 ease-(--ease-precise) group-hover:scale-105" />
                 </div>
                 <div>
-                  <h2 className="subtitle transition-colors group-hover:text-lime">{m.name}</h2>
+                  <h2 className="subtitle transition-colors group-hover:text-accent">{m.name}</h2>
                   <p className="mt-2 max-w-[48ch] text-soft">{m.summary}</p>
                 </div>
                 <p className="max-w-[50ch] text-[0.95rem] text-soft max-lg:hidden">

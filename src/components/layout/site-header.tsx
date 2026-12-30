@@ -16,6 +16,7 @@ export function SiteHeader({ text }: { text: Content["ui"]["nav"] }) {
   const links = [
     { href: "/solutions", label: text.solutions },
     { href: "/industries", label: text.industries },
+    { href: "/tools", label: text.tools },
     { href: "/technology", label: text.technology },
     { href: "/resources", label: text.resources },
     { href: "/company", label: text.company },
@@ -58,13 +59,13 @@ export function SiteHeader({ text }: { text: Content["ui"]["nav"] }) {
         <Link href="/" aria-label={`${site.name}, ${text.home}`} onClick={() => setOpen(false)} className="py-2">
           <Logo />
         </Link>
-        <nav aria-label={text.main} className="hidden items-center gap-8 lg:flex">
+        <nav aria-label={text.main} className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={current(l.href)}
-              className="relative py-3 text-[0.97rem] text-text/80 transition-colors hover:text-text aria-[current]:text-text aria-[current]:after:absolute aria-[current]:after:inset-x-0 aria-[current]:after:bottom-1.5 aria-[current]:after:h-0.5 aria-[current]:after:bg-lime"
+              className="relative py-3 text-[0.97rem] text-text/80 transition-colors hover:text-text aria-[current]:text-text aria-[current]:after:absolute aria-[current]:after:inset-x-0 aria-[current]:after:bottom-1.5 aria-[current]:after:h-0.5 aria-[current]:after:bg-accent"
             >
               {l.label}
             </Link>
@@ -97,7 +98,7 @@ export function SiteHeader({ text }: { text: Content["ui"]["nav"] }) {
           <ul>
             {links.map((l) => (
               <li key={l.href} className="border-b border-edge">
-                <Link href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)} className="subtitle block py-4 text-[1.75rem] aria-[current]:text-lime">
+                <Link href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)} className="subtitle block py-4 text-[1.75rem] aria-[current]:text-accent">
                   {l.label}
                 </Link>
               </li>

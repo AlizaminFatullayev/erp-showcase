@@ -3,6 +3,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
 import { Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
+import { ROBOT_CYCLE, robotArm } from "@/features/machines/models/handling-robot";
+import { FloorMachine } from "@/features/machines/scene/floor-machine";
 import type { BuildFn } from "../core/builder";
 import { factoryClock } from "../core/clock";
 import { useMaterials, useStage } from "../hooks/use-scope";
@@ -16,79 +18,12 @@ export function useMachine(fn: (t: number) => void) {
   useFrame(() => fn(factoryClock.t));
 }
 
-const armBase: BuildFn = (b) => {
-  b.cyl("graphite", 0.52, 0.12, 0, 0, 0);
-  b.cyl("charcoal", 0.4, 0.4, 0, 0.12, 0);
-};
-const armTurret: BuildFn = (b) => {
-  b.cyl("amber", 0.38, 0.35, 0, 0, 0);
-  b.box("amber", 0.5, 0.6, 0.52, 0.05, 0.25, 0, { ch: 0.09 });
-  b.cyl("graphite", 0.25, 0.66, 0.1, 0.62, 0, { axis: "z" });
-};
-const armLower: BuildFn = (b) => {
-  b.box("amber", 0.3, 1.5, 0.28, 0, 0, 0, { ch: 0.07 });
-  b.cyl("graphite", 0.21, 0.46, 0, 1.5, 0, { axis: "z" });
-  b.bar("charcoal", 0.035, [-0.17, 0.2, 0.1], [-0.17, 1.4, 0.1]);
-};
-const armUpper: BuildFn = (b) => {
-  b.box("amber", 0.34, 0.3, 0.3, 0, -0.15, 0, { ch: 0.06 });
-  b.cyl("amber", 0.13, 1.25, 0.65, 0, 0, { axis: "x" });
-  b.cyl("graphite", 0.15, 0.2, 1.3, 0, 0, { axis: "x" });
-};
-const armTool: BuildFn = (b) => {
-  b.cyl("steel", 0.08, 0.2, 0, -0.2, 0);
-  b.box("steelDark", 0.42, 0.06, 0.3, 0, -0.26, 0);
-  for (const x of [-0.17, 0.17]) b.box("steelDark", 0.04, 0.2, 0.22, x, -0.45, 0);
-};
-
-/** Six-axis arm working between two sides of its base. */
-export function RobotArm({
-  position = [0, 0, 0],
-  rotation = 0,
-  scale = 1,
-  phase = 0,
-  sweep = 1.15,
-}: {
-  position?: Vec3;
-  rotation?: number;
-  scale?: number;
-  phase?: number;
-  sweep?: number;
-}) {
-  const turret = useRef<Group>(null);
-  const lower = useRef<Group>(null);
-  const upper = useRef<Group>(null);
-  const tool = useRef<Group>(null);
-
-  useMachine((t) => {
-    const c = ((t * 0.17 + phase) % 1) * 2;
-    const side = c < 1 ? smooth(c) : 1 - smooth(c - 1);
-    const within = c % 1;
-    const dip = Math.max(0, 1 - Math.abs(within < 0.5 ? within : within - 1) / 0.16);
-    const reach = smooth(dip);
-    turret.current!.rotation.y = (side - 0.5) * 2 * sweep;
-    const a = -0.35 - reach * 0.42;
-    const b = 0.18 - reach * 0.2;
-    lower.current!.rotation.z = a;
-    upper.current!.rotation.z = b;
-    tool.current!.rotation.z = -a - b;
-  });
-
+/** Six-axis arm working between two sides of its base: the robot from the Tools pages. */
+export function RobotArm({ position = [0, 0, 0], rotation = 0, scale = 1, phase = 0, sweep = 1.15 }: { position?: Vec3; rotation?: number; scale?: number; phase?: number; sweep?: number }) {
+  const nodes = useMemo(() => robotArm(sweep), [sweep]);
   return (
     <group position={position} rotation-y={rotation} scale={scale}>
-      <Geo build={armBase} />
-      <group ref={turret} position-y={0.52}>
-        <Geo build={armTurret} />
-        <group ref={lower} position={[0.1, 0.62, 0]}>
-          <Geo build={armLower} />
-          <group ref={upper} position-y={1.5}>
-            <Geo build={armUpper} />
-            <group ref={tool} position-x={1.42}>
-              <Geo build={armTool} />
-            </group>
-          </group>
-        </group>
-      </group>
+      <FloorMachine nodes={nodes} cycle={ROBOT_CYCLE} phase={phase} />
     </group>
   );
 }

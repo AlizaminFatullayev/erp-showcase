@@ -42,12 +42,20 @@ The forms post to `/api/inquiries`, which validates again on the server and call
 
 - `src/features/factory/data/zones.ts`: the 12 areas, their equipment, cameras and module links. Everything else reads from here.
 - `src/features/factory/scenes/`: one scene per area. `registry.ts` connects them to the areas.
+- `src/features/machines/`: the machines shown in Tools (`/tools`). `models/` holds each machine piece by piece, `scene/` the hologram, `data.ts` where each machine stands in the factory.
+- `src/features/factory/core/`: palette, materials, reflections and lighting shared by every scene.
 - `src/store/factory-store.ts`: the shared selection used by the scene, panels, breadcrumbs and address bar.
 - `src/content/en/`: all website text.
 
 ### Add an area
 
 Add it to `zones.ts`, add its text to `src/content/en/zones.ts`, write a scene and list it in `scenes/registry.ts`. Then run `npm run stills` with the dev server open.
+
+### Add a machine to Tools
+
+One model serves both places: the factory floor and the hologram read the same file. Describe the machine in `src/features/machines/models/`, register it in `models/index.ts` and `data.ts`, and add its text to `src/content/en/machines.ts`. Place it in a factory scene with `<FloorMachine>`. Then run `npm run stills machines` with the dev server open.
+
+The machines are concept models that explain how the type works. They do not reproduce a manufacturer's product.
 
 ### Add Azerbaijani
 
@@ -57,5 +65,6 @@ Copy `src/content/en` to `src/content/az`, translate it, and register it in `src
 
 - All models are built in code, so there are no model files or third-party assets.
 - The scene draws only when something changes. Machines stop when the stage is off screen, the tab is hidden, or the visitor has been idle for 14 seconds.
+- Fast desktop hardware also gets floor reflections and glow. They switch off by themselves when frames become slow.
 - Phones get simpler geometry, no shadows and a lower resolution.
 - Without WebGL, rendered pictures replace the scene and every area stays selectable. `npm run stills` renders those pictures again after a scene changes.

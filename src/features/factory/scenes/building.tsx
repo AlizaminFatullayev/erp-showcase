@@ -98,11 +98,29 @@ const shellBuild: BuildFn = (b) => {
     b.box("steel", 0.5, 0.5, 0.3, minX + 8 + i * 7.6, 6.8, minZ + 0.85);
   }
   b.cyl("steel", 0.42, D - 5, minX + 0.8, 7.6, 0, { axis: "z" });
-  for (const [c, y, r] of [["green", 6.1, 0.1], ["blue", 5.8, 0.08], ["amber", 5.55, 0.06]] as const) {
+  for (const [c, y, r] of [["steel", 6.1, 0.1], ["cobalt", 5.8, 0.08], ["amber", 5.55, 0.06]] as const) {
     b.cyl(c, r, W - 2, 0, y, minZ + 0.35, { axis: "x", seg: 8 });
     b.cyl(c, r, D - 2, minX + 0.35, y, 0, { axis: "z", seg: 8 });
   }
   b.box("steelDark", W - 3, 0.08, 0.4, 0, 5.2, minZ + 0.5);
+  // tubes under the cable tray, broken at every column
+  const tubes = (len: number, n: number) => {
+    const s = len / n;
+    for (let i = 0; i < n; i++) {
+      const x = -len / 2 + (i + 0.5) * s;
+      b.box("graphite", s - 1.6, 0.12, 0.2, x, 4.98, 0.62);
+      b.box("lamp", s - 1.8, 0.05, 0.1, x, 4.93, 0.64);
+    }
+  };
+  b.at(0, 0, minZ, 0, () => tubes(W - 2, bays * 2));
+  b.at(minX, 0, 0, Math.PI / 2, () => tubes(D - 2, 6));
+  // process pipework: polished headers with drops to floor level
+  for (const [y, r, dz] of [[6.75, 0.19, 0.5], [6.25, 0.14, 0.55]] as const) {
+    for (let i = 0; i < bays; i++) {
+      const x = minX + i * bayW;
+      b.pipe("silver", r, [[x + 0.4, y, minZ + dz], [x + bayW - 0.4, y, minZ + dz]], { flange: "steel" });
+    }
+  }
 };
 
 const yardBuild: BuildFn = (b) => {
@@ -129,14 +147,16 @@ const yardBuild: BuildFn = (b) => {
   }
 };
 
+/** Roof truss over the rear bays only, so nothing crosses the view of the machines. */
+const TRUSS = 17;
 const truss = (b: Parameters<BuildFn>[0]) => {
-  // spans z
-  b.box("steelDark", 0.18, 0.16, D, 0, 0, 0);
-  b.box("steelDark", 0.18, 0.16, D, 0, 1.5, 0);
-  const n = 12;
-  const s = D / n;
+  const mid = minZ + TRUSS / 2;
+  b.box("steelDark", 0.18, 0.16, TRUSS, 0, 0, mid);
+  b.box("steelDark", 0.18, 0.16, TRUSS, 0, 1.5, mid);
+  const n = 6;
+  const s = TRUSS / n;
   for (let i = 0; i < n; i++) {
-    const z = -D / 2 + i * s;
+    const z = minZ + i * s;
     b.bar("steelDark", 0.06, [0, i % 2 ? 1.55 : 0.1, z], [0, i % 2 ? 0.1 : 1.55, z + s], 5);
     b.box("steelDark", 0.08, 1.4, 0.08, 0, 0.1, z);
   }
@@ -144,7 +164,7 @@ const truss = (b: Parameters<BuildFn>[0]) => {
 
 const roofBuild: BuildFn = (b) => {
   for (let i = 0; i <= bays; i += 2) b.at(minX + i * bayW, H + 0.2, 0, 0, () => truss(b));
-  for (const z of [-20, -13, 1, 21.6]) b.box("steelDark", W, 0.16, 0.12, 0, H + 1.85, z);
+  for (const z of [-20, -13, -5.2]) b.box("steelDark", W, 0.16, 0.12, 0, H + 1.85, z);
   // roof deck is cut back to the rear bays
   const cut = 9.5;
   for (let i = 0; i < bays; i++) {
@@ -157,7 +177,7 @@ const roofBuild: BuildFn = (b) => {
   }
   // high-bay lamps
   for (let i = 0; i < bays; i++)
-    for (const z of [-14, 1]) {
+    for (const z of [-14, -6]) {
       const x = minX + (i + 0.5) * bayW;
       b.bar("steelDark", 0.02, [x, H - 0.4, z], [x, H + 1.8, z], 4);
       b.cyl("graphite", 0.5, 0.3, x, H - 0.75, z, { top: 0.18 });

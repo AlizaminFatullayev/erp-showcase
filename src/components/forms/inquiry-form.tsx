@@ -45,7 +45,7 @@ function OutcomeNotice({ outcome, copyText, text }: { outcome: Outcome; copyText
   const title = sent ? text.sentTitle : outcome === "not_configured" ? text.notConfiguredTitle : text.failedTitle;
   const body = sent ? text.sentText : outcome === "not_configured" ? text.notConfiguredText : text.failedText;
   return (
-    <div ref={box} tabIndex={-1} role={sent ? "status" : "alert"} className={`border-l-4 bg-ground p-6 ${sent ? "border-lime" : "border-amber"}`}>
+    <div ref={box} tabIndex={-1} role={sent ? "status" : "alert"} className={`border-l-4 bg-ground p-6 ${sent ? "border-accent" : "border-amber"}`}>
       <h2 className="subtitle">{title}</h2>
       <p className="mt-2 text-soft">{body}</p>
       {!sent && (
@@ -139,8 +139,8 @@ export function DemoForm({ text, industries, modules }: Props & { modules: strin
           <legend className="mb-2.5 font-semibold">{text.modules}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {modules.map((m) => (
-              <label key={m} className="flex min-h-12 cursor-pointer items-center gap-3 border border-edge-strong bg-ground px-3.5 py-2.5 transition-colors hover:border-steel has-checked:border-lime">
-                <input type="checkbox" value={m} className="size-4.5 shrink-0 accent-lime" {...register("modules")} />
+              <label key={m} className="flex min-h-12 cursor-pointer items-center gap-3 border border-edge-strong bg-ground px-3.5 py-2.5 transition-colors hover:border-steel has-checked:border-accent">
+                <input type="checkbox" value={m} className="size-4.5 shrink-0 accent-accent" {...register("modules")} />
                 {m}
               </label>
             ))}
@@ -159,7 +159,7 @@ export function DemoForm({ text, industries, modules }: Props & { modules: strin
           <div className="flex flex-wrap gap-x-8 gap-y-1">
             {(Object.entries(text.methods) as [Demo["contactMethod"], string][]).map(([v, label]) => (
               <label key={v} className="flex min-h-11 cursor-pointer items-center gap-2.5">
-                <input type="radio" value={v} className="size-4.5 accent-lime" {...register("contactMethod")} />
+                <input type="radio" value={v} className="size-4.5 accent-accent" {...register("contactMethod")} />
                 {label}
               </label>
             ))}

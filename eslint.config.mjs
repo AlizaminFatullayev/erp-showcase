@@ -18,7 +18,7 @@ const eslintConfig = defineConfig([
   {
     // Three.js objects are changed in place by design: the camera, its controls and the scene
     // are owned by the render loop, not by React state.
-    files: ["src/features/factory/camera/**", "src/features/factory/scenes/**"],
+    files: ["src/features/factory/camera/**", "src/features/factory/scenes/**", "src/features/factory/components/frame-loop.tsx", "src/features/machines/scene/**"],
     rules: { "react-hooks/immutability": "off" },
   },
 ]);

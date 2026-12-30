@@ -56,7 +56,7 @@ function Hotspot({
       <span className="absolute -top-[1.375rem] -left-[1.375rem] grid size-11 place-items-center">
         <span
           className={`block rounded-full border-2 transition-all duration-200 ${
-            open ? "size-5 border-lime bg-lime shadow-[inset_0_0_0_3px_#090a0b]" : "size-3 border-ink bg-lime"
+            open ? "size-5 border-accent bg-accent shadow-[inset_0_0_0_3px_#090a0b]" : "size-3 border-ink bg-accent"
           }`}
         />
       </span>

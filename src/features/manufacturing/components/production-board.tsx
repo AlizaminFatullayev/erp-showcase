@@ -64,7 +64,7 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
                         onClick={() => setId(s.order)}
                         style={{ left: x(s.from), width: `calc(${((s.to - s.from) / span) * 100}% - 2px)` }}
                         className={`absolute inset-y-1.5 overflow-hidden rounded-[2px] px-2 text-left text-[0.8rem] font-semibold whitespace-nowrap tabular-nums transition-opacity ${mark[state[s.order]]} ${
-                          s.order === id ? "outline-2 outline-offset-1 outline-lime" : "opacity-55 hover:opacity-100"
+                          s.order === id ? "outline-2 outline-offset-1 outline-accent" : "opacity-55 hover:opacity-100"
                         }`}
                       >
                         {s.to - s.from > 0.9 ? s.order : ""}
@@ -73,8 +73,8 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
                   </div>
                 ))}
                 <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 left-32">
-                  <div className="absolute top-6 bottom-0 w-px bg-lime" style={{ left: x(shift.now) }}>
-                    <span className="absolute -bottom-0 left-1.5 text-[0.72rem] whitespace-nowrap text-lime">{text.now}</span>
+                  <div className="absolute top-6 bottom-0 w-px bg-accent" style={{ left: x(shift.now) }}>
+                    <span className="absolute -bottom-0 left-1.5 text-[0.72rem] whitespace-nowrap text-accent">{text.now}</span>
                   </div>
                 </div>
                 <div className="h-5" />
@@ -94,7 +94,7 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
                 {orders.map((o) => (
                   <tr key={o.id} className={`border-t border-edge ${o.id === id ? "text-text" : "text-soft"}`}>
                     <td className="py-1 pr-4">
-                      <button type="button" aria-pressed={o.id === id} onClick={() => setId(o.id)} className={`min-h-9 tabular-nums ${o.id === id ? "font-semibold text-lime" : "link"}`}>
+                      <button type="button" aria-pressed={o.id === id} onClick={() => setId(o.id)} className={`min-h-9 tabular-nums ${o.id === id ? "font-semibold text-accent" : "link"}`}>
                         {o.id}
                       </button>
                     </td>
@@ -133,7 +133,7 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
           </div>
           <div aria-live="polite" className="p-4 sm:p-6">
             <h3 className="font-semibold">
-              {text.materials} <span className="text-lime tabular-nums">{id}</span>
+              {text.materials} <span className="text-accent tabular-nums">{id}</span>
             </h3>
             <ul className="mt-3 text-[0.9rem]">
               {order.materials.map((m) => {
@@ -158,7 +158,7 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
           {order.variance.length > 0 && (
             <div className="p-4 sm:p-6">
               <h3 className="font-semibold">
-                {text.cost} <span className="text-lime tabular-nums">{id}</span>
+                {text.cost} <span className="text-accent tabular-nums">{id}</span>
               </h3>
               <ul className="mt-4 space-y-2.5">
                 {order.variance.map((v) => (

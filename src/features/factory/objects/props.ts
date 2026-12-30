@@ -32,7 +32,7 @@ const defs: Record<string, (b: Builder) => void> = {
   "pallet-totes": (b) => {
     pallet(b);
     for (let l = 0; l < 3; l++)
-      for (let i = 0; i < 2; i++) b.box(l % 2 ? "green" : "greenDark", 0.56, 0.28, 0.9, -0.29 + i * 0.58, 0.15 + l * 0.3, 0, { ch: 0.03 });
+      for (let i = 0; i < 2; i++) b.box(l % 2 ? "slate" : "slateDark", 0.56, 0.28, 0.9, -0.29 + i * 0.58, 0.15 + l * 0.3, 0, { ch: 0.03 });
   },
   carton: (b) => {
     b.box("carton", 0.5, 0.36, 0.42, 0, 0, 0, { ch: 0.012 });
@@ -45,7 +45,7 @@ const defs: Record<string, (b: Builder) => void> = {
   },
   jar: (b) => {
     b.cyl("white", 0.13, 0.26, 0, 0, 0);
-    b.cyl("green", 0.135, 0.06, 0, 0.26, 0);
+    b.cyl("cobalt", 0.135, 0.06, 0, 0.26, 0);
   },
   drum: (b) => {
     b.cyl("blue", 0.29, 0.86, 0, 0, 0);
@@ -54,11 +54,11 @@ const defs: Record<string, (b: Builder) => void> = {
     b.cyl("steelDark", 0.27, 0.01, 0, 0.86, 0);
   },
   bin: (b) => {
-    b.box("blue", 0.34, 0.04, 0.46, 0, 0, 0);
-    b.box("blue", 0.03, 0.2, 0.46, -0.155, 0.02, 0);
-    b.box("blue", 0.03, 0.2, 0.46, 0.155, 0.02, 0);
-    b.box("blue", 0.34, 0.2, 0.03, 0, 0.02, -0.215);
-    b.box("blue", 0.34, 0.1, 0.03, 0, 0.02, 0.215);
+    b.box("slate", 0.34, 0.04, 0.46, 0, 0, 0);
+    b.box("slate", 0.03, 0.2, 0.46, -0.155, 0.02, 0);
+    b.box("slate", 0.03, 0.2, 0.46, 0.155, 0.02, 0);
+    b.box("slate", 0.34, 0.2, 0.03, 0, 0.02, -0.215);
+    b.box("slate", 0.34, 0.1, 0.03, 0, 0.02, 0.215);
     b.box("steelDark", 0.26, 0.09, 0.36, 0, 0.04, 0);
   },
   coil: (b) => {

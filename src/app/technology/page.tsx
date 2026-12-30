@@ -39,7 +39,7 @@ export default function TechnologyPage() {
           <ol className="mt-8">
             {t.cutover.map((s, i) => (
               <li key={s.title} className="grid grid-cols-[2.5rem_1fr] border-t border-edge py-5 last:border-b">
-                <span className="text-lime tabular-nums">{i + 1}</span>
+                <span className="text-accent tabular-nums">{i + 1}</span>
                 <div>
                   <h3 className="font-semibold">{s.title}</h3>
                   <p className="mt-1 text-soft">{s.text}</p>
@@ -51,7 +51,7 @@ export default function TechnologyPage() {
         <div className="self-start lg:sticky lg:top-28">
           <h2 className="subtitle">{t.principlesTitle}</h2>
           <ul className="mt-5 space-y-3">
-            {t.principles.map((p) => <li key={p} className="border-l-2 border-lime pl-4">{p}</li>)}
+            {t.principles.map((p) => <li key={p} className="border-l-2 border-accent pl-4">{p}</li>)}
           </ul>
         </div>
       </section>

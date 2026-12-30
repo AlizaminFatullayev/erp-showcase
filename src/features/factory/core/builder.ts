@@ -88,6 +88,15 @@ export class Builder {
     return this;
   }
 
+  /** Like `at`, with free rotation: used for slant beds and parts lying on their side. */
+  turn(at: [number, number, number], rot: [number, number, number], fn: () => void) {
+    const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)).setPosition(...at);
+    this.stack.push(this.m.clone().multiply(local));
+    fn();
+    this.stack.pop();
+    return this;
+  }
+
   private add(g: THREE.BufferGeometry, colour: Colour, local: THREE.Matrix4) {
     let geo = g;
     if (geo.index) {
@@ -136,6 +145,48 @@ export class Builder {
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     const mid = from.addScaledVector(dir, len / 2);
     return this.add(g, colour, new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(mid));
+  }
+
+  /** Pipe run through the given points, with swept elbows and, if asked, bolted flanges at the ends of each straight. */
+  pipe(colour: Colour, r: number, pts: [number, number, number][], o: { flange?: Colour; bend?: number } = {}) {
+    const p = pts.map((v) => new THREE.Vector3(...v));
+    const seg = this.detail ? 18 : 9;
+    const bend = o.bend ?? r * 2.6;
+    let from = p[0].clone();
+    const straight = (a: THREE.Vector3, b: THREE.Vector3) => {
+      if (a.distanceTo(b) < 0.02) return;
+      this.bar(colour, r, a.toArray(), b.toArray(), seg);
+      if (!o.flange) return;
+      const d = b.clone().sub(a).normalize();
+      const w = Math.min(0.1, r * 0.45);
+      for (const [q, s] of [[a, 1], [b, -1]] as const) this.bar(o.flange, r * 1.5, q.toArray(), q.clone().addScaledVector(d, s * w).toArray(), seg);
+    };
+    for (let i = 1; i < p.length; i++) {
+      if (i === p.length - 1) {
+        straight(from, p[i]);
+        break;
+      }
+      const a = p[i - 1].clone().sub(p[i]).normalize();
+      const b = p[i + 1].clone().sub(p[i]).normalize();
+      const start = p[i].clone().addScaledVector(a, bend);
+      const end = p[i].clone().addScaledVector(b, bend);
+      straight(from, start);
+      const curve = new THREE.QuadraticBezierCurve3(start, p[i].clone().addScaledVector(a.clone().add(b), bend * 0.08), end);
+      this.add(new THREE.TubeGeometry(curve, this.detail ? 10 : 5, r, seg), colour, new THREE.Matrix4());
+      from = end;
+    }
+    return this;
+  }
+
+  /** Solid of revolution around the vertical axis: [radius, height] from bottom to top. */
+  lathe(colour: Colour, profile: [number, number][], x: number, y: number, z: number, seg = this.detail ? 40 : 18) {
+    const g = new THREE.LatheGeometry(profile.map(([pr, py]) => new THREE.Vector2(pr, py)), seg);
+    return this.add(g, colour, new THREE.Matrix4().setPosition(x, y, z));
+  }
+
+  /** Small rolling element: few faces, meant to be placed by the dozen. */
+  ball(colour: Colour, r: number, x: number, y: number, z: number) {
+    return this.add(new THREE.IcosahedronGeometry(r, 1), colour, new THREE.Matrix4().setPosition(x, y, z));
   }
 
   sphere(colour: Colour, r: number, x: number, y: number, z: number, sy = 1) {

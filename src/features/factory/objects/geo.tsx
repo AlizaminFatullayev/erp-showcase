@@ -85,7 +85,7 @@ function Instances({
   );
 }
 
-const castsShadow = (f: Finish) => f === "paint" || f === "metal";
+const castsShadow = (f: Finish) => f !== "glass" && f !== "emit";
 
 /** Pointer events go to simple hit volumes, never to detailed geometry. */
 export const noRaycast = () => null;

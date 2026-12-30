@@ -85,8 +85,8 @@ export default async function ModulePage({ params }: PageProps<"/solutions/[slug
           <p className="note mt-4">{m.workflow.note}</p>
           <ol className="mt-12 grid gap-y-8 lg:auto-cols-fr lg:grid-flow-col lg:gap-x-6">
             {m.workflow.steps.map((s, i) => (
-              <li key={s.title} className="relative border-l-2 border-lime pl-5 lg:border-t-2 lg:border-l-0 lg:pt-6 lg:pl-0">
-                <span aria-hidden className="absolute top-1 -left-[0.44rem] size-3 rounded-full bg-lime lg:-top-[0.44rem] lg:left-0" />
+              <li key={s.title} className="relative border-l-2 border-accent pl-5 lg:border-t-2 lg:border-l-0 lg:pt-6 lg:pl-0">
+                <span aria-hidden className="absolute top-1 -left-[0.44rem] size-3 rounded-full bg-accent lg:-top-[0.44rem] lg:left-0" />
                 <h3 className="font-semibold">
                   <span className="mr-2 text-soft tabular-nums">{i + 1}.</span>
                   {s.title}
@@ -124,7 +124,7 @@ export default async function ModulePage({ params }: PageProps<"/solutions/[slug
               {m.connections.map((c) => (
                 <li key={c.module} className="border-t border-edge last:border-b">
                   <Link href={`/solutions/${c.module}`} className="group block py-5">
-                    <h3 className="subtitle transition-colors group-hover:text-lime">{name(c.module)}</h3>
+                    <h3 className="subtitle transition-colors group-hover:text-accent">{name(c.module)}</h3>
                     <p className="mt-1.5 text-soft">{c.text}</p>
                   </Link>
                 </li>

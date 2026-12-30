@@ -19,7 +19,7 @@ export default function Page() {
           <ol className="mt-5 space-y-4">
             {pages.contact.next.map((n, i) => (
               <li key={n} className="grid grid-cols-[2rem_1fr] text-soft">
-                <span className="text-lime tabular-nums">{i + 1}</span>
+                <span className="text-accent tabular-nums">{i + 1}</span>
                 {n}
               </li>
             ))}

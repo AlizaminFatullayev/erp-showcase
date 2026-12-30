@@ -29,8 +29,8 @@ export function FloorPlan({ highlight, label, names }: { highlight: ZoneId[]; la
               y={z.position[2] - zd / 2}
               width={zw}
               height={zd}
-              fill={on ? "var(--color-lime)" : "var(--color-ground)"}
-              stroke={on ? "var(--color-lime)" : "var(--color-edge-strong)"}
+              fill={on ? "var(--color-accent)" : "var(--color-ground)"}
+              stroke={on ? "var(--color-accent)" : "var(--color-edge-strong)"}
               strokeWidth="0.18"
               style={{ transition: "fill .3s, stroke .3s" }}
             />

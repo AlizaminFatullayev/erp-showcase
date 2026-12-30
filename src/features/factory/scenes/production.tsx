@@ -1,11 +1,15 @@
 "use client";
 
 import type { BuildFn } from "../core/builder";
-import { Exploding, Part } from "../interactions/part";
+import { FloorMachine } from "@/features/machines/scene/floor-machine";
+import { hydraulicPress } from "@/features/machines/models/hydraulic-press";
+import { machiningCentre } from "@/features/machines/models/machining-centre";
+import { turningCentre } from "@/features/machines/models/turning-centre";
+import { Part } from "../interactions/part";
 import { Zone } from "../interactions/zone";
-import { controlCabinet, conveyor, floorLines, meshPanel, pressFrame, shelving, stackLight, terminal, workbench } from "../objects/equipment";
+import { controlCabinet, conveyor, floorLines, meshPanel, shelving, stackLight, terminal, workbench } from "../objects/equipment";
 import { Geo } from "../objects/geo";
-import { ConveyorItems, RobotArm, Shuttle, Spin, Stroke } from "../objects/moving";
+import { ConveyorItems, RobotArm, Spin } from "../objects/moving";
 
 const lineBase: BuildFn = (b) => {
   b.box("concreteDark", 24, 0.03, 7, 0, -0.02, 0);
@@ -23,12 +27,6 @@ const aInfeed: BuildFn = (b) => {
     for (let l = 0; l < 4; l++) for (let i = 0; i < 2; i++) b.inst("billet", 0, 0.5 + l * 0.165, -0.3 + i * 0.6);
   });
 };
-const aPress: BuildFn = (b) => pressFrame(b);
-const aRam: BuildFn = (b) => {
-  b.box("steelDark", 1.7, 0.45, 1.3, 0, 2.05, 0, { ch: 0.04 });
-  b.box("steel", 1.3, 0.16, 0.95, 0, 1.89, 0, { ch: 0.02 });
-  b.cyl("silver", 0.2, 0.9, 0, 2.5, 0);
-};
 const aRobot: BuildFn = (b) => {
   b.at(0, 0, 1.75, 0, () => meshPanel(b, 3.2, 1.6));
   b.at(-1.6, 0, 1.1, Math.PI / 2, () => meshPanel(b, 1.3, 1.6));
@@ -40,78 +38,25 @@ const aTerminal: BuildFn = (b) => {
   b.box("rubber", 1.4, 0.03, 0.9, 0, 0, 0.7);
 };
 const aScrap: BuildFn = (b) => {
-  b.box("greenDark", 1.5, 0.08, 1, 0, 0.1, 0);
-  for (const z of [-0.48, 0.48]) b.box("green", 1.5, 0.75, 0.05, 0, 0.12, z, { rx: Math.sign(z) * 0.1 });
-  for (const x of [-0.74, 0.74]) b.box("green", 0.05, 0.75, 1, x, 0.12, 0);
+  b.box("cobaltDark", 1.5, 0.08, 1, 0, 0.1, 0);
+  for (const z of [-0.48, 0.48]) b.box("cobalt", 1.5, 0.75, 0.05, 0, 0.12, z, { rx: Math.sign(z) * 0.1 });
+  for (const x of [-0.74, 0.74]) b.box("cobalt", 0.05, 0.75, 1, x, 0.12, 0);
   for (let i = 0; i < 16; i++) b.box(i % 3 ? "steel" : "copper", 0.3, 0.04, 0.12, -0.5 + (i % 5) * 0.24, 0.6 + (i % 4) * 0.04, -0.3 + (i % 3) * 0.3, { ry: i, rz: i * 0.5 });
   b.box("steelDark", 1.6, 0.04, 1.2, 0, 0, 0);
 };
 
-/** Machining centre split into assemblies that can be pulled apart. */
-export const cncBase: BuildFn = (b) => {
-  b.box("graphite", 3.6, 0.55, 2.1, 0, 0, 0, { ch: 0.06 });
-  b.box("charcoal", 3.2, 0.2, 1.8, 0, 0.55, 0);
-  for (const x of [-1.5, 1.5]) for (const z of [-0.85, 0.85]) b.cyl("steelDark", 0.12, 0.05, x, 0, z);
-  b.box("green", 3.62, 0.12, 0.02, 0, 0.34, 1.05);
+/** Yellow kerb in front of a machine; also sizes its hit volume. */
+const kerb = (w: number, h: number, z: number): BuildFn => (b) => {
+  b.box("amber", w, 0.05, 0.05, 0, 0.0, z);
+  b.box("steelDark", 0.04, h, 0.04, -w / 2, 0, -z + 0.1);
 };
-export const cncColumn: BuildFn = (b) => {
-  b.box("steelDark", 1.1, 1.9, 0.6, -0.3, 0.75, -0.65, { ch: 0.05 });
-  for (const x of [-0.62, 0.02]) b.box("silver", 0.08, 1.75, 0.08, x, 0.8, -0.32);
-  b.cyl("steelDark", 0.05, 1.7, -0.3, 0.85, -0.32, { seg: 10 });
-};
-export const cncSpindle: BuildFn = (b) => {
-  b.box("housingDark", 0.72, 0.7, 0.55, -0.3, 1.65, -0.02, { ch: 0.05 });
-  b.cyl("steel", 0.2, 0.3, -0.3, 1.38, 0.02);
-  b.cyl("silver", 0.05, 0.22, -0.3, 1.17, 0.02);
-  b.cyl("graphite", 0.2, 0.42, -0.3, 2.35, 0);
-};
-export const cncTable: BuildFn = (b) => {
-  b.box("steelDark", 1.9, 0.14, 0.9, -0.3, 0.75, 0.15, { ch: 0.02 });
-  for (let i = 0; i < 5; i++) b.box("charcoal", 1.9, 0.012, 0.03, -0.3, 0.885, -0.18 + i * 0.16);
-  b.box("green", 0.5, 0.14, 0.34, -0.3, 0.89, 0.15, { ch: 0.02 });
-  b.box("silver", 0.36, 0.12, 0.24, -0.3, 1.03, 0.15);
-};
-export const cncEnclosure: BuildFn = (b) => {
-  b.box("housing", 0.1, 1.85, 2.0, -1.75, 0.6, 0, { ch: 0.03 });
-  b.box("housing", 0.1, 1.85, 2.0, 0.98, 0.6, 0, { ch: 0.03 });
-  b.box("housing", 2.83, 0.14, 1.1, -0.385, 2.42, -0.45, { ch: 0.03 });
-  b.box("housing", 0.45, 1.85, 0.08, -1.5, 0.6, 0.98, { ch: 0.02 });
-  b.box("housing", 0.45, 1.85, 0.08, 0.74, 0.6, 0.98, { ch: 0.02 });
-  b.box("glass", 1.8, 1.35, 0.03, -0.38, 0.95, 1.0);
-  b.box("green", 1.8, 0.35, 0.08, -0.38, 0.6, 0.98, { ch: 0.02 });
-  b.box("steel", 0.04, 0.8, 0.06, 0.4, 1.2, 1.05);
-};
-export const cncCabinet: BuildFn = (b) => {
-  b.box("housing", 0.72, 1.95, 1.7, 1.42, 0.55, -0.1, { ch: 0.05 });
-  b.box("charcoal", 0.5, 0.72, 0.06, 1.42, 1.45, 0.78, { ch: 0.02 });
-  b.box("screen", 0.42, 0.34, 0.01, 1.42, 1.76, 0.815);
-  b.box("limeLight", 0.14, 0.03, 0.012, 1.32, 1.98, 0.82);
-  for (let i = 0; i < 6; i++) b.box("housingDark", 0.05, 0.05, 0.02, 1.28 + (i % 3) * 0.13, 1.52 + Math.floor(i / 3) * 0.1, 0.815);
-  for (let i = 0; i < 5; i++) b.box("housingDark", 0.5, 0.025, 0.01, 1.42, 0.8 + i * 0.08, 0.755);
-  stackLight(b, 1.6, 2.5, 0.3);
-};
+const pressKerb = kerb(3, 3.9, 1.25);
+const millKerb = kerb(3.6, 2.6, 1.2);
+const latheKerb = kerb(3.4, 2.2, 1.12);
+const { nodes: pressNodes, cycle: pressCycle } = hydraulicPress;
+const { nodes: millNodes, cycle: millCycle } = machiningCentre;
+const { nodes: latheNodes, cycle: latheCycle } = turningCentre;
 
-function MachiningCentre() {
-  return (
-    <>
-      <Geo build={cncBase} />
-      <Exploding offset={[0, 0.7, -1.5]} build={cncColumn} />
-      <Exploding offset={[0, 1.0, 0.2]} build={cncSpindle} />
-      <Exploding offset={[0, 0.25, 1.4]}>
-        <Shuttle axis="x" travel={0.28} period={6}>
-          <Geo build={cncTable} />
-        </Shuttle>
-      </Exploding>
-      <Exploding offset={[-0.2, 3.3, 0]} build={cncEnclosure} />
-      <Exploding offset={[1.7, 0, 0]} build={cncCabinet} />
-    </>
-  );
-}
-const cncHit: BuildFn = (b) => {
-  // guard rail keeps the hit volume matched to the closed machine
-  b.box("amber", 3.8, 0.05, 0.05, -0.1, 0.02, 1.35);
-  b.box("steelDark", 0.05, 2.5, 0.05, -1.85, 0, -1.05);
-};
 const aOutfeed: BuildFn = (b) => {
   conveyor(b, 10.6);
 };
@@ -126,16 +71,17 @@ export function ProductionLineA() {
       <Part id="infeed" build={aInfeed} position={[-7.9, 0, 0]}>
         <ConveyorItems prop="billet" from={-2.6} to={2.7} y={0.87} gap={1.2} speed={0.35} />
       </Part>
-      <Part id="press" build={aPress} position={[-3.6, 0, 0]}>
-        <Stroke travel={0.72} period={4.2}>
-          <Geo build={aRam} />
-        </Stroke>
+      <Part id="press" build={pressKerb} position={[-3.6, 0, 0]}>
+        <FloorMachine nodes={pressNodes} cycle={pressCycle} />
       </Part>
       <Part id="robot" build={aRobot} position={[-0.6, 0, 0]}>
         <RobotArm position={[0, 0, 0.7]} rotation={Math.PI / 2} phase={0.1} scale={0.95} />
       </Part>
-      <Part id="cnc" build={cncHit} position={[4.2, 0, -1.9]}>
-        <MachiningCentre />
+      <Part id="cnc" build={millKerb} position={[4.0, 0, -1.95]}>
+        <FloorMachine nodes={millNodes} cycle={millCycle} />
+      </Part>
+      <Part id="lathe" build={latheKerb} position={[8.35, 0, -1.95]}>
+        <FloorMachine nodes={latheNodes} cycle={latheCycle} phase={0.3} />
       </Part>
       <Part id="terminal" build={aTerminal} position={[5.2, 0, 1.7]} />
       <Part id="scrap" build={aScrap} position={[-6.6, 0, 2.3]} />
@@ -146,25 +92,62 @@ export function ProductionLineA() {
 /* 04 Production line B: mixing, baking and filling --------------------------- */
 
 const bMixer: BuildFn = (b) => {
-  for (const [x, r, h] of [[-1.3, 0.95, 1.9], [1.1, 0.8, 1.6]] as const) {
-    b.cyl("silver", r, h, x, 1.0, 0);
-    b.cyl("steel", 0.22, 0.55, x, 0.45, 0, { top: r });
-    b.cyl("steel", r, 0.32, x, 1 + h, 0, { top: 0.3 });
-    b.torus("steelDark", r + 0.01, 0.035, x, 1.05, 0, "y");
-    b.torus("steelDark", r + 0.01, 0.035, x, 0.95 + h, 0, "y");
-    for (let i = 0; i < 4; i++) {
-      const a = Math.PI / 4 + (i * Math.PI) / 2;
-      b.box("steelDark", 0.1, 1.1, 0.1, x + Math.cos(a) * r * 0.86, 0, Math.sin(a) * r * 0.86);
+  // two jacketed vessels on machine-blue frames
+  for (const [x, r, h] of [[-1.5, 1.05, 1.75], [1.25, 0.88, 1.5]] as const) {
+    const y = 1.15;
+    b.lathe("silver", [[0.16, -0.42], [r * 0.6, -0.28], [r * 0.92, -0.1], [r, 0.08], [r, h], [r * 0.94, h + 0.14], [r * 0.66, h + 0.27], [0.22, h + 0.34], [0, h + 0.34]], x, y, 0);
+    for (const k of [0.12, h * 0.5, h - 0.04]) b.torus("steel", r + 0.012, 0.03, x, y + k, 0, "y");
+    b.cyl("steel", 0.2, 0.16, x + r * 0.5, y + h + 0.16, 0.28, { seg: 16 });
+    b.torus("steelDark", 0.2, 0.025, x + r * 0.5, y + h + 0.32, 0.28, "y");
+    // agitator drive
+    b.cyl("steel", 0.24, 0.14, x, y + h + 0.32, 0, { seg: 18 });
+    b.cyl("cobalt", 0.2, 0.62, x, y + h + 0.46, 0, { seg: 20 });
+    for (let i = 0; i < 12; i++) b.box("cobaltDark", 0.02, 0.44, 0.06, x + Math.cos((i / 12) * 6.283) * 0.21, y + h + 0.52, Math.sin((i / 12) * 6.283) * 0.21, { ry: -(i / 12) * 6.283 + Math.PI / 2 });
+    b.cyl("steelDark", 0.21, 0.08, x, y + h + 1.08, 0, { seg: 20 });
+    // frame
+    const s = r * 0.82;
+    for (const dx of [-s, s]) for (const dz of [-s, s]) {
+      b.box("cobalt", 0.13, 1.3, 0.13, x + dx, 0, dz, { ch: 0.015 });
+      b.box("cobaltDark", 0.26, 0.03, 0.26, x + dx, 0, dz);
     }
-    b.box("green", 0.4, 0.5, 0.4, x, 1.3 + h, 0, { ch: 0.05 });
-    b.cyl("steelDark", 0.16, 0.3, x, 1.8 + h, 0);
+    for (const dz of [-s, s]) b.box("cobalt", 2 * s, 0.14, 0.1, x, 1.1, dz, { ch: 0.015 });
+    for (const dx of [-s, s]) b.box("cobalt", 0.1, 0.14, 2 * s, x + dx, 1.1, 0, { ch: 0.015 });
   }
-  b.bar("silver", 0.07, [-1.3, 0.5, 0], [1.1, 0.5, 0], 10);
-  b.bar("silver", 0.07, [1.1, 0.5, 0], [2.4, 0.85, 0], 10);
-  // access platform
-  b.box("steelDark", 4.4, 0.06, 0.7, -0.1, 1.5, -1.45);
-  for (const x of [-2.2, -0.1, 2]) b.box("amber", 0.05, 2.55, 0.05, x, 0, -1.78);
-  b.box("amber", 4.4, 0.05, 0.05, -0.1, 2.5, -1.78);
+  // product line: vessel to vessel, then out to the dosing side
+  b.pipe("silver", 0.13, [[-1.5, 0.74, 0], [-1.5, 0.36, 0], [-1.5, 0.36, 1.35], [-0.25, 0.36, 1.35]], { flange: "steel" });
+  b.pipe("silver", 0.13, [[0.42, 0.62, 1.35], [0.42, 1.5, 1.35], [0.42, 3.75, 1.35], [0.42, 3.75, 0.3], [1.0, 3.75, 0.3], [1.0, 2.9, 0.3]], { flange: "steel" });
+  b.pipe("silver", 0.1, [[1.25, 0.74, 0], [1.25, 0.3, 0], [2.7, 0.3, 0], [2.7, 0.86, 0]], { flange: "steel" });
+  b.pipe("silver", 0.16, [[-2.45, 4.6, -1.1], [-2.45, 3.5, -1.1], [-2.45, 3.5, -0.3], [-1.95, 3.5, -0.3], [-1.95, 3.0, -0.3]], { flange: "steel" });
+  b.pipe("silver", 0.16, [[2.1, 0.1, -2.3], [2.1, 4.6, -2.3], [-2.45, 4.6, -2.3], [-2.45, 4.6, -1.1]], { flange: "steel" });
+  // valves
+  for (const [x, y, z] of [[0.42, 2.2, 1.35], [-0.9, 0.36, 1.35]] as const) {
+    b.sphere("cobalt", 0.2, x, y, z);
+    b.torus("red", 0.16, 0.02, x, y, z + 0.32, "z");
+    b.bar("steel", 0.025, [x, y, z], [x, y, z + 0.32]);
+  }
+  // transfer pump on its skid
+  b.box("cobaltDark", 1.9, 0.14, 0.62, 0.55, 0, 1.35, { ch: 0.02 });
+  b.cyl("cobalt", 0.26, 0.24, 0.1, 0.42, 1.35, { axis: "x", seg: 24 });
+  b.cyl("amber", 0.15, 0.34, 0.5, 0.42, 1.35, { axis: "x", seg: 18 });
+  b.cyl("cobalt", 0.22, 0.62, 1.02, 0.42, 1.35, { axis: "x", seg: 24 });
+  b.cyl("steelDark", 0.23, 0.1, 1.38, 0.42, 1.35, { axis: "x", seg: 24 });
+  b.box("cobalt", 0.2, 0.14, 0.18, 0.98, 0.62, 1.35, { ch: 0.02 });
+  for (const x of [0.1, 1.02]) b.box("cobaltDark", 0.24, 0.2, 0.34, x, 0.12, 1.35);
+  // operating platform with safety-yellow rail and stair
+  b.box("steelDark", 5.0, 0.07, 1.0, -0.1, 1.95, -1.5);
+  b.box("cobalt", 5.0, 0.16, 0.08, -0.1, 1.8, -1.0);
+  b.box("cobalt", 5.0, 0.16, 0.08, -0.1, 1.8, -2.0);
+  for (const x of [-2.5, -0.1, 2.3]) for (const z of [-1.05, -1.95]) b.box("cobalt", 0.1, 1.85, 0.1, x, 0, z);
+  for (let i = 0; i <= 6; i++) b.bar("amber", 0.022, [-2.55 + i * 0.817, 2.0, -1.97], [-2.55 + i * 0.817, 3.02, -1.97]);
+  for (const y of [2.5, 3.02]) b.bar("amber", 0.024, [-2.55, y, -1.97], [2.35, y, -1.97]);
+  b.box("amber", 4.9, 0.12, 0.02, -0.1, 2.02, -1.99);
+  for (let i = 0; i < 8; i++) b.box("steel", 0.24, 0.035, 0.7, 2.52 + i * 0.22, 1.72 - i * 0.24, -1.5);
+  for (const z of [-1.13, -1.87]) {
+    b.bar("amber", 0.045, [2.4, 1.95, z], [4.25, -0.0, z]);
+    b.bar("amber", 0.022, [2.4, 2.95, z], [4.25, 0.98, z]);
+    b.bar("amber", 0.022, [2.4, 1.95, z], [2.4, 2.95, z]);
+    b.bar("amber", 0.022, [4.2, 0.02, z], [4.2, 1.0, z]);
+  }
 };
 const bDosing: BuildFn = (b) => {
   for (let i = 0; i < 3; i++) {
@@ -172,7 +155,7 @@ const bDosing: BuildFn = (b) => {
     b.cyl("housing", 0.36, 0.75, x, 1.45, 0);
     b.cyl("steel", 0.08, 0.5, x, 0.95, 0, { top: 0.36 });
     b.cyl("steelDark", 0.05, 0.25, x, 0.72, 0, { seg: 8 });
-    b.cyl("green", 0.37, 0.08, x, 2.2, 0);
+    b.cyl("cobalt", 0.37, 0.08, x, 2.2, 0);
   }
   for (const x of [-1.45, 1.45]) for (const z of [-0.4, 0.4]) b.box("graphite", 0.07, 1.6, 0.07, x, 0, z);
   b.box("graphite", 3, 0.08, 0.9, 0, 1.42, 0);
@@ -199,11 +182,11 @@ const bWeigher: BuildFn = (b) => {
   b.box("housing", 0.8, 0.2, 1.1, 0, 1.75, -0.1, { ch: 0.04 });
   b.box("charcoal", 0.55, 0.38, 0.06, 0, 2.0, 0.1, { rx: -0.2, ch: 0.02 });
   b.box("screen", 0.48, 0.31, 0.01, 0, 2.03, 0.14, { rx: -0.2 });
-  b.box("limeLight", 0.24, 0.06, 0.012, 0, 2.15, 0.13, { rx: -0.2 });
+  b.box("iceLight", 0.24, 0.06, 0.012, 0, 2.15, 0.13, { rx: -0.2 });
   b.box("red", 0.4, 0.45, 0.5, 0, 0.2, 0.85, { ch: 0.03 });
 };
 const bBuffer: BuildFn = (b) => {
-  floorLines(b, 4.6, 1.9, "lime");
+  floorLines(b, 4.6, 1.9, "ice");
   for (let i = 0; i < 3; i++) b.inst(i === 1 ? "pallet-totes" : "pallet-low", -1.45 + i * 1.45, 0, 0);
 };
 const bBelt: BuildFn = (b) => {
@@ -282,7 +265,7 @@ const asmBoard: BuildFn = (b) => {
   b.box("screen", 1.76, 0.96, 0.01, 0, 1.02, 0.045);
   for (let i = 0; i < 4; i++) {
     b.box("screenLine", 0.35, 0.04, 0.012, -0.6, 1.72 - i * 0.18, 0.05);
-    b.box(i === 2 ? "amberLight" : "limeLight", 0.4 + ((i * 37) % 50) / 100, 0.06, 0.012, 0.1 + ((i * 37) % 50) / 200, 1.71 - i * 0.18, 0.05);
+    b.box(i === 2 ? "amberLight" : "iceLight", 0.4 + ((i * 37) % 50) / 100, 0.06, 0.012, 0.1 + ((i * 37) % 50) / 200, 1.71 - i * 0.18, 0.05);
   }
 };
 
@@ -322,7 +305,7 @@ const pakLabeller: BuildFn = (b) => {
   b.box("housing", 0.7, 0.6, 0.5, 0, 1.2, -0.72, { ch: 0.04 });
   b.cyl("white", 0.24, 0.12, -0.2, 1.75, -0.42, { axis: "z" });
   b.cyl("white", 0.16, 0.12, 0.3, 1.9, -0.42, { axis: "z" });
-  b.box("limeLight", 0.12, 0.05, 0.02, 0.15, 1.6, -0.46);
+  b.box("iceLight", 0.12, 0.05, 0.02, 0.15, 1.6, -0.46);
   terminal(b, 0.9, 1.1);
 };
 const pakPalletiser: BuildFn = (b) => {

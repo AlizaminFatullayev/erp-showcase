@@ -51,7 +51,7 @@ export function IndustryGrid({ industries, wide = false }: { industries: Content
                 />
               </div>
               <div>
-                <Heading className="subtitle mt-4 transition-colors group-hover:text-lime">{i.name}</Heading>
+                <Heading className="subtitle mt-4 transition-colors group-hover:text-accent">{i.name}</Heading>
                 <p className="mt-1.5 max-w-[48ch] text-soft">{i.summary}</p>
                 <p className="note mt-2">{i.challenges.slice(0, 3).map((c) => c.title).join(", ")}</p>
               </div>
@@ -119,7 +119,7 @@ export function BusinessOutcomes({ text, names }: { text: Content["home"]["outco
                   {r.capability}{" "}
                   <Link href={`/solutions/${r.module}`} className="link inline-block text-text">{names[r.module]}</Link>
                 </p>
-                <p className="border-l-2 border-lime pl-4 max-lg:mt-1">
+                <p className="border-l-2 border-accent pl-4 max-lg:mt-1">
                   <span className="sr-only">{text.columns.benefit}: </span>
                   {r.benefit}
                 </p>
