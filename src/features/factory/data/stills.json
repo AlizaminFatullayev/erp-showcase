@@ -1,0 +1,294 @@
+{
+ "factory.raw_materials": [
+  35.04,
+  22.82
+ ],
+ "factory.receiving": [
+  24.74,
+  43.8
+ ],
+ "factory.production_line_a": [
+  48.63,
+  42.02
+ ],
+ "factory.production_line_b": [
+  45.17,
+  50.09
+ ],
+ "factory.assembly": [
+  62.98,
+  54.5
+ ],
+ "factory.quality_control": [
+  53.83,
+  69.5
+ ],
+ "factory.finished_goods": [
+  79.88,
+  42.66
+ ],
+ "factory.packaging": [
+  75.82,
+  60.61
+ ],
+ "factory.maintenance": [
+  36.84,
+  59.78
+ ],
+ "factory.shipping": [
+  71.62,
+  76.94
+ ],
+ "factory.office": [
+  49.18,
+  30.77
+ ],
+ "factory.control_room": [
+  63.27,
+  32.23
+ ],
+ "factory.raw_materials/racks": [
+  56.38,
+  11.38
+ ],
+ "factory.raw_materials/pallets": [
+  45.37,
+  51.87
+ ],
+ "factory.raw_materials/incoming": [
+  27.04,
+  48.56
+ ],
+ "factory.raw_materials/scan-point": [
+  60.69,
+  59.7
+ ],
+ "factory.raw_materials/bins": [
+  65.56,
+  50.56
+ ],
+ "factory.raw_materials/transfer": [
+  42.63,
+  68.18
+ ],
+ "factory.raw_materials/finished-lane": [
+  73.97,
+  63.33
+ ],
+ "factory.receiving/dock": [
+  21.93,
+  63.38
+ ],
+ "factory.receiving/unloading": [
+  28.49,
+  52.31
+ ],
+ "factory.receiving/scale": [
+  59.08,
+  55.87
+ ],
+ "factory.receiving/inspection": [
+  56.43,
+  31.76
+ ],
+ "factory.receiving/quarantine": [
+  43.23,
+  22.22
+ ],
+ "factory.production_line_a/infeed": [
+  21.91,
+  36.86
+ ],
+ "factory.production_line_a/press": [
+  36.73,
+  20.81
+ ],
+ "factory.production_line_a/robot": [
+  48.56,
+  41.44
+ ],
+ "factory.production_line_a/cnc": [
+  67.71,
+  37.63
+ ],
+ "factory.production_line_a/terminal": [
+  67.72,
+  57.88
+ ],
+ "factory.production_line_a/scrap": [
+  23.14,
+  46.81
+ ],
+ "factory.production_line_b/mixer": [
+  28.06,
+  19.32
+ ],
+ "factory.production_line_b/dosing": [
+  15.49,
+  28.46
+ ],
+ "factory.production_line_b/oven": [
+  52.5,
+  25.23
+ ],
+ "factory.production_line_b/checkweigher": [
+  75.18,
+  46.54
+ ],
+ "factory.production_line_b/buffer": [
+  83.64,
+  66.73
+ ],
+ "factory.assembly/stations": [
+  36.67,
+  35.66
+ ],
+ "factory.assembly/kitting": [
+  71.69,
+  24.59
+ ],
+ "factory.assembly/robot-cell": [
+  55.02,
+  60.42
+ ],
+ "factory.assembly/gantry": [
+  36.57,
+  21.27
+ ],
+ "factory.assembly/shift-board": [
+  49.93,
+  14.67
+ ],
+ "factory.quality_control/cmm": [
+  28.34,
+  38.93
+ ],
+ "factory.quality_control/bench": [
+  39.61,
+  23
+ ],
+ "factory.quality_control/tensile": [
+  62.62,
+  20.53
+ ],
+ "factory.quality_control/samples": [
+  82.49,
+  27.21
+ ],
+ "factory.quality_control/hold": [
+  73.8,
+  62.06
+ ],
+ "factory.finished_goods/racks": [
+  55.69,
+  10.5
+ ],
+ "factory.finished_goods/reserved": [
+  59.65,
+  65.2
+ ],
+ "factory.finished_goods/count": [
+  45.17,
+  52.08
+ ],
+ "factory.finished_goods/replenish": [
+  29.45,
+  53.94
+ ],
+ "factory.packaging/erector": [
+  18.02,
+  25.33
+ ],
+ "factory.packaging/labeller": [
+  42.86,
+  40.72
+ ],
+ "factory.packaging/palletiser": [
+  63.87,
+  59.67
+ ],
+ "factory.packaging/wrapper": [
+  76.76,
+  29.21
+ ],
+ "factory.packaging/materials": [
+  44.27,
+  19.57
+ ],
+ "factory.maintenance/machine": [
+  39.44,
+  37.12
+ ],
+ "factory.maintenance/spares": [
+  42.29,
+  15.98
+ ],
+ "factory.maintenance/workbench": [
+  75.92,
+  27.96
+ ],
+ "factory.maintenance/hoist": [
+  33.44,
+  21.29
+ ],
+ "factory.maintenance/board": [
+  78.44,
+  47.68
+ ],
+ "factory.shipping/dock": [
+  36.92,
+  47.87
+ ],
+ "factory.shipping/staging": [
+  72.35,
+  42.79
+ ],
+ "factory.shipping/desk": [
+  36.41,
+  20.09
+ ],
+ "factory.shipping/loading": [
+  44.39,
+  64.02
+ ],
+ "factory.shipping/returns": [
+  23.92,
+  37.17
+ ],
+ "factory.office/accounts": [
+  38.13,
+  30.33
+ ],
+ "factory.office/costing": [
+  70.98,
+  23.58
+ ],
+ "factory.office/meeting": [
+  25.71,
+  49.87
+ ],
+ "factory.office/archive": [
+  90.47,
+  49.29
+ ],
+ "factory.office/people": [
+  61.71,
+  62.89
+ ],
+ "factory.control_room/video-wall": [
+  52.94,
+  20.44
+ ],
+ "factory.control_room/consoles": [
+  37.34,
+  39.12
+ ],
+ "factory.control_room/planning-table": [
+  61.68,
+  54.59
+ ],
+ "factory.control_room/servers": [
+  79.12,
+  33.63
+ ]
+}

@@ -24,6 +24,11 @@ export const palette = {
   film: ["paint", "#aebcc0"],
   asphalt: ["paint", "#1b1f20"],
   line: ["paint", "#b9bdb4"],
+  brick: ["paint", "#96503b"],
+  cloth: ["paint", "#c3b594"],
+  clothBlue: ["paint", "#3f5a70"],
+  clothGreen: ["paint", "#71877a"],
+  board: ["paint", "#1d5742"],
   // metal
   steel: ["metal", "#a9b0b2"],
   steelDark: ["metal", "#555d60"],

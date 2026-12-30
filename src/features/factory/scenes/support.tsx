@@ -133,12 +133,12 @@ const mntScenery: BuildFn = (b) => {
 };
 // A geared motor on a service stand: seven assemblies along one shaft.
 const Y = 1.35;
-const standBuild: BuildFn = (b) => {
+export const standBuild: BuildFn = (b) => {
   b.box("graphite", 3.8, 0.12, 1.3, 0, 0.62, 0, { ch: 0.02 });
   for (const x of [-1.7, 1.7]) for (const z of [-0.52, 0.52]) b.box("graphite", 0.12, 0.62, 0.12, x, 0, z);
   b.box("steelDark", 3.4, 0.05, 0.05, 0, 0.2, 0);
 };
-const motorBody: BuildFn = (b) => {
+export const motorBody: BuildFn = (b) => {
   b.cyl("green", 0.48, 1.2, -0.95, Y, 0, { axis: "x", seg: 28 });
   for (let i = 0; i < 20; i++) {
     const a = (i / 20) * Math.PI * 2;
@@ -147,16 +147,16 @@ const motorBody: BuildFn = (b) => {
   b.box("green", 0.45, 0.22, 0.4, -0.95, Y + 0.45, 0, { ch: 0.03 });
   for (const z of [-0.32, 0.32]) b.box("greenDark", 0.9, 0.24, 0.14, -0.95, 0.74, z);
 };
-const motorFan: BuildFn = (b) => {
+export const motorFan: BuildFn = (b) => {
   b.cyl("steelDark", 0.46, 0.26, -1.7, Y, 0, { axis: "x", seg: 28 });
   for (let i = 0; i < 5; i++) b.torus("charcoal", 0.08 + i * 0.08, 0.012, -1.84, Y, 0, "x");
 };
-const motorShaft: BuildFn = (b) => {
+export const motorShaft: BuildFn = (b) => {
   b.cyl("silver", 0.11, 0.6, -0.1, Y, 0, { axis: "x" });
   b.cyl("steel", 0.26, 0.14, -0.02, Y, 0, { axis: "x" });
   b.cyl("amber", 0.29, 0.1, 0.12, Y, 0, { axis: "x" });
 };
-const gearHousing: BuildFn = (b) => {
+export const gearHousing: BuildFn = (b) => {
   b.box("housing", 1.15, 1.05, 1.05, 0.88, 0.76, 0, { ch: 0.08 });
   b.cyl("housingDark", 0.32, 0.08, 0.28, Y, 0, { axis: "x" });
   for (let i = 0; i < 8; i++) {
@@ -165,7 +165,7 @@ const gearHousing: BuildFn = (b) => {
   }
   b.box("housingDark", 0.8, 0.05, 0.75, 0.88, 1.81, 0, { ch: 0.01 });
 };
-const gears: BuildFn = (b) => {
+export const gears: BuildFn = (b) => {
   const gear = (r: number, x: number, y: number, n: number) => {
     b.cyl("steel", r, 0.14, x, y, 0, { axis: "x", seg: 28 });
     b.cyl("steelDark", r * 0.4, 0.2, x, y, 0, { axis: "x" });
@@ -178,7 +178,7 @@ const gears: BuildFn = (b) => {
   gear(0.36, 0.92, Y - 0.12, 22);
   gear(0.28, 1.12, Y + 0.05, 18);
 };
-const outputShaft: BuildFn = (b) => {
+export const outputShaft: BuildFn = (b) => {
   b.cyl("housingDark", 0.36, 0.1, 1.52, Y, 0, { axis: "x" });
   b.cyl("copper", 0.24, 0.1, 1.61, Y, 0, { axis: "x" });
   b.cyl("silver", 0.13, 0.6, 1.88, Y, 0, { axis: "x" });
@@ -204,7 +204,7 @@ const mntBench: BuildFn = (b) => {
     for (const x of [-0.4, 0.4]) b.cyl("rubber", 0.07, 0.05, x, 0.07, 0.2, { axis: "x", seg: 10 });
   });
 };
-const mntHoist: BuildFn = (b) => {
+export const mntHoist: BuildFn = (b) => {
   b.box("steelDark", 0.8, 0.06, 0.8, 0, 0, 0);
   b.cyl("amber", 0.16, 3.6, 0, 0, 0);
   b.box("amber", 3.9, 0.3, 0.18, 1.75, 3.3, 0);

@@ -1,1 +1,36 @@
-export default function L({ children }: { children: React.ReactNode }) { return <html lang="en"><body style={{margin:0,background:"#090a0b"}}>{children}</body></html>; }
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { defaultLocale, getContent } from "@/content";
+import { site } from "@/content/site";
+import { plex, plexExt } from "@/fonts";
+import "@/styles/globals.css";
+
+const content = getContent();
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: `${content.home.seo.title} | ${site.name}`, template: `%s | ${site.name}` },
+  description: content.home.seo.description,
+  applicationName: site.name,
+};
+
+export const viewport: Viewport = { themeColor: "#090a0b", colorScheme: "dark" };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang={defaultLocale} data-scroll-behavior="smooth" className={`${plex.variable} ${plexExt.variable}`}>
+      <body>
+        <a href="#main" className="btn btn-primary fixed top-3 left-3 z-[80] -translate-y-24 focus:translate-y-0">
+          {content.ui.skip}
+        </a>
+        <SiteHeader text={content.ui.nav} />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <SiteFooter content={content} />
+      </body>
+    </html>
+  );
+}

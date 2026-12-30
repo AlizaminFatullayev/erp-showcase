@@ -1,0 +1,75 @@
+import type { GuideContent } from "../types";
+
+export const guides: GuideContent[] = [
+  {
+    slug: "manufacturing-erp",
+    title: "What a manufacturing ERP does, and what it does not",
+    seoTitle: "Manufacturing ERP: what it covers and how to evaluate it",
+    seoDescription: "How a manufacturing ERP connects BOMs, stock, work orders and cost, where its limits are, and which questions to ask before choosing one.",
+    summary: "The records a factory shares, where ERP stops and which questions to ask before choosing.",
+    modules: ["manufacturing", "inventory", "finance"],
+    sections: [
+      { heading: "The idea in one paragraph", paragraphs: ["An ERP system is a shared set of records. In a factory the important ones are the item, the bill of materials, the routing, the stock balance, the work order and the ledger account. When a pallet is issued to a work order, one entry changes all of them: stock falls, the order becomes more expensive, and the ledger moves value from raw material to work in progress."] },
+      { heading: "What makes it a manufacturing ERP", paragraphs: ["Accounting and stock systems record what was bought and sold. A manufacturing system also has to describe how one thing becomes another. That requires structures a trading company never needs."], list: ["Multi-level bills of materials with revisions and planned scrap", "Routings with setup time, run time and workstation", "MRP that turns demand into purchase and production proposals", "Work orders that collect actual material and time", "Costing that compares standard with actual"] },
+      { heading: "Where ERP stops", paragraphs: ["ERP plans and records in minutes and hours. Machine control works in milliseconds and belongs to PLC and SCADA systems. Between them, a manufacturing execution system may handle detailed sequencing and data collection. Smaller plants often start with shop floor terminals in the ERP itself and add an execution layer only when the process demands it."] },
+      { heading: "Questions worth asking before you choose", paragraphs: ["A demonstration always works. Your exceptions are the real test."], list: ["Show a partial receipt with a failed inspection.", "Show what happens to the plan when a machine is down for two days.", "Trace one finished batch back to its supplier lots.", "Explain the variance on one closed work order.", "Export our data in a form we can use elsewhere."] },
+      { heading: "Where to begin", paragraphs: ["Begin with the records that everything else depends on: items, units, locations and bills of materials. Plants that go live with clean master data and two modules usually progress faster than plants that go live with ten modules and doubtful stock."] },
+    ],
+  },
+  {
+    slug: "production-management-software",
+    title: "Choosing production management software",
+    seoTitle: "Production management software: features that matter on the floor",
+    seoDescription: "Work orders, scheduling, shop floor reporting and costing: how to judge production management software from the operator's side.",
+    summary: "Judge it from the operator's terminal, not from the management dashboard.",
+    modules: ["manufacturing", "human-resources", "analytics"],
+    sections: [
+      { heading: "Start at the machine", paragraphs: ["The quality of every report depends on one moment: an operator finishing a job and recording it. If that takes twenty clicks, it will be done at the end of the shift, from memory. Ask to see the reporting screen first and count the steps."] },
+      { heading: "The work order is the backbone", paragraphs: ["A work order should answer six questions without opening another screen."], list: ["What are we making, and how many?", "Which materials, from which batches?", "Which operations, in which order, on which machine?", "What must be checked, and when?", "How far has it progressed?", "What has it cost so far?"] },
+      { heading: "Infinite or finite scheduling", paragraphs: ["Infinite scheduling assumes capacity is always available and shows overload as a warning. Finite scheduling moves orders until they fit. Finite plans are more realistic, but they depend on accurate times. Many plants schedule only the bottleneck finitely and let other stations follow."] },
+      { heading: "Measure losses with reasons", paragraphs: ["A downtime figure alone tells you little. A short list of reasons, ten rather than sixty, gives data people will really enter. Review the list after three months and split only the largest category."] },
+    ],
+  },
+  {
+    slug: "inventory-management-software",
+    title: "Inventory management for manufacturers",
+    seoTitle: "Inventory management software for manufacturing companies",
+    seoDescription: "Raw material, WIP and finished goods: how manufacturers keep stock accurate with locations, batches, cycle counts and reorder rules.",
+    summary: "Raw material, work in progress and finished goods need different rules.",
+    modules: ["inventory", "supply-chain", "procurement"],
+    sections: [
+      { heading: "Three kinds of stock", paragraphs: ["Raw material protects production from suppliers. Finished goods protect customers from production. Work in progress protects nothing: it is money waiting between two operations. Good inventory software reports the three separately, because the actions they need are different."] },
+      { heading: "Accuracy comes before optimisation", paragraphs: ["Reorder points calculated from wrong balances produce wrong orders with great precision. Bring accuracy up first."], list: ["Give every position an address and a label.", "Record the movement at the time and place it happens.", "Count a few positions every day, most valuable items more often.", "Investigate the cause of a difference before posting it."] },
+      { heading: "Batch, serial or neither", paragraphs: ["Track by batch where material properties vary or a recall is possible. Track by serial number where a single unit has its own warranty or test record. Tracking everything costs time at each movement, so leave simple consumables out."] },
+      { heading: "Setting reorder rules", paragraphs: ["A minimum should cover expected use during the supplier's lead time, plus a margin for variation in both. Review it when the lead time changes, not once a year."] },
+    ],
+  },
+  {
+    slug: "warehouse-management-system",
+    title: "When a factory needs a warehouse management system",
+    seoTitle: "Warehouse management system (WMS) for factories",
+    seoDescription: "The difference between inventory and warehouse management, what a WMS adds to ERP, and signs that a factory warehouse needs one.",
+    summary: "Inventory says how much. Warehouse management says where, who and in which order.",
+    modules: ["inventory", "sales", "supply-chain"],
+    sections: [
+      { heading: "Two different questions", paragraphs: ["Inventory management answers how much you have and what it is worth. Warehouse management directs the work: where to put a pallet, which one to pick, which task comes next for which driver."] },
+      { heading: "Signs you have outgrown simple stock records", paragraphs: ["You do not need a separate system because the warehouse is large. You need better direction when the following appear."], list: ["New employees need weeks to learn where things are.", "Pickers walk past the same rack several times for one order.", "Material is found after a replacement was already ordered.", "Expired batches are discovered during the count."] },
+      { heading: "What directed work looks like", paragraphs: ["The driver receives a task on a handheld scanner, scans the pallet, travels to the proposed position and scans it. The scan is the confirmation, so no paper returns to the office. Putaway and picking can be combined in one trip."] },
+      { heading: "Inside ERP or separate", paragraphs: ["A warehouse module inside the ERP shares items, batches and orders without an interface. A specialised system offers deeper automation, for example for shuttles and sorters. With fewer than a few thousand daily movements the integrated option is usually simpler to operate."] },
+    ],
+  },
+  {
+    slug: "manufacturing-planning",
+    title: "Manufacturing planning: MPS, MRP and capacity",
+    seoTitle: "Manufacturing planning explained: MPS, MRP and capacity",
+    seoDescription: "How the master schedule, material requirements planning and capacity planning fit together, with a small worked example.",
+    summary: "Three plans that answer what, with which material and on which machine.",
+    modules: ["manufacturing", "supply-chain", "procurement"],
+    sections: [
+      { heading: "Three plans, one chain", paragraphs: ["The master production schedule (MPS) says what will be finished and when. Material requirements planning (MRP) works backwards from it to materials and components. Capacity planning checks whether machines and people can do it. Skipping the last step is the most common reason a good plan fails on Tuesday."] },
+      { heading: "A small worked example", paragraphs: ["Suppose the schedule asks for 100 tables in week 6. Each table needs one top and four legs. There are 30 tops and 500 legs in stock, and tops take two weeks to make. MRP nets the requirement: 70 tops must be started by week 4, and no legs need ordering. The figures are illustrative, but the logic is exactly what the system repeats for thousands of items."] },
+      { heading: "The frozen horizon", paragraphs: ["Without a boundary, every phone call changes the plan. A frozen horizon protects the next days or weeks. Changes inside it need approval, changes beyond it are free. Its length should match your longest internal lead time, not your customers' patience."] },
+      { heading: "Data that planning depends on", paragraphs: ["MRP is arithmetic. Its result is only as good as four inputs."], list: ["Stock balances that match the shelf", "Bills of materials that match what is built", "Lead times that match recent deliveries", "Open orders with believable dates"] },
+    ],
+  },
+];

@@ -73,8 +73,8 @@ const defs: Def[] = [
     parts: [
       ["infeed", "manufacturing"],
       ["press", "manufacturing"],
-      ["cnc", "manufacturing"],
       ["robot", "manufacturing"],
+      ["cnc", "manufacturing"],
       ["terminal", "manufacturing"],
       ["scrap", "manufacturing"],
     ],

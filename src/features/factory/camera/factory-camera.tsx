@@ -78,7 +78,7 @@ export function FactoryCameraController({ embedded = false }: { embedded?: boole
     } else if (phase === "hero") {
       view = heroView;
       shiftX = wide ? 0.1 : 0;
-      shiftY = wide ? 0.1 : 0.17;
+      shiftY = wide ? 0.1 : 0.2;
     } else {
       room = wide ? 1.12 : 1.02;
       shiftY = wide ? 0.02 : -0.12;

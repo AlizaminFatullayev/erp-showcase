@@ -12,7 +12,7 @@ import { JourneyTrace } from "./journey-trace";
 import { zoneScenes } from "./registry";
 
 /** Reflections for painted and bare metal, generated once on the GPU instead of downloaded. */
-function StudioReflections() {
+export function StudioReflections() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   useEffect(() => {

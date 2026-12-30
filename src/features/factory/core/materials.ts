@@ -67,7 +67,7 @@ function patch(material: THREE.Material, uniforms: ScopeUniforms, lit: boolean) 
         ${
           lit
             ? `float rim = pow(1.0 - abs(dot(normalize(vViewPosition), normalize(normal))), 2.0);
-        gl_FragColor.rgb += uLime * uGlow * (0.05 + 0.55 * rim);`
+        gl_FragColor.rgb += uLime * uGlow * (0.025 + 0.6 * rim);`
             : ""
         }`,
       );
