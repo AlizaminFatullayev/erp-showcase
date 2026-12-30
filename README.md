@@ -24,6 +24,14 @@ To use the project notes as well, run `bash setup-beyin.sh` once after cloning. 
 
 "VICTUS" is a working name. Missing facts appear on the site in amber square brackets so none can go live unnoticed. Copy `.env.example` to `.env.local` for local values.
 
+### Deploy from GitHub
+
+Import the repository at https://vercel.com/new and keep the detected Next.js settings. Every push to the production branch then publishes the site. The site address is picked up automatically; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
+
+GitHub Pages is not a fit as the project stands: it serves static files only, so the form endpoint and image resizing would not work there.
+
+Search engines are told not to index the site while the company facts in `site.ts` are placeholders. That stops by itself once legal name, e-mail, phone and address are filled in.
+
 ### Form requests
 
 The forms post to `/api/inquiries`, which validates again on the server and calls `src/features/inquiries/deliver.ts`. That file is the integration point. Without a webhook the visitor is told that nothing was sent and can copy the request. "Request sent" appears only after the receiving system accepts it. Add rate limiting at the host before launch.

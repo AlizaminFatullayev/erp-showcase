@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { defaultLocale, getContent } from "@/content";
-import { site } from "@/content/site";
+import { readyForSearch, site } from "@/content/site";
 import { plex, plexExt } from "@/fonts";
 import "@/styles/globals.css";
 
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: { default: `${content.home.seo.title} | ${site.name}`, template: `%s | ${site.name}` },
   description: content.home.seo.description,
   applicationName: site.name,
+  ...(readyForSearch ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = { themeColor: "#090a0b", colorScheme: "dark" };
