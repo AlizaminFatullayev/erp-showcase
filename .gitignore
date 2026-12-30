@@ -1,0 +1,103 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# --- AvenoxBeyin ---
+# Beyin kurulumu: her makine Beyin'i kendisi kurar ve günceller
+.beyin-runtime.json
+.beyin-version
+beyin.py
+Beyni Guncelle.cmd
+/Beyni Güncelle.command
+!/Beyni Güncelle.command/
+/Beyni Güncelle.sh
+!/Beyni Güncelle.sh/
+/Beyni Güncelle.desktop
+!/Beyni Güncelle.desktop/
+# Yerel ayarlar ve yedekleri anahtar taşıyabilir: hook-reconcile ile köprü yedekleri,
+# eski sürümlerin numaralı kopyaları (.bak.1) dahil
+.claude/settings.local.json*
+*.bak
+*.bak.[0-9]*
+.claude/scripts/
+.claude/hermes-plugin/
+.claude/hermes-compat/
+.claude/skills/beyin/
+.claude/skills/beyin-doktor/
+.claude/skills/beyin-guncelle/
+.claude/skills/beyin-kontrol/
+.claude/skills/beyin-yakala/
+.claude/skills/beyin-neler/
+.claude/skills/veri-cek/
+.agents/hooks.json
+.agents/skills/beyin/
+.agents/skills/beyin-doktor/
+.agents/skills/beyin-guncelle/
+.agents/skills/beyin-kontrol/
+.agents/skills/beyin-yakala/
+.agents/skills/beyin-neler/
+.agents/skills/veri-cek/
+.codex/config.toml
+.codex/hooks.json
+.kiro/hooks/beyin-v3.json
+.kiro/skills/beyin/
+.kiro/skills/beyin-doktor/
+.kiro/skills/beyin-guncelle/
+.kiro/skills/beyin-kontrol/
+.kiro/skills/beyin-yakala/
+.kiro/skills/beyin-neler/
+.kiro/skills/veri-cek/
+.opencode/plugins/beyin-v3.js
+.omp/hooks/pre/beyin-v3.ts
+.pi/extensions/beyin-v3.ts
+# companion-compact süreçler arası kilidi; kalıcıdır ama kullanıcı verisi değildir
+**/.beyin-compact.lock
+# Aynı makinedeki not yazarlarının yerel kilidi, istekleri ve tam bayt yedekleri
+.beyin-note-write/
+# Python önbelleği: her makine kendisininkini üretir; başka cihazdan gelirse devices --sync-once durur
+__pycache__/
+*.pyc
+*.pyo
+# Yerel veritabanından üretilen görünümler: her makine kendisininkini üretir
+daily/v3/
+knowledge/v3/
+.presence/
+knowledge/conversations/

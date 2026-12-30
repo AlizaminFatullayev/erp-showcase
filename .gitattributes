@@ -1,0 +1,7 @@
+# Receipt ve arşiv dosyaları bayt/uzunluk doğrulamalıdır: satır sonu dönüştürülmez
+receipts/** -text
+**/Arşiv/*.md -text
+# Kart ve kayıt düzenindeki companion dosyaları: iki makinenin eklemeleri birlikte kalır
+**/Last-Session.md merge=union
+**/Journal.md merge=union
+**/Kararlar.md merge=union
