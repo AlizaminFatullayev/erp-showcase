@@ -113,6 +113,24 @@ async function machines() {
   }
 }
 
-const jobs = { hero, factory, industries, machines };
+/** Pictures of the showcase, taken from the live 3D views with everything written over them hidden. */
+async function showcase() {
+  await mkdir(`${out}/showcase`, { recursive: true });
+  const shots = { plant: "/showcase?view=3d", "cnc-machining-centre": "/showcase/machine/vmc-01", "cnc-turning-centre": "/showcase/machine/lathe-01", "hydraulic-press": "/showcase/machine/press-01", "handling-robot": "/showcase/machine/robot-01" };
+  for (const [name, path] of Object.entries(shots)) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 });
+    // the full picture, whatever this computer has
+    await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 12 }));
+    await page.goto(base + path);
+    await page.waitForSelector("[data-ready=true] canvas", { timeout: 90_000 });
+    await page.addStyleTag({ content: "nextjs-portal, body > header, main .pointer-events-none, main .panel { display: none !important }" });
+    await page.waitForTimeout(6000);
+    await sharp(await page.locator("canvas").screenshot({ timeout: 90_000 })).resize({ width: 1440 }).webp({ quality: 78 }).toFile(`${out}/showcase/${name}.webp`);
+    console.log(`showcase/${name}`);
+    await page.close();
+  }
+}
+
+const jobs = { hero, factory, industries, machines, showcase };
 for (const [name, run] of Object.entries(jobs)) if (!only || name === only) await run();
 await browser.close();

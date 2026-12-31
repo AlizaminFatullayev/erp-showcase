@@ -273,6 +273,7 @@ export const machiningCentre: MachineModel = {
     { sys: "axes", build: zAxis, offset: [0, 0.55, -0.95] },
     {
       sys: "axes",
+      part: "saddle",
       build: saddle,
       offset: [0, 0.32, 0.25],
       move: (t) => ({ z: saddleZ(t) }),
@@ -280,6 +281,7 @@ export const machiningCentre: MachineModel = {
         { sys: "axes", build: xAxis, offset: [0, 0.14, 0] },
         {
           sys: "workholding",
+          part: "table",
           build: table,
           offset: [0, 0.3, 0],
           move: (t) => ({ x: tableX(t) }),
@@ -292,6 +294,7 @@ export const machiningCentre: MachineModel = {
     },
     {
       sys: "structure",
+      part: "head",
       build: headSlide,
       at: [CX, 0, CZ],
       offset: [0, 1.15, 0],

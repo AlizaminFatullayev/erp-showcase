@@ -9,7 +9,8 @@ import { MaterialsCtx, useStage } from "@/features/factory/hooks/use-scope";
 import { Meshes, noRaycast, useBuilt } from "@/features/factory/objects/geo";
 import { machineMotion, useMachineStore } from "@/store/machine-store";
 import type { Anchors, MachineModel, MachineNode } from "../types";
-import { createHoloMaterials, HoloMeshes } from "./hologram";
+import { createHoloMaterials } from "@/three/materials/hologram";
+import { HoloMeshes } from "./hologram";
 import { MachineNodes, RigCtx } from "./rig";
 
 /** Tilted like a cut through a technical drawing. */

@@ -3,8 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { createContext, useContext, useRef, type ReactNode } from "react";
 import type { Group } from "three";
-import type { Builder } from "@/features/factory/core/builder";
-import type { MachineNode, Pose } from "../types";
+import type { MachineNode } from "../types";
 
 interface Rig {
   /** Seconds within the cycle and exploded amount, 0 to 1. Read on every drawn frame. */
@@ -50,18 +49,4 @@ function Piece({ node, rig }: { node: MachineNode; rig: Rig }) {
       </group>
     </group>
   );
-}
-
-/** Writes a machine, frozen at one moment, into a builder. For stills and distant copies. */
-export function bake(b: Builder, nodes: MachineNode[], t = 0, inner = false) {
-  for (const n of nodes) {
-    const p: Pose = n.move?.(t) ?? {};
-    if (p.s !== undefined && p.s < 0.01) continue;
-    b.turn([...(n.at ?? zero)], [...(n.rot ?? zero)], () =>
-      b.turn([p.x ?? 0, p.y ?? 0, p.z ?? 0], [p.rx ?? 0, p.ry ?? 0, p.rz ?? 0], () => {
-        if (inner || !n.inner) n.build?.(b);
-        if (n.children) bake(b, n.children, t, inner);
-      }),
-    );
-  }
 }

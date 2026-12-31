@@ -252,12 +252,14 @@ export const turningCentre: MachineModel = {
       children: [
         {
           sys: "axes",
+          part: "carriage",
           build: carriage,
           offset: [0, 0.16, 0],
           move: (t) => ({ x: zPos(t) }),
           children: [
             {
               sys: "turret",
+              part: "turret",
               build: turretBody,
               shell: true,
               offset: [0.1, 0.32, 0],

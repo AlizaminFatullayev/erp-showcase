@@ -77,6 +77,19 @@ const defs: Record<string, (b: Builder) => void> = {
     b.box("steelDark", 0.36, 1, 0.05, 0, 0, 0.16);
     b.box("steelDark", 0.05, 1, 0.3, 0, 0, 0);
   },
+  // Showcase racks: one metre long pieces, stretched by whoever places them.
+  "rack-post": (b) => b.box("blue", 0.09, 1, 0.09),
+  "rack-beam": (b) => b.box("amber", 1, 0.12, 0.05),
+  "rack-deck": (b) => b.box("steelDark", 1, 0.03, 1.02),
+  "load-bars": (b) => {
+    pallet(b);
+    for (let l = 0; l < 4; l++) for (let i = 0; i < 6; i++) b.cyl(i % 5 ? "steel" : "silver", 0.07, 1.1, 0, 0.23 + l * 0.14, -0.36 + i * 0.144, { axis: "x", seg: 8 });
+    for (const x of [-0.35, 0.35]) b.box("charcoal", 0.03, 0.58, 0.88, x, 0.15, 0);
+  },
+  "load-plates": (b) => {
+    pallet(b);
+    for (let l = 0; l < 6; l++) b.box(l % 2 ? "steel" : "steelDark", 1.1, 0.05, 0.86, (l % 3) * 0.02, 0.15 + l * 0.075, 0);
+  },
   bollard: (b) => {
     b.cyl("amber", 0.09, 1, 0, 0, 0);
     b.cyl("charcoal", 0.092, 0.14, 0, 0.6, 0);

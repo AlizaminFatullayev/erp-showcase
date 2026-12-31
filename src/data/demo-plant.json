@@ -1,0 +1,1809 @@
+{
+  "facility": {
+    "id": "demo-plant-baku",
+    "name": "Demo Plant, Baku",
+    "isDemo": true,
+    "source": "demo",
+    "updatedAt": "2026-12-30T14:20:00Z",
+    "hall": [60,36,8],
+    "areaM2": 2160,
+    "certifications": [
+      {"standard":"ISO 9001","scope":"Machining and forming of metal parts","validUntil":"2028-06-30","isDemo":true},
+      {"standard":"ISO 14001","scope":"Coolant, oil and metal scrap handling","validUntil":"2028-06-30","isDemo":true}
+    ],
+    "areas": [
+      {
+        "id": "receiving",
+        "label": {"en":"Receiving","az":"Qəbul","ru":"Приёмка"},
+        "kind": "receiving",
+        "footprint": [-29,5,12,12],
+        "summary": "Every delivery is counted, compared with its order and given a batch number before it moves.",
+        "evidence": [
+          {"label":"Deliveries checked on arrival","value":"100 %","source":"demo"},
+          {"label":"Last delivery","value":"PO-1042, 30 Dec 2026","source":"demo"},
+          {"label":"Material certificate on file","value":"Yes, by batch","source":"demo"}
+        ],
+        "cameraStop": {"position":[-15,12.8,27.9],"target":[-23,1,11]},
+        "machineIds": [],
+        "rackIds": [],
+        "erpModules": ["procurement","quality"]
+      },
+      {
+        "id": "warehouse",
+        "label": {"en":"Raw material racks","az":"Xammal rəfləri","ru":"Стеллажи сырья"},
+        "kind": "storage",
+        "footprint": [-29,-17,14,18],
+        "summary": "Bars and plates stand in numbered locations, each with its batch, quantity and last count.",
+        "evidence": [
+          {"label":"Locations","value":"88, 61 occupied","source":"demo"},
+          {"label":"Counted in the last 30 days","value":"All locations","source":"demo"},
+          {"label":"Traceability","value":"By batch, from delivery to part","source":"demo"}
+        ],
+        "cameraStop": {"position":[-10,19.2,17.4],"target":[-22,1,-8]},
+        "machineIds": [],
+        "rackIds": ["a","b","c"],
+        "erpModules": ["inventory"]
+      },
+      {
+        "id": "production-line-a",
+        "label": {"en":"CNC cell","az":"CNC sahəsi","ru":"Участок ЧПУ"},
+        "kind": "machining",
+        "footprint": [-13,-17,26,16],
+        "summary": "Three machining centres and two turning centres. Each has its own page with travel, tolerance and materials.",
+        "evidence": [
+          {"label":"Tightest tolerance","value":"± 0.008 mm","source":"demo"},
+          {"label":"Machines","value":"3 milling, 2 turning","source":"demo"},
+          {"label":"First part approval","value":"Required for every work order","source":"demo"}
+        ],
+        "cameraStop": {"position":[15.8,25.3,24.3],"target":[0,1,-9]},
+        "machineIds": ["vmc-01","vmc-02","vmc-03","lathe-01","lathe-02"],
+        "rackIds": [],
+        "erpModules": ["manufacturing","maintenance"]
+      },
+      {
+        "id": "production-line-b",
+        "label": {"en":"Forming cell","az":"Presləmə sahəsi","ru":"Участок формовки"},
+        "kind": "forming",
+        "footprint": [-13,5,13,12],
+        "summary": "A hydraulic press forms sheet parts and a robot stacks them.",
+        "evidence": [
+          {"label":"Highest force","value":"1,600 kN","source":"demo"},
+          {"label":"Stroke record","value":"Stored for every part","source":"demo"},
+          {"label":"Guarding check","value":"At every shift start","source":"demo"}
+        ],
+        "cameraStop": {"position":[1.5,12.8,27.9],"target":[-6.5,1,11]},
+        "machineIds": ["press-01","robot-01"],
+        "rackIds": [],
+        "erpModules": ["manufacturing"]
+      },
+      {
+        "id": "quality-control",
+        "label": {"en":"QC lab","az":"Keyfiyyət laboratoriyası","ru":"Лаборатория ОТК"},
+        "kind": "quality",
+        "footprint": [2,5,11,12],
+        "summary": "Parts are measured at a steady 20 °C with calibrated equipment, and the report follows the batch.",
+        "evidence": [
+          {"label":"Measuring equipment","value":"6, all in calibration","source":"demo"},
+          {"label":"First article report","value":"FAI-0586","source":"demo"},
+          {"label":"Capability of main bore","value":"Cpk, 50 parts","source":"demo"}
+        ],
+        "cameraStop": {"position":[15.5,12.8,27.9],"target":[7.5,1,11]},
+        "machineIds": [],
+        "rackIds": [],
+        "erpModules": ["quality"]
+      },
+      {
+        "id": "finished-goods",
+        "label": {"en":"Finished goods","az":"Hazır məhsul","ru":"Готовая продукция"},
+        "kind": "storage",
+        "footprint": [15,-17,14,18],
+        "summary": "Approved parts wait here by order. Nothing enters without a released inspection.",
+        "evidence": [
+          {"label":"Locations","value":"56, 42 occupied","source":"demo"},
+          {"label":"Released by","value":"Inspection record","source":"demo"},
+          {"label":"Last count of F-03-1","value":"29 Dec 2026, no difference","source":"demo"}
+        ],
+        "cameraStop": {"position":[34,19.2,17.4],"target":[22,1,-8]},
+        "machineIds": [],
+        "rackIds": ["f","g"],
+        "erpModules": ["inventory","sales"]
+      },
+      {
+        "id": "shipping",
+        "label": {"en":"Shipping","az":"Göndərmə","ru":"Отгрузка"},
+        "kind": "shipping",
+        "footprint": [17,5,12,12],
+        "summary": "Pallets are checked against the delivery note, photographed and loaded in stop order.",
+        "evidence": [
+          {"label":"Documents in each shipment","value":"Delivery note, inspection report","source":"demo"},
+          {"label":"Pallet check","value":"Scan and photo","source":"demo"},
+          {"label":"Dock doors","value":"2","source":"demo"}
+        ],
+        "cameraStop": {"position":[31,12.8,27.9],"target":[23,1,11]},
+        "machineIds": [],
+        "rackIds": [],
+        "erpModules": ["sales","supply-chain"]
+      }
+    ],
+    "tour": [
+      {
+        "areaId": "receiving",
+        "text": "A delivery is checked against its purchase order and gets a batch number before anyone can use it.",
+        "evidence": {"label":"Delivery PO-1042","value":"Batch B-0317 created"}
+      },
+      {
+        "areaId": "warehouse",
+        "rack": "A-04-2",
+        "text": "The bars go to one numbered location, so the shop knows exactly where the material for your order is.",
+        "evidence": {"label":"Location A-04-2","value":"36 pcs, counted 22 Dec 2026"}
+      },
+      {
+        "areaId": "production-line-a",
+        "machineId": "vmc-01",
+        "text": "The batch is issued to a work order and milled on a machine whose limits you can check yourself.",
+        "evidence": {"label":"WO-0586 on VMC-01","value":"± 0.01 mm, 800 × 440 × 350 mm travel"}
+      },
+      {
+        "areaId": "quality-control",
+        "text": "The first part is measured in full before the rest of the batch may run.",
+        "evidence": {"label":"Report FAI-0586","value":"8 of 8 dimensions within limits"}
+      },
+      {
+        "areaId": "finished-goods",
+        "rack": "F-03-1",
+        "text": "Approved parts are stored by order and stay blocked until the inspection record is released.",
+        "evidence": {"label":"Location F-03-1","value":"120 valve bodies, batch B-0344"}
+      },
+      {
+        "areaId": "shipping",
+        "text": "The pallet leaves with its delivery note and inspection report, so your goods-in team has both on arrival.",
+        "evidence": {"label":"With every shipment","value":"Delivery note and inspection report"}
+      }
+    ]
+  },
+  "machines": [
+    {
+      "id": "vmc-01",
+      "areaId": "production-line-a",
+      "type": "vmc",
+      "displayName": "VMC-01 machining centre",
+      "isConceptModel": true,
+      "modelUrl": "/models/cnc-machining-centre.glb",
+      "lodUrl": "/models/cnc-machining-centre.plant.glb",
+      "posterUrl": "/images/showcase/cnc-machining-centre.webp",
+      "toolSlug": "cnc-machining-centre",
+      "summary": "Set up for aluminium housings and valve bodies in batches of 20 to 500.",
+      "transform": {"position":[-8.5,0,-12.5],"rotationY":0},
+      "specs": {
+        "axes": 3,
+        "travelMm": {"x":800,"y":440,"z":350},
+        "maxPartMm": {"x":700,"y":400,"z":250},
+        "spindleRpm": 12000,
+        "toolCapacity": 16,
+        "control": "Concept 3-axis CNC",
+        "toleranceMm": 0.01,
+        "materials": ["Aluminium","Brass"],
+        "tableLoadKg": 500
+      },
+      "envelope": {"kind":"box","centre":[-0.3,1.42,0.12],"size":[0.8,0.35,0.44],"rotationX":0,"labels":["X 800","Z 350","Y 440"]},
+      "kinematics": [
+        {"axis":"X","partId":"table","dof":"x","unit":"mm","min":-400,"max":400,"home":0,"origin":0,"sign":-1},
+        {"axis":"Y","partId":"saddle","dof":"z","unit":"mm","min":-220,"max":220,"home":0,"origin":0,"sign":1},
+        {"axis":"Z","partId":"head","dof":"y","unit":"mm","min":0,"max":350,"home":190,"origin":1.41,"sign":1}
+      ],
+      "hotspots": [
+        {
+          "id": "spindle",
+          "partId": "spindle",
+          "title": "Spindle",
+          "body": "The tool turns here. Bearing condition decides roundness and surface finish, so it is measured before a tight job.",
+          "metric": {"label":"Highest speed","value":"12,000 rpm"},
+          "views": ["solid","xray","section"]
+        },
+        {
+          "id": "table",
+          "partId": "workholding",
+          "title": "Table and vise",
+          "body": "The blank is clamped here, and every dimension in the program is measured from this point.",
+          "metric": {"label":"Table load","value":"500 kg"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "toolchanger",
+          "partId": "toolchanger",
+          "title": "Tool magazine",
+          "body": "Sixteen tools stand ready, so most parts finish in one clamping and keep their position.",
+          "metric": {"label":"Tool positions","value":"16"},
+          "views": ["solid","xray","section"]
+        },
+        {
+          "id": "axes",
+          "partId": "axes",
+          "title": "Ball screws and rails",
+          "body": "Servo motors move the table and head along these. Repeatability is checked with a ballbar.",
+          "metric": {"label":"Repeatability","value":"0.005 mm"},
+          "views": ["xray","section"]
+        },
+        {"id":"bed","partId":"structure","title":"Bed and column","body":"Heavy castings keep the axes square under cutting load.","views":["xray","section"]},
+        {
+          "id": "coolant",
+          "partId": "coolant",
+          "title": "Coolant and chips",
+          "body": "Coolant holds the part at a steady temperature, which matters below 0.02 mm.",
+          "metric": {"label":"Coolant temperature","value":"20 ± 1 °C"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "control",
+          "partId": "control",
+          "title": "Control panel",
+          "body": "The operator starts a released program revision here and reports good and rejected pieces.",
+          "metric": {"label":"Control","value":"Concept 3-axis CNC"},
+          "views": ["solid","xray","envelope"]
+        }
+      ],
+      "status": {"state":"running","workOrder":"WO-0586","source":"demo","updatedAt":"2026-12-30T14:20:00Z"},
+      "erp": {"workstation":"VMC-01"}
+    },
+    {
+      "id": "vmc-02",
+      "areaId": "production-line-a",
+      "type": "vmc",
+      "displayName": "VMC-02 machining centre",
+      "isConceptModel": true,
+      "modelUrl": "/models/cnc-machining-centre.glb",
+      "lodUrl": "/models/cnc-machining-centre.plant.glb",
+      "posterUrl": "/images/showcase/cnc-machining-centre.webp",
+      "toolSlug": "cnc-machining-centre",
+      "summary": "Runs steel plates and brackets with rigid tooling and high-pressure coolant.",
+      "transform": {"position":[0,0,-12.5],"rotationY":0},
+      "specs": {
+        "axes": 3,
+        "travelMm": {"x":800,"y":440,"z":350},
+        "maxPartMm": {"x":700,"y":400,"z":250},
+        "spindleRpm": 12000,
+        "toolCapacity": 16,
+        "control": "Concept 3-axis CNC",
+        "toleranceMm": 0.015,
+        "materials": ["Steel","Aluminium"],
+        "tableLoadKg": 500
+      },
+      "envelope": {"kind":"box","centre":[-0.3,1.42,0.12],"size":[0.8,0.35,0.44],"rotationX":0,"labels":["X 800","Z 350","Y 440"]},
+      "kinematics": [
+        {"axis":"X","partId":"table","dof":"x","unit":"mm","min":-400,"max":400,"home":0,"origin":0,"sign":-1},
+        {"axis":"Y","partId":"saddle","dof":"z","unit":"mm","min":-220,"max":220,"home":0,"origin":0,"sign":1},
+        {"axis":"Z","partId":"head","dof":"y","unit":"mm","min":0,"max":350,"home":190,"origin":1.41,"sign":1}
+      ],
+      "hotspots": [
+        {
+          "id": "spindle",
+          "partId": "spindle",
+          "title": "Spindle",
+          "body": "The tool turns here. Bearing condition decides roundness and surface finish, so it is measured before a tight job.",
+          "metric": {"label":"Highest speed","value":"12,000 rpm"},
+          "views": ["solid","xray","section"]
+        },
+        {
+          "id": "table",
+          "partId": "workholding",
+          "title": "Table and vise",
+          "body": "The blank is clamped here, and every dimension in the program is measured from this point.",
+          "metric": {"label":"Table load","value":"500 kg"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "toolchanger",
+          "partId": "toolchanger",
+          "title": "Tool magazine",
+          "body": "Sixteen tools stand ready, so most parts finish in one clamping and keep their position.",
+          "metric": {"label":"Tool positions","value":"16"},
+          "views": ["solid","xray","section"]
+        },
+        {
+          "id": "axes",
+          "partId": "axes",
+          "title": "Ball screws and rails",
+          "body": "Servo motors move the table and head along these. Repeatability is checked with a ballbar.",
+          "metric": {"label":"Repeatability","value":"0.005 mm"},
+          "views": ["xray","section"]
+        },
+        {"id":"bed","partId":"structure","title":"Bed and column","body":"Heavy castings keep the axes square under cutting load.","views":["xray","section"]},
+        {
+          "id": "coolant",
+          "partId": "coolant",
+          "title": "Coolant and chips",
+          "body": "Coolant holds the part at a steady temperature, which matters below 0.02 mm.",
+          "metric": {"label":"Coolant temperature","value":"20 ± 1 °C"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "control",
+          "partId": "control",
+          "title": "Control panel",
+          "body": "The operator starts a released program revision here and reports good and rejected pieces.",
+          "metric": {"label":"Control","value":"Concept 3-axis CNC"},
+          "views": ["solid","xray","envelope"]
+        }
+      ],
+      "status": {"state":"setup","workOrder":"WO-0591","source":"demo","updatedAt":"2026-12-30T14:20:00Z"},
+      "erp": {"workstation":"VMC-02"}
+    },
+    {
+      "id": "vmc-03",
+      "areaId": "production-line-a",
+      "type": "vmc",
+      "displayName": "VMC-03 machining centre",
+      "isConceptModel": true,
+      "modelUrl": "/models/cnc-machining-centre.glb",
+      "lodUrl": "/models/cnc-machining-centre.plant.glb",
+      "posterUrl": "/images/showcase/cnc-machining-centre.webp",
+      "toolSlug": "cnc-machining-centre",
+      "summary": "Reserved for stainless parts, so tools and coolant are never mixed with aluminium.",
+      "transform": {"position":[8.5,0,-12.5],"rotationY":0},
+      "specs": {
+        "axes": 3,
+        "travelMm": {"x":800,"y":440,"z":350},
+        "maxPartMm": {"x":700,"y":400,"z":250},
+        "spindleRpm": 12000,
+        "toolCapacity": 16,
+        "control": "Concept 3-axis CNC",
+        "toleranceMm": 0.015,
+        "materials": ["Stainless steel"],
+        "tableLoadKg": 500
+      },
+      "envelope": {"kind":"box","centre":[-0.3,1.42,0.12],"size":[0.8,0.35,0.44],"rotationX":0,"labels":["X 800","Z 350","Y 440"]},
+      "kinematics": [
+        {"axis":"X","partId":"table","dof":"x","unit":"mm","min":-400,"max":400,"home":0,"origin":0,"sign":-1},
+        {"axis":"Y","partId":"saddle","dof":"z","unit":"mm","min":-220,"max":220,"home":0,"origin":0,"sign":1},
+        {"axis":"Z","partId":"head","dof":"y","unit":"mm","min":0,"max":350,"home":190,"origin":1.41,"sign":1}
+      ],
+      "hotspots": [
+        {
+          "id": "spindle",
+          "partId": "spindle",
+          "title": "Spindle",
+          "body": "The tool turns here. Bearing condition decides roundness and surface finish, so it is measured before a tight job.",
+          "metric": {"label":"Highest speed","value":"12,000 rpm"},
+          "views": ["solid","xray","section"]
+        },
+        {
+          "id": "table",
+          "partId": "workholding",
+          "title": "Table and vise",
+          "body": "The blank is clamped here, and every dimension in the program is measured from this point.",
+          "metric": {"label":"Table load","value":"500 kg"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "toolchanger",
+          "partId": "toolchanger",
+          "title": "Tool magazine",
+          "body": "Sixteen tools stand ready, so most parts finish in one clamping and keep their position.",
+          "metric": {"label":"Tool positions","value":"16"},
+          "views": ["solid","xray","section"]
+        },
+        {
+          "id": "axes",
+          "partId": "axes",
+          "title": "Ball screws and rails",
+          "body": "Servo motors move the table and head along these. Repeatability is checked with a ballbar.",
+          "metric": {"label":"Repeatability","value":"0.005 mm"},
+          "views": ["xray","section"]
+        },
+        {"id":"bed","partId":"structure","title":"Bed and column","body":"Heavy castings keep the axes square under cutting load.","views":["xray","section"]},
+        {
+          "id": "coolant",
+          "partId": "coolant",
+          "title": "Coolant and chips",
+          "body": "Coolant holds the part at a steady temperature, which matters below 0.02 mm.",
+          "metric": {"label":"Coolant temperature","value":"20 ± 1 °C"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "control",
+          "partId": "control",
+          "title": "Control panel",
+          "body": "The operator starts a released program revision here and reports good and rejected pieces.",
+          "metric": {"label":"Control","value":"Concept 3-axis CNC"},
+          "views": ["solid","xray","envelope"]
+        }
+      ],
+      "status": {"state":"running","workOrder":"WO-0588","source":"demo","updatedAt":"2026-12-30T14:20:00Z"},
+      "erp": {"workstation":"VMC-03"}
+    },
+    {
+      "id": "lathe-01",
+      "areaId": "production-line-a",
+      "type": "lathe",
+      "displayName": "Lathe-01 turning centre",
+      "isConceptModel": true,
+      "modelUrl": "/models/cnc-turning-centre.glb",
+      "lodUrl": "/models/cnc-turning-centre.plant.glb",
+      "posterUrl": "/images/showcase/cnc-turning-centre.webp",
+      "toolSlug": "cnc-turning-centre",
+      "summary": "Turns shafts and bushings from bar, up to 200 mm in diameter and 450 mm long.",
+      "transform": {"position":[-5,0,-5.2],"rotationY":0},
+      "specs": {
+        "axes": 2,
+        "travelMm": {"x":240,"y":0,"z":450},
+        "maxPartMm": {"x":450,"y":200,"z":200},
+        "spindleRpm": 4500,
+        "toolCapacity": 12,
+        "control": "Concept 2-axis CNC",
+        "toleranceMm": 0.008,
+        "materials": ["Steel","Stainless steel"]
+      },
+      "kinematics": [
+        {"axis":"X","partId":"turret","dof":"z","unit":"mm","min":0,"max":240,"home":200,"origin":0.1497,"sign":-1},
+        {"axis":"Z","partId":"carriage","dof":"x","unit":"mm","min":0,"max":450,"home":380,"origin":-0.02,"sign":1}
+      ],
+      "hotspots": [
+        {
+          "id": "spindle",
+          "partId": "spindle",
+          "title": "Main spindle",
+          "body": "The part turns here. Bars up to 50 mm feed through the hollow shaft.",
+          "metric": {"label":"Highest speed","value":"4,500 rpm"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "chuck",
+          "partId": "chuck",
+          "title": "Chuck",
+          "body": "Three jaws close with equal force, so thin parts stay round.",
+          "metric": {"label":"Largest diameter","value":"200 mm"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "turret",
+          "partId": "turret",
+          "title": "Turret",
+          "body": "Twelve stations bring the next tool to the part without stopping for a change.",
+          "metric": {"label":"Tool positions","value":"12"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "axes",
+          "partId": "axes",
+          "title": "Slides",
+          "body": "Two slides on a slanted bed set diameter and length. Chips fall away from the cut.",
+          "metric": {"label":"Repeatability","value":"0.004 mm"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "tailstock",
+          "partId": "tailstock",
+          "title": "Tailstock",
+          "body": "Supports the free end of long shafts so they do not bend under the tool.",
+          "metric": {"label":"Longest shaft","value":"450 mm"},
+          "views": ["solid","xray","section"]
+        },
+        {"id":"coolant","partId":"coolant","title":"Coolant and chips","body":"A conveyor carries chips out while the machine keeps cutting.","views":["xray","section"]}
+      ],
+      "status": {"state":"running","workOrder":"WO-0590","source":"demo","updatedAt":"2026-12-30T14:20:00Z"},
+      "erp": {"workstation":"LATHE-01"},
+      "envelope": {"kind":"box","centre":[-0.07,1.182,0.0233],"size":[0.45,0.001,0.24],"rotationX":0.87,"labels":["Z 450",null,"X 240"]}
+    },
+    {
+      "id": "lathe-02",
+      "areaId": "production-line-a",
+      "type": "lathe",
+      "displayName": "Lathe-02 turning centre",
+      "isConceptModel": true,
+      "modelUrl": "/models/cnc-turning-centre.glb",
+      "lodUrl": "/models/cnc-turning-centre.plant.glb",
+      "posterUrl": "/images/showcase/cnc-turning-centre.webp",
+      "toolSlug": "cnc-turning-centre",
+      "summary": "Second turning centre for aluminium and brass, with the same tooling as Lathe-01.",
+      "transform": {"position":[5,0,-5.2],"rotationY":0},
+      "specs": {
+        "axes": 2,
+        "travelMm": {"x":240,"y":0,"z":450},
+        "maxPartMm": {"x":450,"y":200,"z":200},
+        "spindleRpm": 4500,
+        "toolCapacity": 12,
+        "control": "Concept 2-axis CNC",
+        "toleranceMm": 0.008,
+        "materials": ["Aluminium","Brass"]
+      },
+      "kinematics": [
+        {"axis":"X","partId":"turret","dof":"z","unit":"mm","min":0,"max":240,"home":200,"origin":0.1497,"sign":-1},
+        {"axis":"Z","partId":"carriage","dof":"x","unit":"mm","min":0,"max":450,"home":380,"origin":-0.02,"sign":1}
+      ],
+      "hotspots": [
+        {
+          "id": "spindle",
+          "partId": "spindle",
+          "title": "Main spindle",
+          "body": "The part turns here. Bars up to 50 mm feed through the hollow shaft.",
+          "metric": {"label":"Highest speed","value":"4,500 rpm"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "chuck",
+          "partId": "chuck",
+          "title": "Chuck",
+          "body": "Three jaws close with equal force, so thin parts stay round.",
+          "metric": {"label":"Largest diameter","value":"200 mm"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "turret",
+          "partId": "turret",
+          "title": "Turret",
+          "body": "Twelve stations bring the next tool to the part without stopping for a change.",
+          "metric": {"label":"Tool positions","value":"12"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "axes",
+          "partId": "axes",
+          "title": "Slides",
+          "body": "Two slides on a slanted bed set diameter and length. Chips fall away from the cut.",
+          "metric": {"label":"Repeatability","value":"0.004 mm"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "tailstock",
+          "partId": "tailstock",
+          "title": "Tailstock",
+          "body": "Supports the free end of long shafts so they do not bend under the tool.",
+          "metric": {"label":"Longest shaft","value":"450 mm"},
+          "views": ["solid","xray","section"]
+        },
+        {"id":"coolant","partId":"coolant","title":"Coolant and chips","body":"A conveyor carries chips out while the machine keeps cutting.","views":["xray","section"]}
+      ],
+      "status": {"state":"maintenance","source":"demo","updatedAt":"2026-12-30T14:20:00Z"},
+      "erp": {"workstation":"LATHE-02"},
+      "envelope": {"kind":"box","centre":[-0.07,1.182,0.0233],"size":[0.45,0.001,0.24],"rotationX":0.87,"labels":["Z 450",null,"X 240"]}
+    },
+    {
+      "id": "press-01",
+      "areaId": "production-line-b",
+      "type": "press",
+      "displayName": "Press-01 hydraulic press",
+      "isConceptModel": true,
+      "modelUrl": "/models/hydraulic-press.glb",
+      "lodUrl": "/models/hydraulic-press.plant.glb",
+      "posterUrl": "/images/showcase/hydraulic-press.webp",
+      "toolSlug": "hydraulic-press",
+      "summary": "Forms brackets and covers from sheet, with a force record for every stroke.",
+      "transform": {"position":[-8.6,0,9],"rotationY":0},
+      "specs": {
+        "axes": 1,
+        "travelMm": {"x":0,"y":0,"z":720},
+        "maxPartMm": {"x":840,"y":540,"z":60},
+        "control": "Concept press control",
+        "toleranceMm": 0.1,
+        "materials": ["Steel","Stainless steel","Aluminium"],
+        "forceKn": 1600
+      },
+      "envelope": {"kind":"box","centre":[0,1.46,0],"size":[1.3,0.72,0.95],"rotationX":0,"labels":[null,"Stroke 720",null]},
+      "kinematics": [{"axis":"Ram","partId":"ram","dof":"y","unit":"mm","min":0,"max":720,"home":0,"origin":0,"sign":-1}],
+      "hotspots": [
+        {
+          "id": "cylinder",
+          "partId": "cylinder",
+          "title": "Main cylinder",
+          "body": "Oil pressure pushes the piston down. The force curve shows whether a sheet was too thick.",
+          "metric": {"label":"Highest force","value":"1,600 kN"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "slide",
+          "partId": "slide",
+          "title": "Slide and guides",
+          "body": "Four columns guide the slide so the upper die lands square on the lower one.",
+          "metric": {"label":"Stroke","value":"720 mm"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "tooling",
+          "partId": "tooling",
+          "title": "Die set",
+          "body": "Each part number has its own die, stored with its stroke count.",
+          "metric": {"label":"Die changeover","value":"35 min"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {"id":"cushion","partId":"cushion","title":"Die cushion","body":"Holds the edge of the sheet during the draw and prevents wrinkles.","views":["xray","section"]},
+        {
+          "id": "guarding",
+          "partId": "guarding",
+          "title": "Light curtain",
+          "body": "The press stops if a hand crosses the beam. The check is logged at every shift start.",
+          "metric": {"label":"Last check","value":"30 Dec 2026"},
+          "views": ["solid","xray"]
+        },
+        {
+          "id": "hydraulics",
+          "partId": "hydraulics",
+          "title": "Power unit",
+          "body": "Pump, valves and accumulators. Oil cleanliness is sampled every quarter.",
+          "views": ["solid","xray","section"]
+        }
+      ],
+      "status": {"state":"idle","source":"demo","updatedAt":"2026-12-30T14:20:00Z"},
+      "erp": {"workstation":"PRESS-01"}
+    },
+    {
+      "id": "robot-01",
+      "areaId": "production-line-b",
+      "type": "robot",
+      "displayName": "Robot-01 handling robot",
+      "isConceptModel": true,
+      "modelUrl": "/models/handling-robot.glb",
+      "lodUrl": "/models/handling-robot.plant.glb",
+      "posterUrl": "/images/showcase/handling-robot.webp",
+      "toolSlug": "handling-robot",
+      "summary": "Unloads the press and stacks formed parts, so spacing and count are the same every time.",
+      "transform": {"position":[-3.2,0,9.4],"rotationY":0},
+      "specs": {
+        "axes": 6,
+        "travelMm": {"x":2900,"y":2900,"z":2900},
+        "maxPartMm": {"x":600,"y":400,"z":200},
+        "control": "Concept robot controller",
+        "toleranceMm": 0.05,
+        "materials": ["Steel","Stainless steel","Aluminium"],
+        "tableLoadKg": 25
+      },
+      "envelope": {"kind":"reach","centre":[0,1.14,0],"size":[2.9,2.9,2.9],"rotationX":0,"labels":[null,"Reach 2,900",null]},
+      "kinematics": [
+        {"axis":"J1","partId":"j1","dof":"ry","unit":"deg","min":-150,"max":150,"home":-40,"origin":0,"sign":1},
+        {"axis":"J2","partId":"j2","dof":"rz","unit":"deg","min":-50,"max":25,"home":-20,"origin":0,"sign":1},
+        {"axis":"J3","partId":"j3","dof":"rz","unit":"deg","min":-15,"max":50,"home":10,"origin":0,"sign":1},
+        {"axis":"J5","partId":"j5","dof":"rz","unit":"deg","min":-90,"max":90,"home":10,"origin":0,"sign":1}
+      ],
+      "hotspots": [
+        {
+          "id": "drives",
+          "partId": "drives",
+          "title": "Joint motors",
+          "body": "Each joint has its own motor and encoder, so the arm knows its position without a reference run.",
+          "metric": {"label":"Joints","value":"6"},
+          "views": ["xray","section"]
+        },
+        {
+          "id": "gears",
+          "partId": "gears",
+          "title": "Reducers",
+          "body": "Cycloidal gears turn fast motor speed into slow, stiff movement.",
+          "metric": {"label":"Repeatability","value":"0.05 mm"},
+          "views": ["xray","section"]
+        },
+        {"id":"wrist","partId":"wrist","title":"Wrist","body":"Keeps the part level while the arm travels.","views":["solid","xray","section"]},
+        {
+          "id": "gripper",
+          "partId": "gripper",
+          "title": "Gripper",
+          "body": "Closes with a measured stroke. A missing part is noticed at once.",
+          "metric": {"label":"Payload","value":"25 kg"},
+          "views": ["solid","xray","section","envelope"]
+        },
+        {
+          "id": "base",
+          "partId": "base",
+          "title": "Base",
+          "body": "Bolted to the floor and used as the zero point for every taught position.",
+          "views": ["solid","xray","section","envelope"]
+        }
+      ],
+      "status": {"state":"idle","source":"demo","updatedAt":"2026-12-30T14:20:00Z"},
+      "erp": {"workstation":"ROBOT-01"}
+    }
+  ],
+  "racks": [
+    {
+      "id": "a",
+      "areaId": "warehouse",
+      "code": "A",
+      "bays": 8,
+      "levels": 4,
+      "origin": [-22,0,-15.6],
+      "rotationY": 0,
+      "locations": [
+        {
+          "code": "A-01-1",
+          "bay": 1,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":27,"uom":"pcs","batch":"B-0301"}],
+          "lastCountedAt": "2026-12-20",
+          "source": "demo"
+        },
+        {"code":"A-01-2","bay":1,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-19","source":"demo"},
+        {
+          "code": "A-01-3",
+          "bay": 1,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":24,"uom":"pcs","batch":"B-0302"}],
+          "lastCountedAt": "2026-12-20",
+          "source": "demo"
+        },
+        {"code":"A-01-4","bay":1,"level":4,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-24","source":"demo"},
+        {"code":"A-02-1","bay":2,"level":1,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-22","source":"demo"},
+        {
+          "code": "A-02-2",
+          "bay": 2,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":22,"uom":"pcs","batch":"B-0303"}],
+          "lastCountedAt": "2026-12-22",
+          "source": "demo"
+        },
+        {
+          "code": "A-02-3",
+          "bay": 2,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":17,"uom":"pcs","batch":"B-0304"}],
+          "lastCountedAt": "2026-12-11",
+          "source": "demo"
+        },
+        {
+          "code": "A-02-4",
+          "bay": 2,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":17,"uom":"pcs","batch":"B-0305"}],
+          "lastCountedAt": "2026-12-22",
+          "source": "demo"
+        },
+        {
+          "code": "A-03-1",
+          "bay": 3,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-P12","name":"Steel S355 plate, 12 mm","qty":16,"uom":"pcs","batch":"B-0306"}],
+          "lastCountedAt": "2026-12-13",
+          "source": "demo"
+        },
+        {
+          "code": "A-03-2",
+          "bay": 3,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":18,"uom":"pcs","batch":"B-0307"}],
+          "lastCountedAt": "2026-12-12",
+          "source": "demo"
+        },
+        {
+          "code": "A-03-3",
+          "bay": 3,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":13,"uom":"pcs","batch":"B-0308"}],
+          "lastCountedAt": "2026-12-23",
+          "source": "demo"
+        },
+        {"code":"A-03-4","bay":3,"level":4,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-05","source":"demo"},
+        {
+          "code": "A-04-1",
+          "bay": 4,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":22,"uom":"pcs","batch":"B-0309"}],
+          "lastCountedAt": "2026-12-24",
+          "source": "demo"
+        },
+        {
+          "code": "A-04-2",
+          "bay": 4,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":36,"uom":"pcs","batch":"B-0317"}],
+          "lastCountedAt": "2026-12-22",
+          "source": "demo"
+        },
+        {
+          "code": "A-04-3",
+          "bay": 4,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":30,"uom":"pcs","batch":"B-0311"}],
+          "lastCountedAt": "2026-12-13",
+          "source": "demo"
+        },
+        {"code":"A-04-4","bay":4,"level":4,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-10","source":"demo"},
+        {
+          "code": "A-05-1",
+          "bay": 5,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":31,"uom":"pcs","batch":"B-0312"}],
+          "lastCountedAt": "2026-12-10",
+          "source": "demo"
+        },
+        {"code":"A-05-2","bay":5,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-06","source":"demo"},
+        {"code":"A-05-3","bay":5,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-26","source":"demo"},
+        {
+          "code": "A-05-4",
+          "bay": 5,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":28,"uom":"pcs","batch":"B-0313"}],
+          "lastCountedAt": "2026-12-11",
+          "source": "demo"
+        },
+        {"code":"A-06-1","bay":6,"level":1,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-04","source":"demo"},
+        {"code":"A-06-2","bay":6,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-15","source":"demo"},
+        {
+          "code": "A-06-3",
+          "bay": 6,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"BR-CZ121-R40","name":"Brass CZ121 bar, 40 mm","qty":28,"uom":"pcs","batch":"B-0314"}],
+          "lastCountedAt": "2026-12-22",
+          "source": "demo"
+        },
+        {
+          "code": "A-06-4",
+          "bay": 6,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":20,"uom":"pcs","batch":"B-0315"}],
+          "lastCountedAt": "2026-12-12",
+          "source": "demo"
+        },
+        {
+          "code": "A-07-1",
+          "bay": 7,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":9,"uom":"pcs","batch":"B-0316"}],
+          "lastCountedAt": "2026-12-17",
+          "source": "demo"
+        },
+        {
+          "code": "A-07-2",
+          "bay": 7,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-P12","name":"Steel S355 plate, 12 mm","qty":6,"uom":"pcs","batch":"B-0399"}],
+          "lastCountedAt": "2026-12-21",
+          "source": "demo"
+        },
+        {
+          "code": "A-07-3",
+          "bay": 7,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":12,"uom":"pcs","batch":"B-0318"}],
+          "lastCountedAt": "2026-12-22",
+          "source": "demo"
+        },
+        {"code":"A-07-4","bay":7,"level":4,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-12","source":"demo"},
+        {
+          "code": "A-08-1",
+          "bay": 8,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":18,"uom":"pcs","batch":"B-0319"}],
+          "lastCountedAt": "2026-12-05",
+          "source": "demo"
+        },
+        {
+          "code": "A-08-2",
+          "bay": 8,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":31,"uom":"pcs","batch":"B-0320"}],
+          "lastCountedAt": "2026-12-12",
+          "source": "demo"
+        },
+        {
+          "code": "A-08-3",
+          "bay": 8,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":18,"uom":"pcs","batch":"B-0321"}],
+          "lastCountedAt": "2026-12-10",
+          "source": "demo"
+        },
+        {
+          "code": "A-08-4",
+          "bay": 8,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"BR-CZ121-R40","name":"Brass CZ121 bar, 40 mm","qty":30,"uom":"pcs","batch":"B-0322"}],
+          "lastCountedAt": "2026-12-10",
+          "source": "demo"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "areaId": "warehouse",
+      "code": "B",
+      "bays": 8,
+      "levels": 4,
+      "origin": [-22,0,-11.2],
+      "rotationY": 0,
+      "locations": [
+        {"code":"B-01-1","bay":1,"level":1,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-19","source":"demo"},
+        {
+          "code": "B-01-2",
+          "bay": 1,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":38,"uom":"pcs","batch":"B-0323"}],
+          "lastCountedAt": "2026-12-18",
+          "source": "demo"
+        },
+        {"code":"B-01-3","bay":1,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-09","source":"demo"},
+        {
+          "code": "B-01-4",
+          "bay": 1,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"BR-CZ121-R40","name":"Brass CZ121 bar, 40 mm","qty":28,"uom":"pcs","batch":"B-0324"}],
+          "lastCountedAt": "2026-12-24",
+          "source": "demo"
+        },
+        {
+          "code": "B-02-1",
+          "bay": 2,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":25,"uom":"pcs","batch":"B-0325"}],
+          "lastCountedAt": "2026-12-17",
+          "source": "demo"
+        },
+        {
+          "code": "B-02-2",
+          "bay": 2,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":21,"uom":"pcs","batch":"B-0326"}],
+          "lastCountedAt": "2026-12-16",
+          "source": "demo"
+        },
+        {
+          "code": "B-02-3",
+          "bay": 2,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"BR-CZ121-R40","name":"Brass CZ121 bar, 40 mm","qty":10,"uom":"pcs","batch":"B-0327"}],
+          "lastCountedAt": "2026-12-26",
+          "source": "demo"
+        },
+        {
+          "code": "B-02-4",
+          "bay": 2,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":13,"uom":"pcs","batch":"B-0328"}],
+          "lastCountedAt": "2026-12-09",
+          "source": "demo"
+        },
+        {
+          "code": "B-03-1",
+          "bay": 3,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":9,"uom":"pcs","batch":"B-0329"}],
+          "lastCountedAt": "2026-12-21",
+          "source": "demo"
+        },
+        {
+          "code": "B-03-2",
+          "bay": 3,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":47,"uom":"pcs","batch":"B-0330"}],
+          "lastCountedAt": "2026-12-15",
+          "source": "demo"
+        },
+        {"code":"B-03-3","bay":3,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-16","source":"demo"},
+        {
+          "code": "B-03-4",
+          "bay": 3,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-P12","name":"Steel S355 plate, 12 mm","qty":13,"uom":"pcs","batch":"B-0331"}],
+          "lastCountedAt": "2026-12-05",
+          "source": "demo"
+        },
+        {
+          "code": "B-04-1",
+          "bay": 4,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":30,"uom":"pcs","batch":"B-0332"}],
+          "lastCountedAt": "2026-12-09",
+          "source": "demo"
+        },
+        {
+          "code": "B-04-2",
+          "bay": 4,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-P12","name":"Steel S355 plate, 12 mm","qty":20,"uom":"pcs","batch":"B-0333"}],
+          "lastCountedAt": "2026-12-04",
+          "source": "demo"
+        },
+        {
+          "code": "B-04-3",
+          "bay": 4,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":8,"uom":"pcs","batch":"B-0334"}],
+          "lastCountedAt": "2026-12-22",
+          "source": "demo"
+        },
+        {
+          "code": "B-04-4",
+          "bay": 4,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":30,"uom":"pcs","batch":"B-0335"}],
+          "lastCountedAt": "2026-12-14",
+          "source": "demo"
+        },
+        {"code":"B-05-1","bay":5,"level":1,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-22","source":"demo"},
+        {"code":"B-05-2","bay":5,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-25","source":"demo"},
+        {
+          "code": "B-05-3",
+          "bay": 5,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-P12","name":"Steel S355 plate, 12 mm","qty":19,"uom":"pcs","batch":"B-0336"}],
+          "lastCountedAt": "2026-12-12",
+          "source": "demo"
+        },
+        {
+          "code": "B-05-4",
+          "bay": 5,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":32,"uom":"pcs","batch":"B-0337"}],
+          "lastCountedAt": "2026-12-14",
+          "source": "demo"
+        },
+        {
+          "code": "B-06-1",
+          "bay": 6,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":27,"uom":"pcs","batch":"B-0338"}],
+          "lastCountedAt": "2026-12-25",
+          "source": "demo"
+        },
+        {"code":"B-06-2","bay":6,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-07","source":"demo"},
+        {"code":"B-06-3","bay":6,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-14","source":"demo"},
+        {
+          "code": "B-06-4",
+          "bay": 6,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":23,"uom":"pcs","batch":"B-0339"}],
+          "lastCountedAt": "2026-12-23",
+          "source": "demo"
+        },
+        {
+          "code": "B-07-1",
+          "bay": 7,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":15,"uom":"pcs","batch":"B-0340"}],
+          "lastCountedAt": "2026-12-25",
+          "source": "demo"
+        },
+        {
+          "code": "B-07-2",
+          "bay": 7,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":42,"uom":"pcs","batch":"B-0341"}],
+          "lastCountedAt": "2026-12-06",
+          "source": "demo"
+        },
+        {
+          "code": "B-07-3",
+          "bay": 7,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":15,"uom":"pcs","batch":"B-0342"}],
+          "lastCountedAt": "2026-12-09",
+          "source": "demo"
+        },
+        {"code":"B-07-4","bay":7,"level":4,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-09","source":"demo"},
+        {
+          "code": "B-08-1",
+          "bay": 8,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":46,"uom":"pcs","batch":"B-0343"}],
+          "lastCountedAt": "2026-12-13",
+          "source": "demo"
+        },
+        {
+          "code": "B-08-2",
+          "bay": 8,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":16,"uom":"pcs","batch":"B-0344"}],
+          "lastCountedAt": "2026-12-10",
+          "source": "demo"
+        },
+        {
+          "code": "B-08-3",
+          "bay": 8,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"BR-CZ121-R40","name":"Brass CZ121 bar, 40 mm","qty":26,"uom":"pcs","batch":"B-0345"}],
+          "lastCountedAt": "2026-12-21",
+          "source": "demo"
+        },
+        {
+          "code": "B-08-4",
+          "bay": 8,
+          "level": 4,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"BR-CZ121-R40","name":"Brass CZ121 bar, 40 mm","qty":21,"uom":"pcs","batch":"B-0346"}],
+          "lastCountedAt": "2026-12-09",
+          "source": "demo"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "areaId": "warehouse",
+      "code": "C",
+      "bays": 8,
+      "levels": 3,
+      "origin": [-22,0,-6.8],
+      "rotationY": 0,
+      "locations": [
+        {
+          "code": "C-01-1",
+          "bay": 1,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-P12","name":"Steel S355 plate, 12 mm","qty":17,"uom":"pcs","batch":"B-0347"}],
+          "lastCountedAt": "2026-12-17",
+          "source": "demo"
+        },
+        {
+          "code": "C-01-2",
+          "bay": 1,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":21,"uom":"pcs","batch":"B-0348"}],
+          "lastCountedAt": "2026-12-15",
+          "source": "demo"
+        },
+        {"code":"C-01-3","bay":1,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-09","source":"demo"},
+        {
+          "code": "C-02-1",
+          "bay": 2,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":14,"uom":"pcs","batch":"B-0349"}],
+          "lastCountedAt": "2026-12-10",
+          "source": "demo"
+        },
+        {
+          "code": "C-02-2",
+          "bay": 2,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-P12","name":"Steel S355 plate, 12 mm","qty":19,"uom":"pcs","batch":"B-0350"}],
+          "lastCountedAt": "2026-12-09",
+          "source": "demo"
+        },
+        {
+          "code": "C-02-3",
+          "bay": 2,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"BR-CZ121-R40","name":"Brass CZ121 bar, 40 mm","qty":21,"uom":"pcs","batch":"B-0351"}],
+          "lastCountedAt": "2026-12-21",
+          "source": "demo"
+        },
+        {
+          "code": "C-03-1",
+          "bay": 3,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":9,"uom":"pcs","batch":"B-0352"}],
+          "lastCountedAt": "2026-12-09",
+          "source": "demo"
+        },
+        {"code":"C-03-2","bay":3,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-04","source":"demo"},
+        {"code":"C-03-3","bay":3,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-18","source":"demo"},
+        {"code":"C-04-1","bay":4,"level":1,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-10","source":"demo"},
+        {"code":"C-04-2","bay":4,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-23","source":"demo"},
+        {"code":"C-04-3","bay":4,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-09","source":"demo"},
+        {"code":"C-05-1","bay":5,"level":1,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-20","source":"demo"},
+        {
+          "code": "C-05-2",
+          "bay": 5,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"SS304-R50","name":"Stainless 304 bar, 50 mm","qty":29,"uom":"pcs","batch":"B-0353"}],
+          "lastCountedAt": "2026-12-24",
+          "source": "demo"
+        },
+        {
+          "code": "C-05-3",
+          "bay": 5,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":14,"uom":"pcs","batch":"B-0354"}],
+          "lastCountedAt": "2026-12-13",
+          "source": "demo"
+        },
+        {
+          "code": "C-06-1",
+          "bay": 6,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-P20","name":"Aluminium 6082 plate, 20 mm","qty":15,"uom":"pcs","batch":"B-0355"}],
+          "lastCountedAt": "2026-12-15",
+          "source": "demo"
+        },
+        {"code":"C-06-2","bay":6,"level":2,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-07","source":"demo"},
+        {"code":"C-06-3","bay":6,"level":3,"erpWarehouse":"Raw Material - DP","items":[],"lastCountedAt":"2026-12-27","source":"demo"},
+        {
+          "code": "C-07-1",
+          "bay": 7,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":15,"uom":"pcs","batch":"B-0356"}],
+          "lastCountedAt": "2026-12-25",
+          "source": "demo"
+        },
+        {
+          "code": "C-07-2",
+          "bay": 7,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":25,"uom":"pcs","batch":"B-0357"}],
+          "lastCountedAt": "2026-12-26",
+          "source": "demo"
+        },
+        {
+          "code": "C-07-3",
+          "bay": 7,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":20,"uom":"pcs","batch":"B-0358"}],
+          "lastCountedAt": "2026-12-15",
+          "source": "demo"
+        },
+        {
+          "code": "C-08-1",
+          "bay": 8,
+          "level": 1,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"AL6082-R60","name":"Aluminium 6082 bar, 60 mm","qty":40,"uom":"pcs","batch":"B-0359"}],
+          "lastCountedAt": "2026-12-25",
+          "source": "demo"
+        },
+        {
+          "code": "C-08-2",
+          "bay": 8,
+          "level": 2,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":20,"uom":"pcs","batch":"B-0360"}],
+          "lastCountedAt": "2026-12-11",
+          "source": "demo"
+        },
+        {
+          "code": "C-08-3",
+          "bay": 8,
+          "level": 3,
+          "erpWarehouse": "Raw Material - DP",
+          "items": [{"itemCode":"ST355-R80","name":"Steel S355 bar, 80 mm","qty":24,"uom":"pcs","batch":"B-0361"}],
+          "lastCountedAt": "2026-12-17",
+          "source": "demo"
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "areaId": "finished-goods",
+      "code": "F",
+      "bays": 8,
+      "levels": 4,
+      "origin": [22,0,-15.6],
+      "rotationY": 0,
+      "locations": [
+        {"code":"F-01-1","bay":1,"level":1,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-19","source":"demo"},
+        {
+          "code": "F-01-2",
+          "bay": 1,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":111,"uom":"pcs","batch":"B-0362"}],
+          "lastCountedAt": "2026-12-07",
+          "source": "demo"
+        },
+        {
+          "code": "F-01-3",
+          "bay": 1,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":230,"uom":"pcs","batch":"B-0363"}],
+          "lastCountedAt": "2026-12-05",
+          "source": "demo"
+        },
+        {
+          "code": "F-01-4",
+          "bay": 1,
+          "level": 4,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":178,"uom":"pcs","batch":"B-0364"}],
+          "lastCountedAt": "2026-12-09",
+          "source": "demo"
+        },
+        {
+          "code": "F-02-1",
+          "bay": 2,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-422","name":"Pressed bracket","qty":293,"uom":"pcs","batch":"B-0365"}],
+          "lastCountedAt": "2026-12-15",
+          "source": "demo"
+        },
+        {
+          "code": "F-02-2",
+          "bay": 2,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":102,"uom":"pcs","batch":"B-0366"}],
+          "lastCountedAt": "2026-12-06",
+          "source": "demo"
+        },
+        {"code":"F-02-3","bay":2,"level":3,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-10","source":"demo"},
+        {
+          "code": "F-02-4",
+          "bay": 2,
+          "level": 4,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":90,"uom":"pcs","batch":"B-0367"}],
+          "lastCountedAt": "2026-12-13",
+          "source": "demo"
+        },
+        {
+          "code": "F-03-1",
+          "bay": 3,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":120,"uom":"pcs","batch":"B-0344"}],
+          "lastCountedAt": "2026-12-29",
+          "source": "demo"
+        },
+        {"code":"F-03-2","bay":3,"level":2,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-14","source":"demo"},
+        {"code":"F-03-3","bay":3,"level":3,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-24","source":"demo"},
+        {"code":"F-03-4","bay":3,"level":4,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-05","source":"demo"},
+        {
+          "code": "F-04-1",
+          "bay": 4,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-422","name":"Pressed bracket","qty":527,"uom":"pcs","batch":"B-0369"}],
+          "lastCountedAt": "2026-12-05",
+          "source": "demo"
+        },
+        {
+          "code": "F-04-2",
+          "bay": 4,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":112,"uom":"pcs","batch":"B-0370"}],
+          "lastCountedAt": "2026-12-14",
+          "source": "demo"
+        },
+        {
+          "code": "F-04-3",
+          "bay": 4,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":201,"uom":"pcs","batch":"B-0371"}],
+          "lastCountedAt": "2026-12-11",
+          "source": "demo"
+        },
+        {
+          "code": "F-04-4",
+          "bay": 4,
+          "level": 4,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":134,"uom":"pcs","batch":"B-0372"}],
+          "lastCountedAt": "2026-12-14",
+          "source": "demo"
+        },
+        {
+          "code": "F-05-1",
+          "bay": 5,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":96,"uom":"pcs","batch":"B-0373"}],
+          "lastCountedAt": "2026-12-15",
+          "source": "demo"
+        },
+        {
+          "code": "F-05-2",
+          "bay": 5,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":121,"uom":"pcs","batch":"B-0374"}],
+          "lastCountedAt": "2026-12-18",
+          "source": "demo"
+        },
+        {
+          "code": "F-05-3",
+          "bay": 5,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-422","name":"Pressed bracket","qty":760,"uom":"pcs","batch":"B-0375"}],
+          "lastCountedAt": "2026-12-17",
+          "source": "demo"
+        },
+        {"code":"F-05-4","bay":5,"level":4,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-04","source":"demo"},
+        {
+          "code": "F-06-1",
+          "bay": 6,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":57,"uom":"pcs","batch":"B-0376"}],
+          "lastCountedAt": "2026-12-23",
+          "source": "demo"
+        },
+        {
+          "code": "F-06-2",
+          "bay": 6,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":116,"uom":"pcs","batch":"B-0377"}],
+          "lastCountedAt": "2026-12-24",
+          "source": "demo"
+        },
+        {
+          "code": "F-06-3",
+          "bay": 6,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":97,"uom":"pcs","batch":"B-0378"}],
+          "lastCountedAt": "2026-12-04",
+          "source": "demo"
+        },
+        {"code":"F-06-4","bay":6,"level":4,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-08","source":"demo"},
+        {
+          "code": "F-07-1",
+          "bay": 7,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":131,"uom":"pcs","batch":"B-0379"}],
+          "lastCountedAt": "2026-12-05",
+          "source": "demo"
+        },
+        {
+          "code": "F-07-2",
+          "bay": 7,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":87,"uom":"pcs","batch":"B-0380"}],
+          "lastCountedAt": "2026-12-26",
+          "source": "demo"
+        },
+        {
+          "code": "F-07-3",
+          "bay": 7,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":112,"uom":"pcs","batch":"B-0381"}],
+          "lastCountedAt": "2026-12-06",
+          "source": "demo"
+        },
+        {
+          "code": "F-07-4",
+          "bay": 7,
+          "level": 4,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":58,"uom":"pcs","batch":"B-0382"}],
+          "lastCountedAt": "2026-12-25",
+          "source": "demo"
+        },
+        {"code":"F-08-1","bay":8,"level":1,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-22","source":"demo"},
+        {
+          "code": "F-08-2",
+          "bay": 8,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":205,"uom":"pcs","batch":"B-0383"}],
+          "lastCountedAt": "2026-12-16",
+          "source": "demo"
+        },
+        {
+          "code": "F-08-3",
+          "bay": 8,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":162,"uom":"pcs","batch":"B-0384"}],
+          "lastCountedAt": "2026-12-12",
+          "source": "demo"
+        },
+        {
+          "code": "F-08-4",
+          "bay": 8,
+          "level": 4,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":82,"uom":"pcs","batch":"B-0385"}],
+          "lastCountedAt": "2026-12-19",
+          "source": "demo"
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "areaId": "finished-goods",
+      "code": "G",
+      "bays": 8,
+      "levels": 3,
+      "origin": [22,0,-11.2],
+      "rotationY": 0,
+      "locations": [
+        {
+          "code": "G-01-1",
+          "bay": 1,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":156,"uom":"pcs","batch":"B-0386"}],
+          "lastCountedAt": "2026-12-05",
+          "source": "demo"
+        },
+        {
+          "code": "G-01-2",
+          "bay": 1,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":72,"uom":"pcs","batch":"B-0387"}],
+          "lastCountedAt": "2026-12-16",
+          "source": "demo"
+        },
+        {
+          "code": "G-01-3",
+          "bay": 1,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":76,"uom":"pcs","batch":"B-0388"}],
+          "lastCountedAt": "2026-12-20",
+          "source": "demo"
+        },
+        {
+          "code": "G-02-1",
+          "bay": 2,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-422","name":"Pressed bracket","qty":228,"uom":"pcs","batch":"B-0389"}],
+          "lastCountedAt": "2026-12-10",
+          "source": "demo"
+        },
+        {
+          "code": "G-02-2",
+          "bay": 2,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":108,"uom":"pcs","batch":"B-0390"}],
+          "lastCountedAt": "2026-12-15",
+          "source": "demo"
+        },
+        {
+          "code": "G-02-3",
+          "bay": 2,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-422","name":"Pressed bracket","qty":312,"uom":"pcs","batch":"B-0391"}],
+          "lastCountedAt": "2026-12-07",
+          "source": "demo"
+        },
+        {
+          "code": "G-03-1",
+          "bay": 3,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":170,"uom":"pcs","batch":"B-0392"}],
+          "lastCountedAt": "2026-12-19",
+          "source": "demo"
+        },
+        {
+          "code": "G-03-2",
+          "bay": 3,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":158,"uom":"pcs","batch":"B-0393"}],
+          "lastCountedAt": "2026-12-20",
+          "source": "demo"
+        },
+        {
+          "code": "G-03-3",
+          "bay": 3,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-210","name":"Valve body","qty":126,"uom":"pcs","batch":"B-0394"}],
+          "lastCountedAt": "2026-12-14",
+          "source": "demo"
+        },
+        {
+          "code": "G-04-1",
+          "bay": 4,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":132,"uom":"pcs","batch":"B-0395"}],
+          "lastCountedAt": "2026-12-13",
+          "source": "demo"
+        },
+        {"code":"G-04-2","bay":4,"level":2,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-15","source":"demo"},
+        {
+          "code": "G-04-3",
+          "bay": 4,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":75,"uom":"pcs","batch":"B-0396"}],
+          "lastCountedAt": "2026-12-21",
+          "source": "demo"
+        },
+        {
+          "code": "G-05-1",
+          "bay": 5,
+          "level": 1,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":57,"uom":"pcs","batch":"B-0397"}],
+          "lastCountedAt": "2026-12-11",
+          "source": "demo"
+        },
+        {
+          "code": "G-05-2",
+          "bay": 5,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":90,"uom":"pcs","batch":"B-0398"}],
+          "lastCountedAt": "2026-12-16",
+          "source": "demo"
+        },
+        {"code":"G-05-3","bay":5,"level":3,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-04","source":"demo"},
+        {"code":"G-06-1","bay":6,"level":1,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-20","source":"demo"},
+        {
+          "code": "G-06-2",
+          "bay": 6,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-305","name":"Drive shaft","qty":114,"uom":"pcs","batch":"B-0399"}],
+          "lastCountedAt": "2026-12-19",
+          "source": "demo"
+        },
+        {
+          "code": "G-06-3",
+          "bay": 6,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":157,"uom":"pcs","batch":"B-0400"}],
+          "lastCountedAt": "2026-12-21",
+          "source": "demo"
+        },
+        {"code":"G-07-1","bay":7,"level":1,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-08","source":"demo"},
+        {
+          "code": "G-07-2",
+          "bay": 7,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-118","name":"Bearing housing","qty":155,"uom":"pcs","batch":"B-0401"}],
+          "lastCountedAt": "2026-12-16",
+          "source": "demo"
+        },
+        {"code":"G-07-3","bay":7,"level":3,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-25","source":"demo"},
+        {"code":"G-08-1","bay":8,"level":1,"erpWarehouse":"Finished Goods - DP","items":[],"lastCountedAt":"2026-12-16","source":"demo"},
+        {
+          "code": "G-08-2",
+          "bay": 8,
+          "level": 2,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-422","name":"Pressed bracket","qty":538,"uom":"pcs","batch":"B-0402"}],
+          "lastCountedAt": "2026-12-12",
+          "source": "demo"
+        },
+        {
+          "code": "G-08-3",
+          "bay": 8,
+          "level": 3,
+          "erpWarehouse": "Finished Goods - DP",
+          "items": [{"itemCode":"DP-422","name":"Pressed bracket","qty":228,"uom":"pcs","batch":"B-0403"}],
+          "lastCountedAt": "2026-12-13",
+          "source": "demo"
+        }
+      ]
+    }
+  ],
+  "quality": {
+    "source": "demo",
+    "equipment": [
+      {
+        "id": "CMM-01",
+        "name": "Coordinate measuring machine",
+        "measures": "Position, form and distance",
+        "range": "700 × 1,000 × 600 mm",
+        "uncertainty": "1.9 µm + L/300",
+        "calibratedAt": "2026-09-14",
+        "dueAt": "2027-09-14"
+      },
+      {
+        "id": "SRT-02",
+        "name": "Surface roughness tester",
+        "measures": "Ra, Rz",
+        "range": "0.05 to 10 µm Ra",
+        "uncertainty": "5 % of reading",
+        "calibratedAt": "2026-08-03",
+        "dueAt": "2027-08-03"
+      },
+      {"id":"BOR-05","name":"Bore gauge set","measures":"Inside diameters","range":"18 to 60 mm","uncertainty":"2 µm","calibratedAt":"2026-10-20","dueAt":"2027-04-20"},
+      {"id":"MIC-11","name":"Outside micrometer","measures":"Outside diameters","range":"0 to 100 mm","uncertainty":"2 µm","calibratedAt":"2026-10-20","dueAt":"2027-04-20"},
+      {"id":"HGT-03","name":"Height gauge","measures":"Heights and steps","range":"0 to 600 mm","uncertainty":"8 µm","calibratedAt":"2026-07-06","dueAt":"2027-01-06"},
+      {"id":"HRD-01","name":"Hardness tester","measures":"Rockwell hardness","range":"20 to 70 HRC","uncertainty":"1 HRC","calibratedAt":"2026-05-11","dueAt":"2027-05-11"}
+    ],
+    "firstArticle": {
+      "report": "FAI-0586",
+      "part": "DP-210 Valve body",
+      "revision": "C",
+      "workOrder": "WO-0586",
+      "machineId": "vmc-01",
+      "inspectedAt": "2026-12-28",
+      "rows": [
+        {"no":1,"characteristic":"Overall length","nominal":120,"lower":119.95,"upper":120.05,"measured":120.012,"unit":"mm","instrument":"CMM-01"},
+        {"no":2,"characteristic":"Overall width","nominal":64,"lower":63.95,"upper":64.05,"measured":63.988,"unit":"mm","instrument":"CMM-01"},
+        {"no":3,"characteristic":"Main bore diameter","nominal":25,"lower":25,"upper":25.021,"measured":25.009,"unit":"mm","instrument":"BOR-05"},
+        {"no":4,"characteristic":"Bore position from datum A","nominal":32,"lower":31.98,"upper":32.02,"measured":32.006,"unit":"mm","instrument":"CMM-01"},
+        {"no":5,"characteristic":"Seal groove depth","nominal":2.4,"lower":2.35,"upper":2.45,"measured":2.41,"unit":"mm","instrument":"HGT-03"},
+        {"no":6,"characteristic":"Mounting hole diameter","nominal":8.4,"lower":8.4,"upper":8.6,"measured":8.47,"unit":"mm","instrument":"CMM-01"},
+        {"no":7,"characteristic":"Flatness of sealing face","nominal":0,"lower":0,"upper":0.02,"measured":0.008,"unit":"mm","instrument":"CMM-01"},
+        {"no":8,"characteristic":"Roughness of sealing face","nominal":0.8,"lower":0,"upper":0.8,"measured":0.52,"unit":"µm Ra","instrument":"SRT-02"}
+      ]
+    },
+    "capability": {
+      "characteristic": "Main bore diameter",
+      "workOrder": "WO-0586",
+      "unit": "mm",
+      "nominal": 25,
+      "lower": 25,
+      "upper": 25.021,
+      "samples": [25.0073,25.0076,25.0141,25.0089,25.0136,25.0078,25.0062,25.0114,25.0114,25.0111,25.0089,25.0093,25.0086,25.0061,25.0052,25.009,25.0108,25.0094,25.0134,25.0081,25.011,25.01,25.0086,25.0132,25.0144,25.0097,25.0096,25.0091,25.0126,25.0102,25.0098,25.0098,25.007,25.0097,25.0111,25.0107,25.0098,25.0103,25.0114,25.0111,25.0104,25.0088,25.0116,25.0113,25.0067,25.0119,25.0098,25.0093,25.0087,25.0093]
+    }
+  },
+  "counts": [
+    {"id":"CC-0231","date":"2026-12-29","location":"F-03-1","itemCode":"DP-210","uom":"pcs","system":120,"counted":120,"note":"","source":"demo"},
+    {
+      "id": "CC-0230",
+      "date": "2026-12-23",
+      "location": "A-03-3",
+      "itemCode": "SS304-R50",
+      "uom": "pcs",
+      "system": 14,
+      "counted": 13,
+      "note": "One piece issued to WO-0591 without a scan. Corrected.",
+      "source": "demo"
+    },
+    {"id":"CC-0229","date":"2026-12-22","location":"A-04-2","itemCode":"AL6082-R60","uom":"pcs","system":36,"counted":36,"note":"","source":"demo"},
+    {"id":"CC-0228","date":"2026-12-22","location":"A-02-4","itemCode":"AL6082-P20","uom":"pcs","system":17,"counted":17,"note":"","source":"demo"},
+    {"id":"CC-0227","date":"2026-12-22","location":"A-06-3","itemCode":"BR-CZ121-R40","uom":"pcs","system":28,"counted":28,"note":"","source":"demo"},
+    {"id":"CC-0226","date":"2026-12-21","location":"C-02-3","itemCode":"BR-CZ121-R40","uom":"pcs","system":21,"counted":21,"note":"","source":"demo"},
+    {"id":"CC-0225","date":"2026-12-20","location":"A-01-1","itemCode":"SS304-R50","uom":"pcs","system":27,"counted":27,"note":"","source":"demo"},
+    {
+      "id": "CC-0224",
+      "date": "2026-12-17",
+      "location": "C-01-1",
+      "itemCode": "ST355-P12",
+      "uom": "pcs",
+      "system": 15,
+      "counted": 17,
+      "note": "Two pieces returned from rework. Corrected.",
+      "source": "demo"
+    },
+    {"id":"CC-0223","date":"2026-12-15","location":"F-02-1","itemCode":"DP-422","uom":"pcs","system":293,"counted":293,"note":"","source":"demo"},
+    {"id":"CC-0222","date":"2026-12-12","location":"A-06-4","itemCode":"AL6082-P20","uom":"pcs","system":20,"counted":20,"note":"","source":"demo"},
+    {"id":"CC-0221","date":"2026-12-11","location":"F-04-3","itemCode":"DP-210","uom":"pcs","system":201,"counted":201,"note":"","source":"demo"},
+    {"id":"CC-0220","date":"2026-12-09","location":"B-04-1","itemCode":"SS304-R50","uom":"pcs","system":30,"counted":30,"note":"","source":"demo"},
+    {"id":"CC-0219","date":"2026-12-09","location":"F-01-4","itemCode":"DP-305","uom":"pcs","system":178,"counted":178,"note":"","source":"demo"},
+    {"id":"CC-0218","date":"2026-12-06","location":"B-07-2","itemCode":"AL6082-R60","uom":"pcs","system":42,"counted":42,"note":"","source":"demo"}
+  ]
+}

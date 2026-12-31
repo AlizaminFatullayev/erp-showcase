@@ -12,7 +12,7 @@ import { RenderEffects } from "@/features/factory/scenes/render-effects";
 import { mntHoist } from "@/features/factory/scenes/support";
 import { gearedMotor } from "@/features/machines/models/geared-motor";
 import { hydraulicPress } from "@/features/machines/models/hydraulic-press";
-import { bake } from "@/features/machines/scene/rig";
+import { bake } from "@/features/machines/scene/bake";
 
 /** Product close-ups for the industry pages, built from the same kit as the factory. */
 interface Vignette {

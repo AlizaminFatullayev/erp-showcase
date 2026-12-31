@@ -9,7 +9,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "stills": "node scripts/render-stills.mjs"
+    "stills": "node scripts/render-stills.mjs",
+    "models": "node scripts/export-models.mjs",
+    "assets": "node scripts/optimize-assets.mjs",
+    "check:assets": "node scripts/check-assets.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -23,18 +26,23 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.94.0",
-    "three": "^0.188.0",
+    "three": "0.188.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.188.0",
+    "@types/three": "0.188.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "meshoptimizer": "^1.3.0",
     "tailwindcss": "4.3.3",
     "typescript": "^6.0.0"
   }

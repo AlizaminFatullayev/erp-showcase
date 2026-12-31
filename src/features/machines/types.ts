@@ -19,6 +19,8 @@ export interface Pose {
 export interface MachineNode {
   /** Subsystem this piece belongs to; its words are in content/<locale>/machines.ts. */
   sys: string;
+  /** Name of a guided axis. Pieces that share it move together when the visitor moves that axis. */
+  part?: string;
   build?: BuildFn;
   at?: Vec3;
   rot?: Vec3;

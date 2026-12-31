@@ -17,6 +17,7 @@ export function SiteHeader({ text }: { text: Content["ui"]["nav"] }) {
     { href: "/solutions", label: text.solutions },
     { href: "/industries", label: text.industries },
     { href: "/tools", label: text.tools },
+    { href: "/showcase", label: text.showcase },
     { href: "/technology", label: text.technology },
     { href: "/resources", label: text.resources },
     { href: "/company", label: text.company },
@@ -59,7 +60,7 @@ export function SiteHeader({ text }: { text: Content["ui"]["nav"] }) {
         <Link href="/" aria-label={`${site.name}, ${text.home}`} onClick={() => setOpen(false)} className="py-2">
           <Logo />
         </Link>
-        <nav aria-label={text.main} className="hidden items-center gap-7 lg:flex">
+        <nav aria-label={text.main} className="hidden items-center gap-5 xl:gap-7 lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}

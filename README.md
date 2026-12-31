@@ -57,6 +57,16 @@ One model serves both places: the factory floor and the hologram read the same f
 
 The machines are concept models that explain how the type works. They do not reproduce a manufacturer's product.
 
+### Showcase
+
+`/showcase/` is the page a factory sends to a buyer: floor plan, machines with limits, inspection evidence, rack stock. Everything on it comes from `src/data/demo-plant.json` and is marked "Demo data". Field by field: [docs/SCHEMA.md](docs/SCHEMA.md). Also: [plan](docs/PLAN.md), [audit](docs/AUDIT.md), [test report](docs/TEST-REPORT.md).
+
+- **Change a machine or add one:** edit `machines` in the JSON file. The page, list, plan and sitemap follow.
+- **Use a customer's model:** put a GLB in `assets/models/`, give the moving nodes `extras.part` ids, run `npm run assets`, then set `modelUrl`, `lodUrl` and `kinematics`. Add its licence to `assets/licenses.json`; `/credits/` shows it.
+- `npm run models` exports the built-in machines from code to GLB and optimises them.
+- `npm run check:assets` fails when a file is over its limit in `scripts/budget.mjs`. GitHub runs it before publishing.
+- Add `?debug=1` to a showcase address for frame rate, draw calls and triangles.
+
 ### Add Azerbaijani
 
 Copy `src/content/en` to `src/content/az`, translate it, and register it in `src/content/index.ts`. TypeScript reports anything missing. Routing by language still has to be added.

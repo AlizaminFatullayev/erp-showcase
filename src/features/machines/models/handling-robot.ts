@@ -127,6 +127,7 @@ export const robotArm = (sweep: number, phase = 0): MachineNode[] => {
     {
       sys: "arm",
       at: [0, 0.52, 0],
+      part: "j1",
       build: turret,
       shell: true,
       offset: [0, 0.35, 0],
@@ -136,6 +137,7 @@ export const robotArm = (sweep: number, phase = 0): MachineNode[] => {
         {
           sys: "arm",
           at: [0.1, 0.62, 0],
+          part: "j2",
           build: lowerArm,
           shell: true,
           offset: [0, 0.35, 0],
@@ -147,6 +149,7 @@ export const robotArm = (sweep: number, phase = 0): MachineNode[] => {
             {
               sys: "arm",
               at: [0, 1.5, 0],
+              part: "j3",
               build: upperArm,
               shell: true,
               offset: [0, 0.3, 0],
@@ -156,6 +159,7 @@ export const robotArm = (sweep: number, phase = 0): MachineNode[] => {
                 {
                   sys: "wrist",
                   at: [1.42, 0, 0],
+                  part: "j5",
                   build: wristHub,
                   offset: [0.15, 0, 0],
                   move: (t) => ({ rz: -at(t).a - at(t).b }),

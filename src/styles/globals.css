@@ -128,6 +128,19 @@
   .unveil { clip-path: polygon(0 0, 56% 0, 38% 100%, 0 100%); transition: clip-path 1.1s var(--ease-precise); }
   .group:hover .unveil, .group:focus-visible .unveil { clip-path: polygon(0 0, 118% 0, 100% 100%, 0 100%); }
 
+  /* Floor plan of the showcase: one user unit is one metre, so words grow on small screens. */
+  .plan text { font-stretch: 85%; }
+  .plan-area { font-size: 1.15px; font-weight: 600; }
+  .plan-code { font-size: 0.95px; }
+  .plan-stop { font-size: 1.3px; font-weight: 700; }
+  @media (width < 48rem) {
+    .plan-area { font-size: 1.6px; }
+    .plan-code { font-size: 1.7px; }
+    .plan-stop { font-size: 1.7px; }
+    /* Too tight to read on a phone; the panel and the list below name every machine. */
+    .plan-machine { display: none; }
+  }
+
   .placeholder { border-bottom: 1px dashed var(--color-amber); color: var(--color-amber); }
 }
 

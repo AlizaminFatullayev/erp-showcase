@@ -32,10 +32,13 @@ jobs:
         uses: actions/configure-pages@v6
       - run: npm ci
       - run: npm run typecheck && npm run lint
+      # Stops the publication when a 3D model has grown past its budget.
+      - run: npm run check:assets
       - run: npm run build:static
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - run: npm run check:assets -- out
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out

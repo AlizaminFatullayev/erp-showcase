@@ -20,6 +20,10 @@
 # production
 /build
 
+# Source models: large, and a customer's CAD files do not belong in a public repository.
+# The compressed versions are in public/models.
+/assets/models/
+
 # misc
 .DS_Store
 *.pem

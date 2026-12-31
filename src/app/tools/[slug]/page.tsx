@@ -48,7 +48,7 @@ export default async function MachinePage({ params }: PageProps<"/tools/[slug]">
 
       <section aria-labelledby="parts-title" className="wrap py-20 lg:py-28">
         <h2 id="parts-title" className="title !text-[clamp(2rem,3.4vw,3.1rem)]">{t.systems}</h2>
-        <div className="mt-10 overflow-x-auto">
+        <div className="mt-10 relative overflow-x-auto">
           <table className="w-full min-w-[44rem] border-collapse text-left">
             <thead className="text-[0.95rem] text-muted">
               <tr className="border-b border-edge">

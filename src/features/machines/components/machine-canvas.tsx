@@ -68,7 +68,9 @@ export default function MachineCanvas({ slug, quality, reducedMotion, visible, f
       shadows={quality === "high" ? { type: PCFShadowMap } : false}
       gl={{ antialias: !rich, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 24, near: 0.1, far: 120, position: [8, 5, 14] }}
-      style={{ cursor: pointer ? "pointer" : "grab", touchAction: "pan-y" }}
+      // The orbit controls claim every touch; vertical swipes belong to the page.
+      className="touch-pan-y!"
+      style={{ cursor: pointer ? "pointer" : "grab" }}
       aria-hidden
       tabIndex={-1}
       onCreated={({ gl, scene }: { gl: WebGLRenderer; scene: Scene }) => {

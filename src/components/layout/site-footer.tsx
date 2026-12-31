@@ -46,6 +46,7 @@ export function SiteFooter({ content }: { content: Content }) {
             <ul className="mt-4 space-y-0.5 text-[0.95rem] text-soft">
               <li><Link href="/contact" className="inline-block py-1 hover:text-text">{ui.nav.consult}</Link></li>
               <li><Link href="/demo" className="inline-block py-1 hover:text-text">{ui.footer.demo}</Link></li>
+              <li><Link href="/showcase" className="inline-block py-1 hover:text-text">{ui.nav.showcase}</Link></li>
               <li><Link href="/technology" className="inline-block py-1 hover:text-text">{ui.nav.technology}</Link></li>
               <li><Link href="/company" className="inline-block py-1 hover:text-text">{ui.nav.company}</Link></li>
             </ul>
@@ -68,6 +69,7 @@ export function SiteFooter({ content }: { content: Content }) {
           <div className="flex gap-6">
             <Link href="/privacy" className="py-1 hover:text-text">{ui.footer.privacy}</Link>
             <Link href="/terms" className="py-1 hover:text-text">{ui.footer.terms}</Link>
+            <Link href="/credits" className="py-1 hover:text-text">{ui.footer.credits}</Link>
           </div>
         </div>
       </div>
