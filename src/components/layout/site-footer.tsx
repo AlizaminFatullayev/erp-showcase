@@ -5,7 +5,7 @@ import { Fact } from "@/components/ui/placeholder";
 import { Logo } from "./logo";
 
 export function SiteFooter({ content }: { content: Content }) {
-  const { ui, modules, industries, guides, machines } = content;
+  const { ui, modules, industries, guides, tools } = content;
   const column = (title: string, href: string, items: { href: string; label: string }[]) => (
     <nav aria-label={title}>
       <Link href={href} className="font-semibold hover:text-accent">
@@ -32,7 +32,7 @@ export function SiteFooter({ content }: { content: Content }) {
         {column(ui.nav.solutions, "/solutions", modules.map((m) => ({ href: `/solutions/${m.slug}`, label: m.name })))}
         {column(ui.nav.industries, "/industries", industries.map((i) => ({ href: `/industries/${i.slug}`, label: i.name })))}
         <div className="space-y-10">
-          {column(ui.nav.tools, "/tools", machines.map((m) => ({ href: `/tools/${m.slug}`, label: m.name })))}
+          {column(ui.nav.tools, "/tools", Object.entries(tools.families).map(([id, f]) => ({ href: `/tools#${id}`, label: f.name })))}
           {column(ui.nav.resources, "/resources", guides.map((g) => ({ href: `/resources/${g.slug}`, label: g.title })))}
         </div>
         <div className="space-y-10">

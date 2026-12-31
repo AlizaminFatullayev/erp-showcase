@@ -10,7 +10,7 @@ import { factoryText } from "@/features/factory/data/factory-text";
 import { JsonLd, organizationLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-const { home, ui, modules, industries, zones, pages, tools, machines, showcase } = getContent();
+const { home, ui, modules, industries, zones, pages, tools, showcase } = getContent();
 
 export const metadata: Metadata = {
   ...pageMetadata({ ...home.seo, path: "/" }),
@@ -25,7 +25,7 @@ export default function HomePage() {
       <JsonLd data={organizationLd()} />
       <FactoryExperience text={text} home={{ hero: home.hero, explore: home.explore, journey: home.journey }} />
       <div data-behind-inspection>
-        <InsideMachine text={tools.home} concept={tools.concept} machines={machines.map((m) => ({ slug: m.slug, name: m.short }))} />
+        <InsideMachine text={tools.home} concept={tools.concept} families={Object.entries(tools.families).map(([id, f]) => ({ id, name: f.name }))} />
         <ShowcaseBand text={showcase.homeBand} demo={showcase.demoBadge} />
         <ConnectedOperations
           text={home.operations}

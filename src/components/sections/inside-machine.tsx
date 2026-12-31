@@ -4,7 +4,7 @@ import type { Content } from "@/content";
 import { asset } from "@/lib/utils/paths";
 
 /** Home page doorway to the Tools section. */
-export function InsideMachine({ text, concept, machines }: { text: Content["tools"]["home"]; concept: string; machines: { slug: string; name: string }[] }) {
+export function InsideMachine({ text, concept, families }: { text: Content["tools"]["home"]; concept: string; families: { id: string; name: string }[] }) {
   return (
     <section aria-labelledby="inside-title" className="border-t border-edge bg-black">
       <div className="grid items-center lg:grid-cols-[1.75fr_1fr]">
@@ -18,9 +18,9 @@ export function InsideMachine({ text, concept, machines }: { text: Content["tool
           <p className="mt-6 max-w-[46ch] text-soft">{text.text}</p>
           <Link href="/tools/cnc-machining-centre" className="btn btn-primary mt-8">{text.cta}</Link>
           <ul className="mt-10 grid grid-cols-2 gap-x-6 border-t border-edge">
-            {machines.slice(1).map((m) => (
-              <li key={m.slug} className="border-b border-edge">
-                <Link href={`/tools/${m.slug}`} className="block py-3 font-semibold transition-colors hover:text-accent">{m.name}</Link>
+            {families.map((f) => (
+              <li key={f.id} className="border-b border-edge">
+                <Link href={`/tools#${f.id}`} className="block py-3 font-semibold transition-colors hover:text-accent">{f.name}</Link>
               </li>
             ))}
           </ul>

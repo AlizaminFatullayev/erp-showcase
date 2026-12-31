@@ -27,7 +27,7 @@ export function Plinth({ radius }: { radius: number }) {
             float r = length(vP.xz);
             float far = 1. - smoothstep(uR * 1.1, uR * 5., r);
             float a = atan(vP.z, vP.x);
-            vec3 ice = vec3(.26, .72, .95);
+            vec3 ice = vec3(.62, .63, .65);
             float lines = grid(vP.xz, 1., .45) * .1 + grid(vP.xz, .25, .2) * .022;
             float rings = ring(r, uR * 1.02, .7) * .42 + ring(r, uR * 1.09, .4) * .25;
             // graduations between the two rings, a longer one every tenth
@@ -35,9 +35,9 @@ export function Plinth({ radius }: { radius: number }) {
             float tenth = step(.5, fract(floor(a / 6.28318 * 120.) / 10.) * -1. + .55);
             float tick = step(abs(deg - .5), .08) * step(uR * (tenth > .5 ? 1.035 : 1.06), r) * step(r, uR * 1.09);
             float pulse = ring(r, uR * (1.02 + fract(uBeat * .12) * 2.6), 2.) * (1. - fract(uBeat * .12)) * .3;
-            vec3 floorCol = vec3(.0105, .0135, .0165) * (.7 + .6 * vnoise(vP * 1.3));
+            vec3 floorCol = vec3(.0125, .0127, .0132) * (.7 + .6 * vnoise(vP * 1.3));
             floorCol += floorMirror(vP, normalize(cameraPosition - vP), 1.15);
-            floorCol += ice * (lines + rings + tick * .3 + pulse) * .55;
+            floorCol += ice * (lines + rings + tick * .3 + pulse) * .34;
             gl_FragColor = vec4(floorCol, far);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>

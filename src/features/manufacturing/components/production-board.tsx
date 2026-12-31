@@ -63,7 +63,7 @@ export function ProductionBoard({ text }: { text: Content["home"]["intelligence"
                         aria-label={`${s.order}, ${st.name}, ${text.states[state[s.order]]}`}
                         onClick={() => setId(s.order)}
                         style={{ left: x(s.from), width: `calc(${((s.to - s.from) / span) * 100}% - 2px)` }}
-                        className={`absolute inset-y-1.5 overflow-hidden rounded-[2px] px-2 text-left text-[0.8rem] font-semibold whitespace-nowrap tabular-nums transition-opacity ${mark[state[s.order]]} ${
+                        className={`absolute inset-y-1.5 overflow-hidden rounded-lg px-2 text-left text-[0.8rem] font-semibold whitespace-nowrap tabular-nums transition-opacity ${mark[state[s.order]]} ${
                           s.order === id ? "outline-2 outline-offset-1 outline-accent" : "opacity-55 hover:opacity-100"
                         }`}
                       >

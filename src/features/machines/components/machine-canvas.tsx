@@ -90,7 +90,7 @@ export default function MachineCanvas({ slug, quality, reducedMotion, visible, f
         <MachineCamera model={model} anchors={anchors} inset={inset} />
         {callouts && <Callouts anchors={anchors} inset={inset} />}
         <StepReporter model={model} />
-        {rich && <RenderEffects mirrorScale={step.mirror} bloom={step.bloom ? 0.36 : 0} threshold={1.7} samples={step.samples} />}
+        {rich && <RenderEffects mirrorScale={step.mirror} bloom={step.bloom ? 0.12 : 0} threshold={1.7} samples={step.samples} />}
         <Machinery clock={machineMotion} running={live && visible && playing} />
         <Boot built tier={tier} last={steps.length - 1} fixed={fixed} onTier={setTier} onReady={start} />
         {live && !fixed && <Pace tier={tier} last={steps.length - 1} onTier={setTier} />}

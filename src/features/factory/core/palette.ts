@@ -1,17 +1,17 @@
 /**
- * Surface colours for procedural geometry, grouped by finish. Machine blue, bare steel
- * and safety yellow carry the plant; `ice` marks what the system knows about.
+ * Surface colours for procedural geometry, grouped by finish. Warm white, slate and bare
+ * steel carry the plant, brass marks safety; `ice` marks what the system knows about.
  */
 export const palette = {
   // matte: floors, rubber, cardboard, cloth
-  graphite: ["paint", "#1f262c"],
-  charcoal: ["paint", "#11161a"],
+  graphite: ["paint", "#25282b"],
+  charcoal: ["paint", "#15171a"],
   rubber: ["paint", "#0b0d0f"],
   concrete: ["paint", "#565c61"],
   concreteDark: ["paint", "#3a4046"],
   /** Marked traffic lanes. */
-  lane: ["paint", "#2c4a68"],
-  wall: ["paint", "#27323c"],
+  lane: ["paint", "#3d434a"],
+  wall: ["paint", "#2b3036"],
   wood: ["paint", "#9a7146"],
   woodDark: ["paint", "#6c4c2e"],
   carton: ["paint", "#ad8458"],
@@ -20,40 +20,40 @@ export const palette = {
   line: ["paint", "#aab4ba"],
   brick: ["paint", "#8d4c3a"],
   cloth: ["paint", "#bcae90"],
-  clothBlue: ["paint", "#37536f"],
-  clothGreen: ["paint", "#6d7f88"],
-  film: ["paint", "#a5b6be"],
-  ice: ["paint", "#7cc4dc"],
+  clothBlue: ["paint", "#4a5664"],
+  clothGreen: ["paint", "#747d82"],
+  film: ["paint", "#a9b0b4"],
+  ice: ["paint", "#b9c0c5"],
   // sprayed machine paint: catches the ceiling lights
-  housing: ["gloss", "#b9c1c6"],
-  housingDark: ["gloss", "#5d6871"],
-  white: ["gloss", "#ccd3d6"],
-  cobalt: ["gloss", "#1c4f96"],
-  cobaltDark: ["gloss", "#143a70"],
-  blue: ["gloss", "#23589f"],
-  amber: ["gloss", "#e0981c"],
-  amberDark: ["gloss", "#8c5a10"],
-  red: ["gloss", "#a2392b"],
-  slate: ["gloss", "#4f6f8c"],
-  slateDark: ["gloss", "#3b566f"],
-  board: ["gloss", "#17503d"],
+  housing: ["gloss", "#c6c8ca"],
+  housingDark: ["gloss", "#62676c"],
+  white: ["gloss", "#d6d7d9"],
+  cobalt: ["gloss", "#33414f"],
+  cobaltDark: ["gloss", "#26313c"],
+  blue: ["gloss", "#4a5a6b"],
+  amber: ["gloss", "#b98d4e"],
+  amberDark: ["gloss", "#76592f"],
+  red: ["gloss", "#8f3f35"],
+  slate: ["gloss", "#66727d"],
+  slateDark: ["gloss", "#4b555f"],
+  board: ["gloss", "#2f4a40"],
   // metal
-  steel: ["metal", "#9fa9b0"],
-  steelDark: ["metal", "#4a555d"],
-  copper: ["metal", "#c47a4c"],
-  brass: ["metal", "#cfa256"],
+  steel: ["metal", "#a4a9ad"],
+  steelDark: ["metal", "#4e5358"],
+  copper: ["metal", "#b0785a"],
+  brass: ["metal", "#bd9d66"],
   // polished: ground shafts, stainless vessels and pipes
-  silver: ["chrome", "#dfe5e8"],
+  silver: ["chrome", "#e2e4e6"],
   // transparent
-  glass: ["glass", "#a4c6d6"],
+  glass: ["glass", "#b3bec4"],
   // light sources and screens
-  lamp: ["emit", "#eaf4ff"],
-  lampWarm: ["emit", "#ffc27a"],
-  screen: ["emit", "#123247"],
-  screenLine: ["emit", "#8fd3ea"],
-  iceLight: ["emit", "#8fdcf4"],
-  amberLight: ["emit", "#ffb02e"],
-  greenLight: ["emit", "#58d6a0"],
+  lamp: ["emit", "#f4f5f6"],
+  lampWarm: ["emit", "#f0d0a6"],
+  screen: ["emit", "#1f262b"],
+  screenLine: ["emit", "#c3ccd1"],
+  iceLight: ["emit", "#dfe3e6"],
+  amberLight: ["emit", "#dcb679"],
+  greenLight: ["emit", "#93bfa3"],
 } as const satisfies Record<string, readonly [Finish, string]>;
 
 export type Finish = "paint" | "gloss" | "metal" | "chrome" | "glass" | "emit";

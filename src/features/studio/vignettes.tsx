@@ -231,14 +231,14 @@ export function VignetteStage({ id }: { id: string }) {
   const stage = useMemo(() => ({ quality: "high" as const, reducedMotion: true }), []);
   return (
     <Canvas frameloop="demand" shadows dpr={1} camera={{ position: v.camera, fov: v.fov ?? 34 }}>
-      <color attach="background" args={["#0c0e0f"]} />
-      <fog attach="fog" args={["#0c0e0f", 9, 24]} />
+      <color attach="background" args={["#0d0d0e"]} />
+      <fog attach="fog" args={["#0d0d0e", 9, 24]} />
       <StageCtx value={stage}>
         <StudioReflections intensity={0.95} />
         <RenderEffects mirror={0} />
-        <hemisphereLight args={["#c4dcf2", "#1b2229", 0.6]} />
+        <hemisphereLight args={["#e2e7ec", "#1f2124", 0.6]} />
         <spotLight position={[-6, 9, 6]} angle={0.62} penumbra={0.8} intensity={560} color="#fff0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.03} />
-        <directionalLight position={[8, 5, -7]} intensity={2.4} color="#7fb8ee" />
+        <directionalLight position={[8, 5, -7]} intensity={2.4} color="#cfd9e4" />
         <MaterialsCtx value={materials}>
           <Geo build={floor} />
           <Geo build={v.build} />

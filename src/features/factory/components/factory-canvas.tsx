@@ -74,7 +74,7 @@ export default function FactoryCanvas({ only, embedded, quality, reducedMotion, 
         <FactoryCameraController embedded={embedded} />
         <HotspotProjector />
         <Machinery clock={factoryClock} running={live && visible && !reducedMotion} />
-        {rich && <RenderEffects mirrorScale={step.mirror} bloom={step.bloom ? 0.26 : 0} samples={step.samples} />}
+        {rich && <RenderEffects mirrorScale={step.mirror} bloom={step.bloom ? 0.14 : 0} samples={step.samples} />}
         {rich && built && <Shadows live={step.liveShadows || !!inspecting || !!only} stamp={inspecting ?? ""} />}
         <Boot built={built} tier={tier} last={steps.length - 1} fixed={fixed} onTier={setTier} onReady={start} />
         {live && !fixed && <Pace tier={tier} last={steps.length - 1} onTier={setTier} />}

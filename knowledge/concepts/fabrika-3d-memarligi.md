@@ -19,6 +19,7 @@ ERP saytının 3D fabriki xarici model faylı olmadan, kodla qurulub (2026-12-30
 - Seçim və solğunlaşma material dəyişməklə yox, shader uniform-ları ilə göstərilir.
 - Render tələb olduqda işləyir, daimi dövr yoxdur.
 - Qərar (AELI, 2026-12-30): Tools bölməsində CNC dəzgahının içi hologram kimi göstərilir və oradakı dəzgahlar ana səhifədəki fabrikdəkilərlə eynidir. Bunun üçün hər dəzgahın bir modeli var: `src/features/machines/models/`.
+- AELI (2026-12-31) 10-dan çox yeni CNC dəzgahı istədi: 12 dəzgah əlavə olundu, cəmi 17, altı qrupda. Yeni 12 dəzgah yalnız Tools bölməsindədir, fabrikin döşəməsində yoxdur.
 - Döşəmə əksi və işıqlanma yalnız güclü kompüterdə açılır, kadrlar yavaşlayanda özü sönür.
 - AELI (2026-12-30): sayt istədiyi qədər axıcı deyildi. Ölçmə: ana səhifə hər kadrda 1568 çəkiliş edirdi. Uzaqdan görünən zonalar birləşdirildi, tam keyfiyyətdə 603, ən yüngül səviyyədə 204 qaldı.
 - Qərar: keyfiyyət səviyyəsi səhnə görünməzdən əvvəl gizli kadrlarla ölçülüb seçilir. Səbəb: ziyarətçi ləngiməni görməsin.

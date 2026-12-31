@@ -29,7 +29,7 @@ export const createUniforms = (): ScopeUniforms => ({
   uFade: { value: 0 },
 });
 
-const ACCENT = new THREE.Color("#8fdcf4");
+const ACCENT = new THREE.Color("#e4dccf");
 
 function patch(material: THREE.Material, uniforms: ScopeUniforms, finish: Finish, scan?: ScanUniforms) {
   const lit = finish !== "emit";

@@ -143,11 +143,11 @@ export function MachineExplorer({ machine, text, plan, demo }: Props) {
                   className="group pointer-events-auto invisible absolute top-0 left-0 -mt-[1.375rem] -ml-[1.375rem] flex h-11 items-center focus-visible:outline-offset-0"
                 >
                   <span className="grid w-11 place-items-center"><span className={`size-3.5 rounded-full border-2 border-ink ring-2 ${spot === h.id ? "bg-accent ring-accent" : "bg-platinum ring-platinum/40 group-hover:ring-accent"}`} /></span>
-                  <span style={{ translate: "0 var(--shift, 0)" }} className={`-ml-1.5 rounded-[2px] px-2 py-0.5 text-[0.88rem] leading-snug font-semibold whitespace-nowrap ${spot === h.id ? "bg-accent text-ink" : "bg-ink/88 text-text max-sm:sr-only"}`}>{h.title}</span>
+                  <span style={{ translate: "0 var(--shift, 0)" }} className={`-ml-1.5 rounded-lg px-2 py-0.5 text-[0.88rem] leading-snug font-semibold whitespace-nowrap ${spot === h.id ? "bg-accent text-ink" : "bg-ink/88 text-text max-sm:sr-only"}`}>{h.title}</span>
                 </button>
               ))}
               {view === "envelope" && machine.envelope.labels.map((l, i) => l && (
-                <span key={l} ref={(el) => { if (el) pins.set(`dim-${i}`, el); else pins.delete(`dim-${i}`); }} className="invisible absolute top-0 left-0"><span className={`absolute rounded-[2px] bg-[#ffc664] ${["top-3 -translate-x-1/2", "-top-3 left-3", "top-2 left-2"][i]}`} ><span className="block px-2 py-0.5 text-[0.88rem] font-semibold whitespace-nowrap text-ink tabular-nums">{l} mm</span></span></span>
+                <span key={l} ref={(el) => { if (el) pins.set(`dim-${i}`, el); else pins.delete(`dim-${i}`); }} className="invisible absolute top-0 left-0"><span className={`absolute rounded-lg bg-[#ffc664] ${["top-3 -translate-x-1/2", "-top-3 left-3", "top-2 left-2"][i]}`} ><span className="block px-2 py-0.5 text-[0.88rem] font-semibold whitespace-nowrap text-ink tabular-nums">{l} mm</span></span></span>
               ))}
             </div>
           )}
@@ -157,7 +157,7 @@ export function MachineExplorer({ machine, text, plan, demo }: Props) {
               {(stage === "off" || (stage === "idle" && device?.webgl)) && <button type="button" className="btn btn-small btn-primary" onClick={() => setStage("on")}>{text.load3d}</button>}
             </div>
             <div className="flex flex-wrap justify-end gap-2">
-              {machine.isConceptModel && <span className="rounded-[2px] border border-edge-strong bg-ink/80 px-2 py-0.5 text-[0.82rem] leading-snug text-soft">{text.concept}</span>}
+              {machine.isConceptModel && <span className="rounded-lg border border-edge-strong bg-ink/80 px-2 py-0.5 text-[0.82rem] leading-snug text-soft">{text.concept}</span>}
               <DemoBadge label={demo} className="bg-ink/80" />
             </div>
           </div>

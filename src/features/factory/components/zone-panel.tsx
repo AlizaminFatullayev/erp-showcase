@@ -28,7 +28,7 @@ export function ZoneIndex({ className = "" }: { className?: string }) {
                 onPointerLeave={() => hover(null)}
                 onFocus={(e) => e.currentTarget.matches(":focus-visible") && hover(z.id)}
                 onBlur={() => hover(null)}
-                className={`flex min-h-11 items-center rounded-[2px] border px-4 text-left text-[0.95rem] whitespace-nowrap transition-colors lg:min-h-[2.35rem] lg:[@media(max-height:820px)]:min-h-[2rem] lg:w-full lg:border-0 lg:px-0 lg:py-1 ${
+                className={`flex min-h-11 items-center rounded-lg border px-4 text-left text-[0.95rem] whitespace-nowrap transition-colors lg:min-h-[2.35rem] lg:[@media(max-height:820px)]:min-h-[2rem] lg:w-full lg:border-0 lg:px-0 lg:py-1 ${
                   on ? "border-accent text-accent" : hovered === z.id ? "border-edge-strong text-text" : "border-edge-strong text-soft max-lg:bg-ink/85"
                 }`}
               >

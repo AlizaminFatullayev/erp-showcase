@@ -7,6 +7,7 @@ import { Accessor, Document, NodeIO, type Node, type Mesh } from "@gltf-transfor
 import { Euler, Quaternion } from "three";
 import { Builder, type Built } from "@/features/factory/core/builder";
 import { palette, type Finish } from "@/features/factory/core/palette";
+import plant from "@/data/demo-plant.json";
 import { models } from "@/features/machines/models";
 import { bake } from "@/features/machines/scene/bake";
 import type { MachineNode } from "@/features/machines/types";
@@ -93,7 +94,8 @@ class Exporter {
 export async function run(outDir: string) {
   const io = new NodeIO();
   for (const model of Object.values(models)) {
-    if (model.slug === "geared-motor") continue;
+    // only what the demo plant uses is published
+    if (!plant.machines.some((m) => m.modelUrl.endsWith(`/${model.slug}.glb`))) continue;
     const full = new Exporter();
     const root = full.doc.createNode(model.slug);
     full.doc.createScene(model.slug).addChild(root);

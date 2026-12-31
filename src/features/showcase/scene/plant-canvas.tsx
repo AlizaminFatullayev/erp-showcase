@@ -140,13 +140,13 @@ function Marks({ facility, machines, racks }: Pick<Props, "facility" | "machines
   const { select, hover } = usePlantStore.getState();
   const floors = useDisposable(
     () => ({
-      rest: new THREE.MeshStandardMaterial({ color: "#31373c", roughness: 0.9 }),
-      near: new THREE.MeshStandardMaterial({ color: "#434f58", roughness: 0.9 }),
-      on: new THREE.MeshStandardMaterial({ color: "#27495a", roughness: 0.9 }),
+      rest: new THREE.MeshStandardMaterial({ color: "#35373a", roughness: 0.9 }),
+      near: new THREE.MeshStandardMaterial({ color: "#4a4d51", roughness: 0.9 }),
+      on: new THREE.MeshStandardMaterial({ color: "#57534b", roughness: 0.9 }),
     }),
     (m) => Object.values(m).forEach((x) => x.dispose()),
   );
-  const line = useDisposable(() => new THREE.MeshBasicMaterial({ color: "#93d6ee" }), (m) => m.dispose());
+  const line = useDisposable(() => new THREE.MeshBasicMaterial({ color: "#d8cfc0" }), (m) => m.dispose());
   const frame = useRef<THREE.InstancedMesh>(null);
 
   /** Centre, size and height of what is marked. */
@@ -286,8 +286,8 @@ function Scene({ facility, machines, racks, quality, reducedMotion, onProgress, 
 
   return (
     <>
-      <fog attach="fog" args={["#0c1013", 70, 175]} />
-      <Studio background="#0c1013" reach={40} mapSize={detail ? 4096 : 2048} stamp={loaded} />
+      <fog attach="fog" args={["#101012", 70, 175]} />
+      <Studio background="#101012" reach={40} mapSize={detail ? 4096 : 2048} stamp={loaded} />
       <Meshes built={built} surfaces={surfaces} shadows />
       {built.instances.map((i) => <Copies key={i.prop} {...i} surfaces={surfaces} detail={detail} />)}
       {machines.map((m) => <MachineOnFloor key={m.id} machine={m} model={models[m.lodUrl!]} surfaces={surfaces} />)}
@@ -336,7 +336,7 @@ export default function PlantCanvas(props: Props) {
       </Canvas>
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((l) => (
-          <span key={l.id} ref={(el) => { if (el) tags.set(l.id, el); else tags.delete(l.id); }} className="invisible absolute top-0 left-0 rounded-[2px] bg-ink/85 px-2 py-0.5 text-[0.85rem] leading-snug font-semibold whitespace-nowrap max-sm:text-[0.8rem]">
+          <span key={l.id} ref={(el) => { if (el) tags.set(l.id, el); else tags.delete(l.id); }} className="invisible absolute top-0 left-0 rounded-lg bg-ink/85 px-2 py-0.5 text-[0.85rem] leading-snug font-semibold whitespace-nowrap max-sm:text-[0.8rem]">
             {l.text}
           </span>
         ))}

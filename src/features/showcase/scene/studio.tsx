@@ -26,11 +26,11 @@ export function Studio({ background, reach, mapSize = 2048, stamp, intensity = 1
   return (
     <>
       <color attach="background" args={[background]} />
-      <hemisphereLight args={["#dcebf7", "#1b2329", 0.7 * intensity]} />
+      <hemisphereLight args={["#e9edf1", "#1f2124", 0.7 * intensity]} />
       <directionalLight position={[reach * 0.55, reach * 1.2, reach * 0.7]} intensity={2.6 * intensity} color="#fff8ee" castShadow shadow-mapSize={[mapSize, mapSize]} shadow-bias={-0.0006} shadow-normalBias={reach * 0.002}>
         <orthographicCamera attach="shadow-camera" args={[-reach, reach, reach, -reach, 0.1, reach * 3.4]} />
       </directionalLight>
-      <directionalLight position={[-reach, reach * 0.6, -reach]} intensity={0.9 * intensity} color="#8cc4ff" />
+      <directionalLight position={[-reach, reach * 0.6, -reach]} intensity={0.9 * intensity} color="#d5dee8" />
     </>
   );
 }

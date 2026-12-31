@@ -12,7 +12,7 @@ export function DebugReadout() {
   useEffect(() => {
     const el = document.createElement("pre");
     el.id = "render-info";
-    el.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:90;margin:0;padding:10px 12px;background:#000c;color:#93d6ee;font:13px/1.5 monospace;pointer-events:none";
+    el.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:90;margin:0;padding:10px 12px;background:#000c;color:#d8cfc0;font:13px/1.5 monospace;pointer-events:none";
     document.body.append(el);
     box.current = el;
     return () => el.remove();

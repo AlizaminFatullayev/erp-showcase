@@ -33,14 +33,16 @@ export function Callouts({ anchors, inset }: { anchors: Anchors; inset: number }
     for (const side of [-1, 1] as const) {
       const column = rows.filter((r) => r.side === side).sort((a, b) => a.y - b.y);
       const top = 168;
-      const bottom = size.height - 190;
-      let last = top - GAP;
+      // clear of the control bar, however short the window is
+      const bottom = size.height - 252;
+      const gap = Math.max(22, Math.min(GAP, (bottom - top) / Math.max(1, column.length - 1)));
+      let last = top - gap;
       column.forEach((r) => {
-        r.at = Math.max(r.y, last + GAP);
+        r.at = Math.max(r.y, last + gap);
         last = r.at;
       });
       const over = last - bottom;
-      if (over > 0) for (let i = column.length - 1, limit = bottom; i >= 0; i--, limit -= GAP) column[i].at = Math.min(column[i].at, limit);
+      if (over > 0) for (let i = column.length - 1, limit = bottom; i >= 0; i--, limit -= gap) column[i].at = Math.min(column[i].at, limit);
     }
     const edge = Math.max(20, width * 0.045);
     for (const r of rows) {
@@ -48,8 +50,8 @@ export function Callouts({ anchors, inset }: { anchors: Anchors; inset: number }
       const lx = r.side < 0 ? edge : width - edge;
       let w = widths.current.get(el.label);
       if (!w) widths.current.set(el.label, (w = el.label.offsetWidth));
-      const inner = r.side < 0 ? lx + w + 10 : lx - w - 10;
-      el.label.style.transform = `translate3d(${(r.side < 0 ? lx : lx - w).toFixed(1)}px, ${(r.at - 16).toFixed(1)}px, 0)`;
+      const inner = r.side < 0 ? lx + w + 4 : lx - w - 4;
+      el.label.style.transform = `translate3d(${(r.side < 0 ? lx : lx - w).toFixed(1)}px, ${(r.at - 14).toFixed(1)}px, 0)`;
       el.label.style.visibility = "visible";
       const knee = r.side < 0 ? Math.min(inner + 26, r.x) : Math.max(inner - 26, r.x);
       el.line.setAttribute("points", `${inner.toFixed(1)},${r.at.toFixed(1)} ${knee.toFixed(1)},${r.at.toFixed(1)} ${r.x.toFixed(1)},${r.y.toFixed(1)}`);

@@ -70,7 +70,7 @@ export function JourneyTrace() {
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      uniforms: { uAt: { value: 0 }, uColor: { value: new THREE.Color("#8fdcf4") } },
+      uniforms: { uAt: { value: 0 }, uColor: { value: new THREE.Color("#e4dccf") } },
       vertexShader: `attribute float along; varying float vA; void main(){ vA = along; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
       fragmentShader: `uniform float uAt; uniform vec3 uColor; varying float vA;
         void main(){ if (vA > uAt) discard; float tail = smoothstep(uAt - 60., uAt, vA); gl_FragColor = vec4(uColor, .18 + .75 * tail);

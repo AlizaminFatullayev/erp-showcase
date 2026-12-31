@@ -40,7 +40,7 @@ export default async function IndustryPage({ params }: PageProps<"/industries/[s
           <h2 id="flow-title" className="text-[0.95rem] text-soft">{t.flow}</h2>
           <ol className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
             {i.flow.map((f, n) => (
-              <li key={f} className="flex items-center gap-3 text-[1.1rem] font-semibold [font-stretch:88%]">
+              <li key={f} className="flex items-center gap-3 text-[1.1rem] font-semibold">
                 {n > 0 && (
                   <svg viewBox="0 0 24 10" className="h-2.5 w-6 text-accent" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                     <path d="M0 5h22M18 1l4 4-4 4" />

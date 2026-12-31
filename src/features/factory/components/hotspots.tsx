@@ -56,12 +56,12 @@ function Hotspot({
       <span className="absolute -top-[1.375rem] -left-[1.375rem] grid size-11 place-items-center">
         <span
           className={`block rounded-full border-2 transition-all duration-200 ${
-            open ? "size-5 border-accent bg-accent shadow-[inset_0_0_0_3px_#090a0b]" : "size-3 border-ink bg-accent"
+            open ? "size-5 border-accent bg-accent shadow-[inset_0_0_0_3px_#0b0b0c]" : "size-3 border-ink bg-accent"
           }`}
         />
       </span>
       <span
-        className={`absolute top-0 left-6 -translate-y-1/2 rounded-[2px] border border-edge-strong bg-ink/95 px-3 py-2 text-left whitespace-nowrap transition-opacity duration-150 group-data-[side=left]:right-6 group-data-[side=left]:left-auto ${
+        className={`absolute top-0 left-6 -translate-y-1/2 rounded-lg border border-edge-strong bg-ink/95 px-3 py-2 text-left whitespace-nowrap transition-opacity duration-150 group-data-[side=left]:right-6 group-data-[side=left]:left-auto ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >

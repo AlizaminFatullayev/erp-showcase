@@ -217,8 +217,8 @@ function ScanFrame({ model, plane, half }: { model: MachineModel; plane: { value
     return {
       line,
       fill: new THREE.PlaneGeometry(d * 2, h * 2).rotateY(Math.PI / 2),
-      material: new THREE.LineBasicMaterial({ color: new THREE.Color("#8fdcf4").multiplyScalar(1.6), transparent: true, depthWrite: false }),
-      sheet: new THREE.MeshBasicMaterial({ color: "#5cc4ea", transparent: true, opacity: 0.012, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
+      material: new THREE.LineBasicMaterial({ color: new THREE.Color("#e4dccf"), transparent: true, depthWrite: false }),
+      sheet: new THREE.MeshBasicMaterial({ color: "#c9c9cc", transparent: true, opacity: 0.012, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
       turn: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), SCAN_NORMAL),
     };
   }, [model]);

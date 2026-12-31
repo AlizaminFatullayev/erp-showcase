@@ -30,6 +30,11 @@ export default async function MachinePage({ params }: PageProps<"/tools/[slug]">
   const { systems, steps, cycle } = models[m.slug];
   const names = Object.fromEntries(modules.map((x) => [x.slug, x.name]));
   const f = ui.factory;
+  const floor = machineOnFloor[m.slug];
+  // the rest of the family first, then the machines that follow in the list
+  const at = machines.indexOf(m);
+  const after = [...machines.slice(at + 1), ...machines.slice(0, at)];
+  const others = [...after.filter((x) => x.family === m.family), ...after.filter((x) => x.family !== m.family)].slice(0, 4);
 
   return (
     <>
@@ -43,7 +48,7 @@ export default async function MachinePage({ params }: PageProps<"/tools/[slug]">
         steps={steps}
         cycle={cycle}
         moduleNames={names}
-        tabs={machines.map((x) => ({ slug: x.slug, name: x.short }))}
+        tabs={machines.filter((x) => x.family === m.family).map((x) => ({ slug: x.slug, name: x.short }))}
       />
 
       <section aria-labelledby="parts-title" className="wrap py-20 lg:py-28">
@@ -88,8 +93,8 @@ export default async function MachinePage({ params }: PageProps<"/tools/[slug]">
             ))}
           </ol>
           <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-edge pt-8">
-            <p className="max-w-[56ch] text-soft">{t.factoryText}</p>
-            <Link href={`/?area=${machineOnFloor[m.slug].area}`} className="btn btn-secondary">{t.factory}</Link>
+            <p className="max-w-[56ch] text-soft">{floor ? t.factoryText : t.allText}</p>
+            <Link href={floor ? `/?area=${floor.area}` : "/tools"} className="btn btn-secondary">{floor ? t.factory : tools.viewer.all}</Link>
           </div>
         </div>
       </section>
@@ -97,10 +102,10 @@ export default async function MachinePage({ params }: PageProps<"/tools/[slug]">
       <section aria-labelledby="others-title" className="wrap py-20 lg:py-28">
         <h2 id="others-title" className="title !text-[clamp(2rem,3.4vw,3.1rem)]">{t.others}</h2>
         <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {machines.filter((x) => x.slug !== m.slug).map((x) => (
+          {others.map((x) => (
             <li key={x.slug}>
               <Link href={`/tools/${x.slug}`} className="group block">
-                <span className="relative block aspect-[4/3] overflow-hidden bg-black">
+                <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-black">
                   <Image src={asset(`/images/machines/${x.slug}-inside.webp`)} alt="" fill sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 45vw, 92vw" className="object-cover transition-transform duration-700 ease-(--ease-precise) group-hover:scale-105" />
                 </span>
                 <h3 className="mt-4 font-semibold transition-colors group-hover:text-accent">{x.name}</h3>

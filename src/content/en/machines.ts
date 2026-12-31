@@ -1,5 +1,6 @@
 import type { MachineSlug } from "@/features/machines/types";
 import type { ModuleSlug } from "@/features/factory/types";
+import { cncMachines } from "./machines-cnc";
 
 export interface MachineSystemText {
   name: string;
@@ -9,8 +10,11 @@ export interface MachineSystemText {
   erp: string;
   module: ModuleSlug;
 }
+/** Groups on the Tools page. */
+export type MachineFamily = "milling" | "turning" | "grinding" | "erosion" | "sheet" | "handling";
 export interface MachineText {
   slug: MachineSlug;
+  family: MachineFamily;
   name: string;
   short: string;
   headline: string;
@@ -21,9 +25,10 @@ export interface MachineText {
   steps: { title: string; text: string }[];
 }
 
-export const machines: MachineText[] = [
+const onFloor: MachineText[] = [
   {
     slug: "cnc-machining-centre",
+    family: "milling",
     name: "CNC machining centre",
     short: "Machining centre",
     headline: "Inside a CNC machining centre",
@@ -49,6 +54,7 @@ export const machines: MachineText[] = [
   },
   {
     slug: "cnc-turning-centre",
+    family: "turning",
     name: "CNC turning centre",
     short: "Turning centre",
     headline: "Inside a CNC turning centre",
@@ -75,6 +81,7 @@ export const machines: MachineText[] = [
   },
   {
     slug: "hydraulic-press",
+    family: "sheet",
     name: "Hydraulic press",
     short: "Hydraulic press",
     headline: "Inside a hydraulic press",
@@ -100,6 +107,7 @@ export const machines: MachineText[] = [
   },
   {
     slug: "handling-robot",
+    family: "handling",
     name: "Six-axis handling robot",
     short: "Handling robot",
     headline: "Inside a six-axis robot",
@@ -125,6 +133,7 @@ export const machines: MachineText[] = [
   },
   {
     slug: "geared-motor",
+    family: "handling",
     name: "Geared motor",
     short: "Geared motor",
     headline: "Inside a geared motor",
@@ -149,17 +158,30 @@ export const machines: MachineText[] = [
   },
 ];
 
+/** In the order of the Tools page: by family, the best known machine of each first. */
+const families: MachineFamily[] = ["milling", "turning", "grinding", "erosion", "sheet", "handling"];
+const all = [...onFloor.slice(0, 2), ...cncMachines, ...onFloor.slice(2)];
+export const machines: MachineText[] = families.flatMap((f) => all.filter((m) => m.family === f));
+
 export const tools = {
   seo: {
     title: "Tools: see inside CNC machines in 3D",
-    description: "Open CNC machines, a press, a robot and a geared motor as interactive 3D holograms, watch them work and see what an ERP system records for each part.",
+    description: "Open fourteen CNC machines, a press, a robot and a geared motor in 3D, from five-axis milling to wire EDM. Watch them work and see what an ERP system records.",
   },
   title: "See what happens inside the machine",
-  text: "Five machines from our factory model, opened as holograms. Turn them, take them apart and follow the working cycle.",
+  text: "Fourteen CNC machines and three of their companions on the shop floor. Turn them, open them, take them apart and follow the working cycle.",
+  families: {
+    milling: { name: "Milling", text: "A turning cutter shapes a clamped part." },
+    turning: { name: "Turning", text: "The part turns and the tool follows its profile." },
+    grinding: { name: "Grinding and gears", text: "Hard shafts to size, and teeth that mesh." },
+    erosion: { name: "Spark erosion", text: "Shapes in hardened steel that no cutter can reach." },
+    sheet: { name: "Sheet metal", text: "Cut, bent and pressed from flat stock." },
+    handling: { name: "Handling and drives", text: "What moves parts and machines between the cuts." },
+  } satisfies Record<MachineFamily, { name: string; text: string }>,
   concept: "Concept models, drawn to explain how each type of machine works. They do not show a specific manufacturer’s product.",
   home: {
     title: "Look inside a CNC machine while it works",
-    text: "The machines on our factory floor also open as holograms. Drag the line across the machine to move between the closed cover and what is behind it.",
+    text: "Seventeen machines open up in 3D, from five-axis milling to wire erosion. Drag the line across the machine to move between the closed cover and what is behind it.",
     cta: "Open the machining centre",
     all: "All machines",
     compare: "Position between closed machine and hologram",
@@ -168,7 +190,8 @@ export const tools = {
   },
   viewer: {
     canvas: "Interactive 3D model. Every subsystem is also available as a button.",
-    machines: "Machines",
+    machines: "Machines in this group",
+    all: "All machines",
     view: "View",
     solid: "Closed",
     xray: "Inside",
@@ -194,7 +217,8 @@ export const tools = {
     cycle: "One working cycle",
     factory: "See it on the factory floor",
     factoryText: "The same machine works in our factory model, with the orders, stock and maintenance around it.",
-    others: "Other machines",
+    others: "More machines",
+    allText: "This machine is one of seventeen you can open here.",
     ctaTitle: "Which machine sets the pace in your plant?",
     ctaText: "Tell us about it. We will look at its orders, tools, stops and service together and show where the data belongs.",
   },

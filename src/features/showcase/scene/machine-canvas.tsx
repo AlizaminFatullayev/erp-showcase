@@ -185,8 +185,8 @@ function Envelope({ envelope, pins }: { envelope: Machine["envelope"]; pins: Pin
     return {
       shape,
       wire: envelope.kind === "box" ? new THREE.EdgesGeometry(shape) : new THREE.WireframeGeometry(new THREE.SphereGeometry(w, 24, 10, 0, Math.PI * 2, 0, Math.acos(-envelope.centre[1] / w))),
-      fill: new THREE.MeshBasicMaterial({ color: "#e0a03a", transparent: true, opacity: envelope.kind === "box" ? 0.2 : 0.05, side: THREE.DoubleSide, depthWrite: false }),
-      line: new THREE.LineBasicMaterial({ color: "#ffc664", transparent: true, opacity: envelope.kind === "box" ? 1 : 0.22, depthTest: envelope.kind !== "box" }),
+      fill: new THREE.MeshBasicMaterial({ color: "#cda870", transparent: true, opacity: envelope.kind === "box" ? 0.2 : 0.05, side: THREE.DoubleSide, depthWrite: false }),
+      line: new THREE.LineBasicMaterial({ color: "#e3c594", transparent: true, opacity: envelope.kind === "box" ? 1 : 0.22, depthTest: envelope.kind !== "box" }),
     };
   }, [envelope]);
   useEffect(() => () => [fill, line, shape, wire].forEach((x) => x.dispose()), [fill, line, shape, wire]);
@@ -241,13 +241,13 @@ function Scene({ machine, reducedMotion, camera, pins, onProgress, onLost, onRea
 
   return (
     <>
-      <Studio background="#0c1013" reach={4.5} stamp={source} intensity={0.9} />
+      <Studio background="#101012" reach={4.5} stamp={source} intensity={0.9} />
       <mesh rotation-x={-Math.PI / 2} position-y={-0.004} receiveShadow raycast={ignore}>
         <circleGeometry args={[14, 64]} />
-        <meshStandardMaterial color="#12171a" roughness={0.75} />
+        <meshStandardMaterial color="#161618" roughness={0.75} />
       </mesh>
-      <gridHelper args={[14, 14, "#2c363c", "#1c2328"]} />
-      <fog attach="fog" args={["#0c1013", home.distance * 0.95, home.distance * 1.7]} />
+      <gridHelper args={[14, 14, "#333337", "#202024"]} />
+      <fog attach="fog" args={["#101012", home.distance * 0.95, home.distance * 1.7]} />
       {source && <Body key={source.uuid} source={source} machine={machine} pins={pins} onReady={ready} onLost={onLost} />}
       {view === "envelope" && <Envelope envelope={machine.envelope} pins={pins} />}
       <Orbit view={home} command={command} reducedMotion={reducedMotion} near={home.distance * 0.35} far={home.distance * 1.4} maxPolar={1.5} onRead={onRead} />

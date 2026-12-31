@@ -2,7 +2,24 @@ import type { Object3D, Vector3 } from "three";
 import type { BuildFn } from "@/features/factory/core/builder";
 import type { Vec3 } from "@/features/factory/types";
 
-export type MachineSlug = "cnc-machining-centre" | "cnc-turning-centre" | "hydraulic-press" | "handling-robot" | "geared-motor";
+export type MachineSlug =
+  | "cnc-machining-centre"
+  | "cnc-turning-centre"
+  | "horizontal-machining-centre"
+  | "five-axis-machining-centre"
+  | "gantry-milling-machine"
+  | "vertical-turning-lathe"
+  | "swiss-type-lathe"
+  | "mill-turn-centre"
+  | "cylindrical-grinder"
+  | "gear-hobbing-machine"
+  | "wire-edm-machine"
+  | "die-sinking-edm"
+  | "fibre-laser-cutter"
+  | "cnc-press-brake"
+  | "hydraulic-press"
+  | "handling-robot"
+  | "geared-motor";
 
 /** Offset from the rest position at one moment of the working cycle. `s` scales; 0 hides. */
 export interface Pose {

@@ -36,13 +36,13 @@ function Lighting({ only }: { only?: ZoneId }) {
   const target = useMemo(() => new THREE.Object3D(), []);
   return (
     <>
-      <hemisphereLight args={["#c4dcf2", "#1b2229", 0.55]} />
+      <hemisphereLight args={["#e2e7ec", "#1f2124", 0.55]} />
       <primitive object={target} position={centre} />
       <directionalLight
         position={[centre[0] - 26, 58, centre[2] + 24]}
         target={target}
         intensity={2.1}
-        color="#e8f1ff"
+        color="#fbfaf7"
         castShadow={quality === "high"}
         shadow-mapSize={[map, map]}
         shadow-bias={-0.0004}
@@ -50,7 +50,7 @@ function Lighting({ only }: { only?: ZoneId }) {
       >
         <orthographicCamera attach="shadow-camera" args={[-reach, reach, reach, -reach, 1, 140]} />
       </directionalLight>
-      <directionalLight position={[40, 30, -30]} intensity={0.8} color="#7fb4e6" />
+      <directionalLight position={[40, 30, -30]} intensity={0.8} color="#cfd9e4" />
     </>
   );
 }
@@ -82,7 +82,7 @@ export function FactoryScene({ only, onBuilt }: { only?: ZoneId; onBuilt?: () =>
   }, [count, ids, onBuilt]);
   return (
     <>
-      <color attach="background" args={["#090a0b"]} />
+      <color attach="background" args={["#0b0b0c"]} />
       <StudioReflections />
       <Lighting only={only} />
       <ExposeInvalidate />

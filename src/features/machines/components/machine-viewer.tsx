@@ -78,7 +78,7 @@ export function MachineViewer(props: ViewerProps) {
   }, []);
 
   return (
-    <section aria-label={machine.name} className="relative bg-[#07090b] max-lg:pt-11 lg:h-svh lg:min-h-[44rem]">
+    <section aria-label={machine.name} className="relative bg-[#09090a] max-lg:pt-11 lg:h-svh lg:min-h-[44rem]">
       <div ref={frame} role="group" aria-label={text.canvas} className="relative h-[54svh] min-h-[22rem] max-lg:mt-[4.5rem] max-lg:border-t max-lg:border-edge overflow-hidden lg:absolute lg:inset-0 lg:h-auto">
         {!flat && device && width > 0 && (
           <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
@@ -104,6 +104,12 @@ export function MachineViewer(props: ViewerProps) {
 
       <nav aria-label={text.machines} className="scrollbar-thin overflow-x-auto border-b border-edge max-lg:absolute max-lg:inset-x-0 max-lg:top-16 max-lg:z-10 lg:absolute lg:top-[5.5rem] lg:right-[26rem] lg:left-0 lg:border-0">
         <ul className="flex gap-1 px-4 py-1 lg:px-[clamp(1.25rem,4vw,3.5rem)]">
+          <li>
+            <Link href={`/tools#${machine.family}`} className="flex items-center gap-1.5 py-2.5 pr-3 pl-1 text-[0.95rem] whitespace-nowrap text-soft transition-colors hover:text-text">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
+              {text.all}
+            </Link>
+          </li>
           {props.tabs.map((m) => (
             <li key={m.slug}>
               <Link
@@ -149,8 +155,8 @@ function CalloutLayer({ order, machine, ready }: { order: string[]; machine: Mac
           const on = id === system || id === hovered;
           return (
             <g key={id} className={`transition-opacity duration-300 ${on ? "opacity-100" : system ? "opacity-0" : "opacity-55"}`}>
-              <polyline ref={(line) => { if (line) set(id, { line }); }} fill="none" stroke={on ? "#93d6ee" : "#8a9ba5"} strokeWidth={on ? 1.5 : 1} />
-              <circle ref={(dot) => { if (dot) set(id, { dot }); }} r={on ? 4 : 2.5} fill={on ? "#93d6ee" : "#c9d6dd"} />
+              <polyline ref={(line) => { if (line) set(id, { line }); }} fill="none" stroke={on ? "#d8cfc0" : "#8e8e93"} strokeWidth={on ? 1.5 : 1} />
+              <circle ref={(dot) => { if (dot) set(id, { dot }); }} r={on ? 4 : 2.5} fill={on ? "#d8cfc0" : "#d5d5d8"} />
             </g>
           );
         })}
@@ -167,7 +173,7 @@ function CalloutLayer({ order, machine, ready }: { order: string[]; machine: Mac
             onClick={() => select(system === id ? null : id)}
             onPointerEnter={() => hover(id)}
             onPointerLeave={() => hover(null)}
-            className={`pointer-events-auto absolute top-0 left-0 h-8 text-[0.92rem] whitespace-nowrap transition-colors duration-200 ${on ? "text-accent" : system ? "pointer-events-none !opacity-0" : "text-text"}`}
+            className={`pointer-events-auto absolute top-0 left-0 h-7 rounded-md bg-[#09090a]/75 px-2 text-[0.92rem] whitespace-nowrap transition-colors duration-200 ${on ? "text-accent" : system ? "pointer-events-none !opacity-0" : "text-text"}`}
             style={{ visibility: "hidden" }}
           >
             {machine.systems[id].name}
@@ -209,7 +215,7 @@ function Controls({ text, camera, machine, steps, cycle }: ViewerProps) {
   const views: [MachineView, string][] = [["solid", text.solid], ["xray", text.xray], ["hologram", text.hologram]];
   const segment = "min-h-11 border-l border-edge px-4 text-[0.95rem] transition-colors first:border-l-0";
   return (
-    <div className="z-10 lg:bg-gradient-to-t lg:from-[#07090b] lg:from-35% lg:to-transparent lg:pt-10 max-lg:border-t max-lg:border-edge max-lg:px-5 max-lg:py-5 lg:absolute lg:right-[26rem] lg:bottom-0 lg:left-0 lg:px-[clamp(1.25rem,4vw,3.5rem)] lg:pb-7">
+    <div className="z-10 lg:bg-gradient-to-t lg:from-[#09090a] lg:from-35% lg:to-transparent lg:pt-10 max-lg:border-t max-lg:border-edge max-lg:px-5 max-lg:py-5 lg:absolute lg:right-[26rem] lg:bottom-0 lg:left-0 lg:px-[clamp(1.25rem,4vw,3.5rem)] lg:pb-7">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
         <div role="group" aria-label={text.view} className="panel inline-flex overflow-hidden">
           {views.map(([id, label]) => (

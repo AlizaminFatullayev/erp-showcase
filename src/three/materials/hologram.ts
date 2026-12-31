@@ -30,8 +30,8 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   uniform vec4 uScan; uniform float uKeep, uPower, uBeat, uBoost;
   varying vec3 vP; varying vec3 vN; varying vec3 vV;
-  const vec3 ICE = vec3(.26, .72, .95);
-  const vec3 CORE = vec3(.72, .93, 1.);
+  const vec3 ICE = vec3(.60, .63, .67);
+  const vec3 CORE = vec3(.95, .95, .94);
   void main(){
     float side = dot(vP, uScan.xyz) - uScan.w + uKeep * 40.;
     if (side > 0.) discard;
@@ -40,11 +40,10 @@ const fragment = /* glsl */ `
     float band = exp(-pow(fract(vP.y * .28 - uBeat * .16) - .5, 2.) * 90.);
     #ifdef FACES
       float rim = pow(1. - abs(dot(normalize(vV), normalize(vN))), 2.4);
-      float raster = .75 + .25 * step(.5, fract(vP.y * 34.));
-      vec3 c = ICE * (.004 + .085 * rim + .03 * front + .014 * band) * raster;
+      vec3 c = ICE * (.005 + .09 * rim + .012 * front + .006 * band);
       gl_FragColor = vec4(c * uPower, 1.);
     #else
-      vec3 c = mix(ICE, CORE, clamp(front + band * .5, 0., 1.)) * (.2 + .55 * front + .3 * band);
+      vec3 c = mix(ICE, CORE, clamp(front + band * .3, 0., 1.)) * (.2 + .18 * front + .07 * band);
       gl_FragColor = vec4(c * uPower, 1.);
     #endif
     // without the bloom pass light adds up on screen directly, so it is drawn thinner
@@ -82,10 +81,10 @@ export function createXrayMaterials() {
       varying vec3 vN; varying vec3 vV;
       void main(){
         float rim = pow(1. - abs(dot(normalize(vV), normalize(vN))), 2.2);
-        gl_FragColor = vec4(vec3(.3, .62, .8), .035 + .3 * rim);
+        gl_FragColor = vec4(vec3(.62, .66, .70), .035 + .3 * rim);
         #include <colorspace_fragment>
       }`,
   });
-  const lines = new THREE.LineBasicMaterial({ color: "#8fcfe8", transparent: true, opacity: 0.38, depthWrite: false });
+  const lines = new THREE.LineBasicMaterial({ color: "#c9ced3", transparent: true, opacity: 0.38, depthWrite: false });
   return { faces, lines, dispose: () => (faces.dispose(), lines.dispose()) };
 }

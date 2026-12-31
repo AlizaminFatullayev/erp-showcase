@@ -53,7 +53,13 @@ Add it to `zones.ts`, add its text to `src/content/en/zones.ts`, write a scene a
 
 ### Add a machine to Tools
 
-One model serves both places: the factory floor and the hologram read the same file. Describe the machine in `src/features/machines/models/`, register it in `models/index.ts` and `data.ts`, and add its text to `src/content/en/machines.ts`. Place it in a factory scene with `<FloorMachine>`. Then run `npm run stills machines` with the dev server open.
+One model serves both places: the factory floor and the hologram read the same file. Describe the machine in `src/features/machines/models/` (`kit.ts` and `common.ts` hold the shared covers, doors, spindles and cabinets), add its slug to `types.ts`, register it in `models/index.ts`, and add its text to `src/content/en/machines-cnc.ts`. Its `family` decides the group it appears in on `/tools`. With the dev server open, run `node scripts/render-stills.mjs machines <slug>` for its pictures.
+
+A machine that also stands on the factory floor needs an entry in `data.ts` and a `<FloorMachine>` in the scene.
+
+### Fonts and colours
+
+Apple devices use their own San Francisco. Others get Inter, served from `src/fonts`. All interface colours are tokens at the top of `src/styles/globals.css`; the 3D colours are in `src/features/factory/core/palette.ts` and `src/three/materials/hologram.ts`. The palette is graphite, titanium and white. Keep saturated accents out of it.
 
 The machines are concept models that explain how the type works. They do not reproduce a manufacturer's product.
 

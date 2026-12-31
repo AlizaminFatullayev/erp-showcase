@@ -83,12 +83,12 @@ const headSlide: BuildFn = (b) => {
   b.box("steelDark", 0.2, 0.18, 0.1, 0, 0.3, -0.42, { ch: 0.01 });
   b.cyl("brass", 0.062, 0.14, 0, 0.32, -0.55, { seg: 18 });
 };
-const spindleBody: BuildFn = (b) => {
+export const spindleBody: BuildFn = (b) => {
   b.cyl("steel", 0.115, 0.1, 0, 0.02, 0, { seg: 28, top: 0.135 });
   b.cyl("steelDark", 0.09, 0.03, 0, -0.005, 0, { seg: 28 });
   for (let i = 0; i < 8; i++) b.cyl("steelDark", 0.009, 0.012, Math.cos(i * 0.785) * 0.102, 0.012, Math.sin(i * 0.785) * 0.102, { seg: 6 });
 };
-const spindleShaft: BuildFn = (b) => {
+export const spindleShaft: BuildFn = (b) => {
   b.cyl("silver", 0.05, 0.6, 0, 0.02, 0, { seg: 24 });
   b.cyl("silver", 0.064, 0.06, 0, 0.04, 0, { seg: 24 });
   b.cyl("steel", 0.06, 0.05, 0, 0.36, 0, { seg: 20 });
@@ -96,11 +96,11 @@ const spindleShaft: BuildFn = (b) => {
   b.box("brass", 0.014, 0.03, 0.03, 0.055, 0.0, 0);
   b.box("brass", 0.014, 0.03, 0.03, -0.055, 0.0, 0);
 };
-const spindleBearings: BuildFn = (b) => {
+export const spindleBearings: BuildFn = (b) => {
   for (const y of [0.14, 0.2, 0.31, 0.56]) bearing(b, "y", 0.095, [0, y, 0]);
   for (const a of [0, 1, 2, 3]) b.bar("copper", 0.007, [Math.cos(a * 1.57) * 0.115, 0.12, Math.sin(a * 1.57) * 0.115], [Math.cos(a * 1.57) * 0.115, 0.58, Math.sin(a * 1.57) * 0.115]);
 };
-const spindleMotor: BuildFn = (b) => {
+export const spindleMotor: BuildFn = (b) => {
   b.cyl("steel", 0.14, 0.03, 0, 0.72, 0, { seg: 28 });
   b.cyl("cobalt", 0.125, 0.3, 0, 0.75, 0, { seg: 28 });
   for (let i = 0; i < 18; i++) b.box("cobaltDark", 0.014, 0.26, 0.03, Math.cos((i / 18) * 6.283) * 0.128, 0.77, Math.sin((i / 18) * 6.283) * 0.128, { ry: -(i / 18) * 6.283 + Math.PI / 2 });
@@ -121,7 +121,7 @@ const magazineFrame: BuildFn = (b) => {
   b.box("housingDark", 0.16, 0.12, 0.5, -0.81, 1.92, -0.08, { ch: 0.02 });
 };
 const POTS = 16;
-const magazineDisc: BuildFn = (b) => {
+export const magazineDisc: BuildFn = (b) => {
   b.cyl("graphite", 0.27, 0.04, 0, 0, 0, { axis: "x", seg: 36 });
   b.cyl("steel", 0.09, 0.1, -0.02, 0, 0, { axis: "x", seg: 24 });
   b.torus("steel", 0.27, 0.012, 0.02, 0, 0, "x");

@@ -91,7 +91,7 @@ export function InspectionOverlay({ zone: id }: { zone: ZoneId }) {
           <CameraControls />
           {zone.explodable && <ExplodeToggle />}
         </div>
-        <section className="scrollbar-thin pointer-events-auto h-[43svh] overflow-y-auto border-t border-edge bg-ground/95 p-5 lg:mr-5 lg:mb-5 lg:h-auto lg:w-[24rem] lg:rounded-[3px] lg:border lg:p-6">
+        <section className="scrollbar-thin pointer-events-auto h-[43svh] overflow-y-auto border-t border-edge bg-ground/95 p-5 lg:mr-5 lg:mb-5 lg:h-auto lg:w-[24rem] lg:rounded-lg lg:border lg:p-6">
           <h2 ref={heading} id="inspection-title" tabIndex={-1} className="subtitle outline-none">
             {t.name}
           </h2>

@@ -4,7 +4,7 @@
  *   npm run dev            (in one terminal)
  *   npm run stills         (in another; needs Playwright and sharp)
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import sharp from "sharp";
 
@@ -97,7 +97,10 @@ async function industries() {
 /** Closed and opened view of every machine, from the same camera, so one can be laid over the other. */
 async function machines() {
   await mkdir(`${out}/machines`, { recursive: true });
-  for (const slug of ["cnc-machining-centre", "cnc-turning-centre", "hydraulic-press", "handling-robot", "geared-motor"]) {
+  // npm run stills machines gear-hobbing-machine renders one machine only
+  const all = [...(await readFile("src/features/machines/models/index.ts", "utf8")).matchAll(/^ {2}"([a-z-]+)":/gm)].map((m) => m[1]);
+  const slugs = process.argv.length > 3 ? process.argv.slice(3) : all;
+  for (const slug of slugs) {
     const page = await open(`?machine=${slug}`, 1440, 960);
     for (const [name, view] of [["closed", "solid"], ["inside", "xray"]]) {
       await page.evaluate((v) => {
