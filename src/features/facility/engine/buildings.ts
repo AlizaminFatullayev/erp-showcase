@@ -1,5 +1,5 @@
 import type { Building, Layer, Opening, Side, Wall } from "../types";
-import { siteBuilder, type SiteBuilder } from "./finishes";
+import type { SiteBuilder } from "./finishes";
 
 /** One layer of one building, or one office floor. Coordinates are those of the site. */
 export interface Shell {

@@ -52,19 +52,19 @@ const open = { hidden: ["roof" as const, "services" as const], exploded: false, 
 const shut = { hidden: [], exploded: false, cut: null, building: null, floor: null };
 
 const bookmarks: Bookmark[] = [
-  { id: "overview", name: "Full facility", position: [-186, 62, 178], target: [-2, 0, 4], section: shut },
+  { id: "overview", name: "Full facility", position: [-168, 49, 158], target: [-4, 1, 5], section: shut },
   { id: "open-plan", name: "Plant with the roof open", position: [-118, 118, 142], target: [-6, -4, 2], section: open },
   { id: "entrance", name: "Main entrance", position: [-14, 6, 128], target: [-42, 7, 74], section: shut, zone: "administration" },
   { id: "main-hall", name: "Full production hall", position: [-69, 6.6, -1.4], target: [-10, 3.2, -2.6], section: shut },
-  { id: "raw", name: "Raw material warehouse", position: [-113, 9.4, 9], target: [-88, 4.6, -18], section: shut, zone: "raw" },
+  { id: "raw", name: "Raw material warehouse", position: [-116, 6, 20], target: [-92, 4.5, -12], section: shut, zone: "raw" },
   { id: "cnc", name: "CNC overview", position: [-69, 7.4, -36.6], target: [-42, 0.8, -32.6], section: shut, zone: "cnc" },
   { id: "fabrication", name: "Metal fabrication", position: [-69.5, 7.6, 20.4], target: [-42, 1, 15.5], section: shut, zone: "fabrication" },
   { id: "assembly", name: "Assembly cells", position: [-11, 7.4, -28.4], target: [14, 1.2, -42], section: shut, zone: "assembly" },
   { id: "line", name: "Production line", position: [-11, 6.4, -4.6], target: [16, 1.2, -16], section: shut, zone: "line" },
   { id: "quality", name: "Quality laboratory", position: [13, 6.4, 46], target: [-1, 1, 33], section: shut, zone: "quality" },
   { id: "packaging", name: "Packaging lines", position: [17.5, 7, 34], target: [34, 1.4, 17], section: shut, zone: "packaging" },
-  { id: "finished", name: "Warehouse overview", position: [50.5, 13, 3], target: [80, 8, -14], section: shut, zone: "finished" },
-  { id: "shipping", name: "Loading dock", position: [99, 6.6, 42], target: [111, 1.4, 8], section: shut, zone: "shipping" },
+  { id: "finished", name: "Warehouse overview", position: [93.6, 4.5, 3], target: [62, 8, -9], section: shut, zone: "finished" },
+  { id: "shipping", name: "Loading dock", position: [99.6, 4.6, 45.6], target: [112, 1, 16], section: shut, zone: "shipping" },
   { id: "dock-yard", name: "Dispatch yard", position: [176, 22, 62], target: [122, 3, -4], section: shut, zone: "shipping" },
   { id: "maintenance", name: "Workshop", position: [-38.5, 5.6, -50], target: [-60, 1, -62], section: shut, zone: "maintenance" },
   { id: "utilities", name: "Utility hall", position: [22, 6, -50], target: [-8, 1.6, -65], section: shut, zone: "utilities" },
@@ -117,6 +117,9 @@ const scenario: Scenario = {
     { actor: "agv", stage: "register", from: 0.55, to: 0.95, path: [[-98, 0, -1.3], [-108, 0, -0.2]], reverse: true },
     { actor: "agv", stage: "transfer", from: 0.04, to: 0.96, path: [[-108, 0, -0.2], [-100, 0, -1.4], [-12.4, 0, -1.4], [-12, 0, -4], [-12, 0, -20], [-14, 0, -20.6], [-22, 0, -21.6]] },
     { actor: "agv", stage: "assembly", from: 0.02, to: 0.4, path: [[-22, 0, -21.6], [-14, 0, -20.6], [-12.2, 0, -19], [-11.8, 0, -16], [-8, 0, -14.8], [-7, 0, -14.8]] },
+    // On the belts the goods travel by themselves.
+    { actor: "load", stage: "assembly", from: 0.42, to: 1, path: [[-9, 0.87, -20], [43, 0.87, -20]] },
+    { actor: "load", stage: "packing", from: 0.32, to: 0.9, path: [[18.4, 0.87, 27.5], [37, 0.87, 27.5]] },
     { actor: "agv", stage: "inspection", from: 0, to: 0.48, path: [[42, 0, -14.8], [46, 0, -12], [46, 0, -3], [44, 0, 1.4], [18, 0, 1.4], [16, 0, 4], [16, 0, 28], [14, 0, 30], [9, 0, 30]] },
     { actor: "agv", stage: "packing", from: 0, to: 0.3, path: [[9, 0, 30], [14.5, 0, 30], [17, 0, 28.6], [17.4, 0, 27.5]] },
     { actor: "forklift-out", stage: "storage", from: 0, to: 0.18, path: [[45, 0, 32], [43.5, 0, 30], [43, 0, 27.5]] },
@@ -140,21 +143,19 @@ const scenario: Scenario = {
     { stage: "storage", at: 0.2, on: "forklift-out", form: "wrapped" },
     { stage: "shipping", at: 0.53, on: "truck-out", form: "wrapped" },
   ],
+  views: [
+    { id: "sim.arrival", name: "Arrival", position: [-150, 12, -8], target: [-120, 1, -32], section: shut },
+    { id: "sim.register", name: "Registration", position: [-119, 5.4, 9], target: [-109, 0.8, -3], section: shut },
+    { id: "sim.transfer", name: "Transfer", position: [-74, 6.5, 4.4], target: [-52, 1, -3], section: shut },
+    { id: "sim.machining", name: "Machining", position: [-15, 4.6, -15], target: [-25, 1.3, -25], section: shut },
+    { id: "sim.assembly", name: "Line", position: [-10.5, 5.2, -13], target: [8, 1.1, -20], section: shut },
+    { id: "sim.inspection", name: "Inspection", position: [18, 7, 22], target: [3, 0.9, 35], section: shut },
+    { id: "sim.packing", name: "Packing", position: [17.5, 5.4, 35], target: [31, 1.2, 27], section: shut },
+    { id: "sim.storage", name: "Storage", position: [50, 6.5, 4.6], target: [72, 3, -2], section: shut },
+    { id: "sim.shipping", name: "Shipping", position: [158, 11, 24], target: [123, 1, -6], section: shut },
+  ],
   route: [[-122, 0, -34], [-115.6, 0, -34], [-115.4, 0, -4], [-110, 0, -0.4], [-100, 0, -1.4], [-12.4, 0, -1.4], [-12, 0, -4], [-12, 0, -14], [-8, 0, -14.8], [42, 0, -14.8], [46, 0, -12], [46, 0, -3], [44, 0, 1.4], [18, 0, 1.4], [16, 0, 4], [16, 0, 27], [18, 0, 30.2], [42, 0, 30.2], [45, 0, 27], [45, 0, 6], [48, 0, 1.4], [98, 0, 1.2], [101, 0, -3], [104, 0, -6], [122, 0, -6]],
 };
-
-/** Cameras that accompany the production run. Kept out of the public list of views. */
-export const simulationViews: Bookmark[] = [
-  { id: "sim.arrival", name: "Arrival", position: [-150, 12, -8], target: [-120, 1, -32], section: shut },
-  { id: "sim.register", name: "Registration", position: [-119, 5.4, 9], target: [-109, 0.8, -3], section: shut },
-  { id: "sim.transfer", name: "Transfer", position: [-74, 6.5, 4.4], target: [-52, 1, -3], section: shut },
-  { id: "sim.machining", name: "Machining", position: [-15, 4.6, -15], target: [-25, 1.3, -25], section: shut },
-  { id: "sim.assembly", name: "Line", position: [-10.5, 5.2, -13], target: [8, 1.1, -20], section: shut },
-  { id: "sim.inspection", name: "Inspection", position: [18, 7, 22], target: [3, 0.9, 35], section: shut },
-  { id: "sim.packing", name: "Packing", position: [17.5, 5.4, 35], target: [31, 1.2, 27], section: shut },
-  { id: "sim.storage", name: "Storage", position: [50, 6.5, 4.6], target: [72, 3, -2], section: shut },
-  { id: "sim.shipping", name: "Shipping", position: [158, 11, 24], target: [123, 1, -6], section: shut },
-];
 
 export const victusWorks: Facility = {
   schema: 1,

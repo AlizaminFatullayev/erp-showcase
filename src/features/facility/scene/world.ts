@@ -126,7 +126,7 @@ export class World {
     const old = index >= 0 ? this.groups[index] : undefined;
     const scope = old?.scope ?? createScope({ cut: !!building });
     const materials = old?.materials ?? createSiteMaterials(scope);
-    for (const o of list) if (o.equipment) this.measure(o);
+    for (const o of list) this.measure(o);
     const skip = new Set([...this.skipped.split(","), ...list.filter((o) => MOVING.has(o.asset)).map((o) => o.id)]);
     const { group, near, dispose } = batch(list, materials, skip);
     const centre = new THREE.Vector3();

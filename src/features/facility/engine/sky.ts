@@ -17,8 +17,8 @@ export interface LightSetup {
 }
 
 export const lights: Record<Light, LightSetup> = {
-  day: { sun: new THREE.Vector3(0.66, 0.5, 0.5).normalize(), sunColour: "#ffe3bf", sunPower: 4.6, ambient: 0.85, zenith: "#52759a", horizon: "#ccd8de", ground: "#8b9a86", haze: 0.0009, lamps: 0.8, night: 0, exposure: 0.95 },
-  evening: { sun: new THREE.Vector3(-0.82, 0.13, 0.42).normalize(), sunColour: "#ff9a5a", sunPower: 1.5, ambient: 0.5, zenith: "#1e2c42", horizon: "#b98c74", ground: "#2d2c2c", haze: 0.0011, lamps: 1, night: 1, exposure: 1.02 },
+  day: { sun: new THREE.Vector3(0.66, 0.5, 0.5).normalize(), sunColour: "#ffe3bf", sunPower: 5, ambient: 0.72, zenith: "#3f6a96", horizon: "#ccd8de", ground: "#8b9a86", haze: 0.00062, lamps: 0.8, night: 0, exposure: 0.95 },
+  evening: { sun: new THREE.Vector3(-0.82, 0.13, 0.42).normalize(), sunColour: "#ffb58a", sunPower: 1.25, ambient: 0.62, zenith: "#223552", horizon: "#8f8c96", ground: "#2a2d31", haze: 0.0011, lamps: 1, night: 1, exposure: 1.02 },
 };
 
 /** Sky dome: gradient, haze towards the sun and thin high cloud. Also lights the scene through its reflection map. */
@@ -56,8 +56,10 @@ export function createSky() {
           float veil = smoothstep(.46, .86, k) * smoothstep(.01, .22, d.y) * uCloud;
           c = mix(c, mix(uHorizon * 1.12, uSunCol, .18 + .4 * pow(s, 3.)), veil * .62);
         }
-        c = mix(c, uGround, smoothstep(.0, -.06, d.y));
-        vec3 room = mix(vec3(.028, .03, .033), vec3(.085, .09, .096), smoothstep(-.35, .5, d.y));
+        // Land beyond the modelled country closes in haze, then turns to ground light.
+        c = mix(c, uHorizon * .92, smoothstep(.004, -.004, d.y));
+        c = mix(c, uGround, smoothstep(-.05, -.3, d.y));
+        vec3 room = mix(vec3(.075, .08, .087), vec3(.2, .212, .225), smoothstep(-.5, .55, d.y));
         gl_FragColor = vec4(mix(c, room, uStudio), 1.);
       }`,
   });

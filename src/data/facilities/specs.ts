@@ -1,7 +1,7 @@
 import type { EquipmentInfo, Status } from "@/features/facility/types";
 
 /**
- * Demonstration specifications. They describe a believable size class, not a real product:
+ * Demonstration specifications, apart from entries with `real`. They describe a believable size class, not a real product:
  * no manufacturer is named and none of these figures may be quoted as a technical claim.
  */
 interface Spec {
@@ -12,6 +12,8 @@ interface Spec {
   capacity: string;
   specs: [label: string, value: string][];
   processes: string[];
+  /** Set for a machine shown from its maker's own published files. */
+  real?: { manufacturer: string; cad: string; docs: EquipmentInfo["docs"] };
   /** Page in Tools that shows the inside of this type. */
   tools?: boolean;
 }
@@ -36,6 +38,12 @@ export const specs: Record<string, Spec> = {
   "screw-compressor": { tag: "CMP", name: "Screw compressor", modelName: "Concept SC-90", description: "Feeds the compressed-air network of the halls.", capacity: "16 m³ of air per minute", specs: [["Motor", "90 kW"], ["Pressure", "7.5 bar"], ["Heat recovery", "Yes"]], processes: ["Compressed air"] },
   "packaging-machine": { tag: "PKG", name: "Case packing machine", modelName: "Concept CP-12", description: "Erects, fills and seals cartons.", capacity: "7 cases per minute", specs: [["Case size", "up to 620 x 500 x 440 mm"], ["Recipes", "40"]], processes: ["Packing"] },
   "conveyor-section": { tag: "CNV", name: "Belt conveyor", modelName: "Concept BC-800", description: "Carries assemblies through the line.", capacity: "12 m per minute", specs: [["Belt width", "800 mm"], ["Section", "6 m"], ["Load", "60 kg per metre"]], processes: ["Transport"] },
+  "mekanika-evo": {
+    tag: "EVO", name: "Mekanika EVO-S milling machine", modelName: "EVO-S V1.0", description: "A real three-axis CNC milling machine, shown from the maker's open design files. Every screw, nut and wheel can be taken off and fitted again.", capacity: "630 x 630 mm milling area",
+    specs: [["Dimensions", "850 x 850 x 650 mm"], ["Weight", "37 kg"], ["Milling surface", "630 x 630 mm"], ["Travel speed", "up to 20,000 mm/min"], ["Spindle", "1.4 kW, 3,000 to 25,000 rpm"], ["Collet", "ER16, 1 to 11 mm"], ["X and Y drive", "GT2 belt, NEMA 23 motors"], ["Z drive", "T8 screw, anti-backlash nut"]],
+    processes: ["Training", "Small-part milling"],
+    real: { manufacturer: "Mekanika SRL", cad: "/cad/mekanika-evo", docs: [{ kind: "specification", title: "Design files and parts list", href: "https://github.com/mekanika-dev/evo" }, { kind: "manual", title: "Assembly guide by the maker", href: "https://support.mekanika.io/products/evo-cnc/assembly-guide" }, { kind: "manual", title: "Maintenance guide by the maker", href: "https://support.mekanika.io/products/evo-cnc/maintenance" }] },
+  },
   "rack-section": { tag: "RCK", name: "Adjustable pallet rack", modelName: "Concept PR-27", description: "Standard rack bay used across both warehouses.", capacity: "4 pallets per level", specs: [["Bay width", "2,700 mm"], ["Beam load", "3,000 kg per pair"], ["Level pitch", "50 mm"]], processes: ["Storage"] },
 };
 
@@ -47,7 +55,9 @@ export function equipment(model: string, no: number, status: Status = "running",
     info: {
       model,
       tag,
-      manufacturer: "None. Concept model",
+      origin: s.real ? "manufacturer" : "concept",
+      ...(s.real ? { cad: s.real.cad } : {}),
+      manufacturer: s.real?.manufacturer ?? "None. Concept model",
       modelName: s.modelName,
       description: s.description,
       specs: s.specs.map(([label, value]) => ({ label, value })),
@@ -55,7 +65,7 @@ export function equipment(model: string, no: number, status: Status = "running",
       status,
       utilisation: status === "running" ? utilisation : status === "setup" ? Math.round((utilisation ?? 60) * 0.5) : 0,
       processes: s.processes,
-      docs: s.tools ? [{ kind: "link", title: `How this type works inside`, href: `/tools/${model}` }] : [],
+      docs: s.real ? s.real.docs : s.tools ? [{ kind: "link", title: `How this type works inside`, href: `/tools/${model}` }] : [],
     },
   };
 }

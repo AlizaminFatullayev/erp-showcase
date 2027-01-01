@@ -19,6 +19,14 @@ export const eye = { position: new THREE.Vector3(), target: new THREE.Vector3() 
 /** Spot a walking visitor clicked on. */
 export const walkTo: { at: THREE.Vector3 | null } = { at: null };
 
+/** Part of the window covered by panels, in pixels. The picture is centred in what remains. */
+export const covered = { left: 0, right: 0, bottom: 0 };
+
+/** Movement keys held down, on the keyboard or on the screen. */
+export const held = new Set<string>();
+/** Moves closer (positive) or away. Set while the camera stands. */
+export const nudge: { zoom: (way: 1 | -1) => void } = { zoom: () => {} };
+
 const YARD = -1.15;
 const EYE = 1.68;
 
@@ -42,9 +50,9 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
   const trip = useRef<Trip | null>(null);
   const spin = useRef(false);
   const free = useRef({ yaw: 0, pitch: 0, v: new THREE.Vector3(), drag: false, x: 0, y: 0, ground: 0 });
-  const keys = useRef(new Set<string>());
   const first = useRef(true);
   const blocks = useRef<Solid[] | null>(null);
+  const shift = useRef({ x: 0, y: 0, w: 0, h: 0 });
 
   const controls = useMemo(() => {
     const c = new CameraControls(camera, gl.domElement);
@@ -72,6 +80,10 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
       void controls.setLookAt(...camera.position.toArray(), ...eye.target.toArray(), false);
     };
     controls.addEventListener("controlstart", stop);
+    nudge.zoom = (way) => {
+      if (controls.enabled && !trip.current) void controls.dolly(way * controls.distance * 0.25, true);
+      else free.current.v.addScaledVector(camera.getWorldDirection(new THREE.Vector3()), way * 6);
+    };
     return () => {
       controls.removeEventListener("controlstart", stop);
       controls.dispose();
@@ -128,7 +140,6 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
     f.yaw = e.y;
     f.pitch = e.x;
     f.v.set(0, 0, 0);
-    const held = keys.current;
     if (nav === "walk") {
       blocks.current = solids(useFacility.getState().facility);
       useFacility.setState((s) => ({ section: { ...WHOLE, floor: s.section.floor }, inspect: null }));
@@ -265,14 +276,21 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
       camera.far = 1900;
       camera.updateProjectionMatrix();
     }
+    const { clientWidth: w, clientHeight: h } = gl.domElement;
+    const o = shift.current;
+    const ease = useFacility.getState().reduced || !o.w ? 1 : 1 - Math.exp(-dt * 7);
+    const x = (covered.right - covered.left) / 2, y = covered.bottom / 2;
+    if (Math.abs(x - o.x) > 0.2 || Math.abs(y - o.y) > 0.2 || w !== o.w || h !== o.h) {
+      Object.assign(o, { x: o.x + (x - o.x) * ease, y: o.y + (y - o.y) * ease, w, h });
+      camera.setViewOffset(w, h, o.x, o.y, w, h);
+    }
     eye.position.copy(camera.position);
     rig.moved = was.distanceTo(camera.position) / Math.max(dt, 0.001);
   }, -2);
 
   function roam(mode: NavMode, dt: number) {
     const f = free.current;
-    const h = keys.current;
-    const on = (...c: string[]) => c.some((x) => h.has(x));
+    const on = (...c: string[]) => c.some((x) => held.has(x));
     camera.rotation.set(f.pitch, f.yaw, 0, "YXZ");
     const { d, r, want, look } = tmp;
     camera.getWorldDirection(d);

@@ -49,8 +49,10 @@ function walls(b: Building, list: Solid[]) {
     const len = side === "n" || side === "s" ? x1 - x0 : z1 - z0;
     if (b.floors) {
       // the offices are entered through the middle of the south front
-      if (side === "s") (put(side, 0, len / 2 - 2), put(side, len / 2 + 2, len));
-      else put(side, 0, len);
+      if (side === "s") {
+        put(side, 0, len / 2 - 2);
+        put(side, len / 2 + 2, len);
+      } else put(side, 0, len);
       continue;
     }
     const wall = b.walls[side];

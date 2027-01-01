@@ -4,11 +4,18 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Pipeline } from "../engine/pipeline";
+import { site } from "../engine/site-materials";
 import { lights } from "../engine/sky";
-import { clock, goTo, useFacility } from "../store";
+import * as store from "../store";
+import { useFacility } from "../store";
 import type { Facility } from "../types";
 import { Living } from "./living";
+import { Labels, MeasureProjector } from "./labels";
+import { measureLine } from "./measure-link";
+import { Picker } from "./picker";
 import { CameraRig, rig } from "./rig";
+import { Simulation } from "./simulation";
+import { InspectedMachine, open } from "./subject";
 import { World } from "./world";
 
 export interface Tier {
@@ -91,6 +98,7 @@ function Output({ world, small }: { world: World; small: boolean }) {
 function Plant({ facility, small }: { facility: Facility; small: boolean }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
   const [world, setWorld] = useState<World | null>(null);
   const gone = useRef(0);
   useEffect(() => {
@@ -98,14 +106,17 @@ function Plant({ facility, small }: { facility: Facility; small: boolean }) {
     // The world owns GPU resources, so it lives and dies with this effect.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setWorld(w);
-    if (new URLSearchParams(location.search).has("debug")) debugHandle(w);
+    if (new URLSearchParams(location.search).has("debug")) debugHandle(w, camera);
     return () => w.dispose();
-  }, [gl, scene, small]);
+  }, [gl, scene, camera, small]);
 
   const inspected = useFacility((s) => s.inspect?.id ?? null);
+  const machine = inspected ? facility.objects.find((o) => o.id === inspected) : undefined;
   useEffect(() => {
-    world?.refresh(facility, inspected ? [inspected] : []);
-  }, [world, facility, inspected]);
+    world?.refresh(facility, open.subject && inspected ? [inspected] : []);
+    // Opening a machine redraws its zone by itself, once the detailed shape is there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [world, facility]);
 
   useFrame(({ camera }, dt) => {
     if (!world) return;
@@ -118,6 +129,10 @@ function Plant({ facility, small }: { facility: Facility; small: boolean }) {
     gone.current += (want - gone.current) * (s.reduced ? 1 : 1 - Math.exp(-dt * 4));
     if (Math.abs(want - gone.current) < 0.004) gone.current = want;
     world.common.scope.uFade.value = gone.current;
+    // With the roof open, the chosen zone stays clear and the rest steps back.
+    const z = s.selection?.kind === "zone" && s.section.hidden.includes("roof") ? s.facility.zones.find((q) => q.id === s.selection!.id) : undefined;
+    if (z) site.uFocusBox.value.set(...z.area);
+    site.uFocusOn.value += ((z ? 1 : 0) - site.uFocusOn.value) * (1 - Math.exp(-dt * 5));
     const hidden = new Set(s.facility.zones.filter((z) => z.hidden).map((z) => z.id));
     world.update(dt, camera.position, s.section, rig.openRoof, gone.current, hidden, s.reduced);
   }, -1.5);
@@ -126,16 +141,22 @@ function Plant({ facility, small }: { facility: Facility; small: boolean }) {
   return (
     <>
       <CameraRig world={world} facility={facility} />
+      {machine?.equipment && <InspectedMachine key={machine.id} world={world} object={machine} />}
       <Living world={world} facility={facility} />
+      <Simulation world={world} facility={facility} />
+      <Picker world={world} facility={facility} />
+      <Labels world={world} />
+      <MeasureProjector draw={measureLine} />
       <Output world={world} small={small} />
     </>
   );
 }
 
 /** For ?debug=1 and the render checks: lands on a view without travelling. */
-function debugHandle(world: World) {
+function debugHandle(world: World, camera: THREE.Camera) {
   const w = window as unknown as Record<string, unknown>;
-  w.facility = { store: useFacility, stats, rig, clock, goTo, world };
+  if (new URLSearchParams(location.search).get("debug") === "light") useFacility.setState({ quality: "light" });
+  w.facility = { store: useFacility, stats, rig, ...store, world, project: (p: [number, number, number]) => { const v = new THREE.Vector3(...p).project(camera); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; } };
 }
 
 export default function Viewport({ small }: { small: boolean }) {

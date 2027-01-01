@@ -238,7 +238,7 @@ function patch(m: THREE.MeshStandardMaterial | THREE.MeshBasicMaterial, finish: 
         vec2 q = max(uFocusBox.xy - vWPos.xz, vWPos.xz - uFocusBox.zw);
         float away = smoothstep(-.2, 5., max(q.x, q.y)) * uFocusOn;
         float l = dot(gl_FragColor.rgb, vec3(.3, .6, .1));
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(l), gl_FragColor.rgb, .45) * .5, away);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(l), gl_FragColor.rgb, .5) * .68, away);
       }`,
     );
   };

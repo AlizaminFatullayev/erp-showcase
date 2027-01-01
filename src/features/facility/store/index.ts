@@ -5,7 +5,8 @@ import type { Facility, Layer, SectionState, Vec3 } from "../types";
 export type NavMode = "orbit" | "fly" | "walk";
 export type Panel = "zones" | "floors" | "equipment" | "process" | "views" | null;
 export type Selection = { kind: "zone" | "equipment" | "object" | "hotspot"; id: string } | null;
-export type Tool = null | "distance" | "area";
+/** `spot` places a hotspot in the editor. */
+export type Tool = null | "distance" | "area" | "spot";
 
 export const WHOLE: SectionState = { hidden: [], building: null, floor: null, exploded: false, cut: null };
 
@@ -30,10 +31,16 @@ export interface FacilityState {
   panel: Panel;
   selection: Selection;
   hovered: Selection;
+  /** Spot the visitor is about to measure from, or null. */
+  marker: Vec3 | null;
   section: SectionState;
   flight: Flight | null;
   /** Machine opened for a closer look. */
-  inspect: { id: string; isolated: boolean; exploded: number; part: string | null; removed: string[]; run: boolean } | null;
+  inspect: { id: string; isolated: boolean; exploded: number; part: string | null; removed: string[]; fitted: string[]; run: boolean } | null;
+  /** Piece under the pointer in the opened machine. */
+  hoverPart: string | null;
+  /** Counts machines whose shape has arrived, so the interface can follow. */
+  opened: number;
   presenting: { id: string; step: number; playing: boolean } | null;
   sim: { on: boolean; playing: boolean; speed: number; stage: number; follow: boolean };
   tool: Tool;
@@ -42,6 +49,10 @@ export interface FacilityState {
   settings: boolean;
   reduced: boolean;
   editing: boolean;
+  /** Opened through a shared link: presentation and exploring only. */
+  guest: boolean;
+  share: string | null;
+  popover: "section" | "layers" | "measure" | null;
 }
 
 export const useFacility = create<FacilityState>(() => ({
@@ -56,9 +67,12 @@ export const useFacility = create<FacilityState>(() => ({
   panel: null,
   selection: null,
   hovered: null,
+  marker: null,
   section: WHOLE,
   flight: null,
   inspect: null,
+  hoverPart: null,
+  opened: 0,
   presenting: null,
   sim: { on: false, playing: false, speed: 1, stage: 0, follow: true },
   tool: null,
@@ -67,6 +81,9 @@ export const useFacility = create<FacilityState>(() => ({
   settings: false,
   reduced: false,
   editing: false,
+  guest: false,
+  share: null,
+  popover: null,
 }));
 
 const set = useFacility.setState;
@@ -98,14 +115,15 @@ export function selectZone(id: string, travel = true) {
 export function selectObject(id: string, travel = true) {
   const o = get().facility.objects.find((x) => x.id === id);
   if (!o) return;
-  if (!o.equipment) {
+  if (get().editing || !o.equipment) {
     set({ selection: { kind: "object", id } });
+    if (travel && sizes.has(id)) set({ nav: "orbit", section: { ...WHOLE, hidden: ["roof", "services"] }, flight: { n: ++flights, ...equipmentView(id, 1.7) } });
     return;
   }
   set({
     nav: "orbit",
     selection: { kind: "equipment", id },
-    inspect: { id, isolated: false, exploded: 0, part: null, removed: [], run: true },
+    inspect: { id, isolated: false, exploded: 0, part: null, removed: [], fitted: [], run: true },
     section: { ...WHOLE, hidden: get().section.hidden.filter((l) => l === "roof" || l === "services") },
   });
   if (travel) set({ flight: { n: ++flights, ...equipmentView(id) } });
@@ -116,12 +134,15 @@ export function equipmentView(id: string, wide = 1): { position: Vec3; target: V
   const o = get().facility.objects.find((x) => x.id === id)!;
   const box = sizes.get(id) ?? { size: [4, 2.8, 2.6], centre: [0, 1.4, 0] };
   const [w, h, d] = box.size;
-  const reach = (Math.hypot(w, h * 1.3, d) * 1.02 + 1.3) * wide;
+  const span = Math.hypot(w, h * 1.3, d);
+  const reach = (span * 1.02 + Math.min(1.3, span * 0.55)) * wide;
   const a = (o.ry ?? 0) + 0.52;
   const c = Math.cos(o.ry ?? 0), s = Math.sin(o.ry ?? 0);
   const t: Vec3 = [o.at[0] + box.centre[0] * c + box.centre[2] * s, o.at[1] + box.centre[1] * 0.95, o.at[2] - box.centre[0] * s + box.centre[2] * c];
   return { target: t, position: [t[0] + Math.sin(a) * reach * 0.93, t[1] + reach * 0.34, t[2] + Math.cos(a) * reach * 0.93] };
 }
+export const figuresOf = (f: Facility) => [...f.figures, ...f.zones.flatMap((z) => z.figures)];
+
 /** Measured size of each piece of equipment, filled when its shape is built. */
 export const sizes = new Map<string, { size: Vec3; centre: Vec3 }>();
 
@@ -129,10 +150,16 @@ export function closeInspect(back = true) {
   const i = get().inspect;
   if (!i) return;
   const zone = get().facility.objects.find((o) => o.id === i.id)?.zone;
-  set({ inspect: null, selection: null });
+  set({ inspect: null, selection: null, hoverPart: null });
   if (back && zone && get().facility.zones.some((z) => z.id === zone)) selectZone(zone);
 }
 export const inspect = (patch: Partial<NonNullable<FacilityState["inspect"]>>) => set((s) => (s.inspect ? { inspect: { ...s.inspect, ...patch } } : {}));
+
+/** Takes pieces off in the given order, or puts them back. */
+export const takeOff = (ids: string[]) => set((s) => (s.inspect ? { inspect: { ...s.inspect, run: false, removed: [...s.inspect.removed, ...ids.filter((k) => !s.inspect!.removed.includes(k))] } } : {}));
+/** `fresh` marks the pieces as new ones, for the work list. */
+export const refit = (ids: string[], fresh: string | null = null) =>
+  set((s) => (s.inspect ? { inspect: { ...s.inspect, removed: s.inspect.removed.filter((k) => !ids.includes(k)), fitted: fresh && !s.inspect.fitted.includes(fresh) ? [...s.inspect.fitted, fresh] : s.inspect.fitted } } : {}));
 
 export function reset() {
   set({ inspect: null, selection: null, tool: null, points: [], nav: "orbit", panel: null, technical: false });
@@ -189,7 +216,7 @@ export function present(id: string, step = 0, playing = false) {
   const p = get().facility.presentations.find((x) => x.id === id);
   const s = p?.steps[step];
   if (!p || !s) return;
-  set({ inspect: null, panel: null, search: false, settings: false, tool: null, points: [], technical: false, presenting: { id, step, playing }, selection: s.zone ? { kind: "zone", id: s.zone } : null });
+  set({ inspect: null, panel: null, search: false, settings: false, popover: null, share: null, tool: null, points: [], technical: false, overlays: false, presenting: { id, step, playing }, selection: s.zone ? { kind: "zone", id: s.zone } : null });
   if (s.equipment) selectObject(s.equipment);
   else goTo(s.view, { cut: s.transition === "cut", orbit: s.orbit });
   if (s.stage) {

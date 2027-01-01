@@ -88,7 +88,10 @@ function fabrication(l: Layout) {
   l.machine("gantry-milling-machine", -62, 41, 0, "running", 70).machine("vertical-turning-lathe", -52, 41.5, 0, "running", 66).machine("vertical-turning-lathe", -45, 41.5, 0, "idle");
   for (const x of [-68, -60, -52]) l.add("rows", x, 17, { name: "Cut sheets", p: { cols: 1, rows: 1, loads: "sheet-stack", bare: true, fill: 1 } });
   for (const x of [-36, -30, -24, -18]) l.add("rows", x, 40, { name: "Welded frames", p: { cols: 3, rows: 4, loads: "p-plates,p-crate", fill: 0.7 } });
-  for (const x of [-41, -33.5, -24, -17.6]) l.add("rows", x + 1, 15, { name: "Formed parts", p: { cols: 1, rows: 1, loads: "p-plates", bare: true, fill: 1 } }), person(l, x - 0.4, 12.6, P, "work");
+  for (const x of [-41, -33.5, -24, -17.6]) {
+    l.add("rows", x + 1, 15, { name: "Formed parts", p: { cols: 1, rows: 1, loads: "p-plates", bare: true, fill: 1 } });
+    person(l, x - 0.4, 12.6, P, "work");
+  }
   l.add("rack-section", -19, 28, { ry: P / 2, name: "Die rack" }).add("workbench", -24, 25, { p: { w: 3 }, name: "Bench" }).add("workbench", -24, 30, { p: { w: 3 }, name: "Bench" });
   l.add("sign", -43, 20, { name: "Department sign" });
   l.add("lane", -43, 20.5, { p: { w: 54, d: 3.4, edge: "whiteLine", arrows: true }, name: "Transport lane" });
@@ -227,8 +230,10 @@ function maintenance(l: Layout) {
   for (const x of [-69, -65]) l.add("workbench", x, -70.5, { p: { w: 3 }, name: "Workshop bench" });
   for (const x of [-60, -55, -50]) l.add("bin-shelf", x, -71, { p: { w: 4.6 }, name: "Spare parts shelf" });
   for (const x of [-52, -46, -41]) l.add("bin-shelf", x, -66, { p: { w: 4 }, name: "Spare parts shelf" });
-  l.add("tool-cabinet", -57, -56, { ry: 0.3, name: "Tool cabinet" }).add("tool-cabinet", -67, -56, { ry: P / 2, name: "Tool cabinet" }).add("cabinet", -39, -70, { name: "Spare drive cabinet" });
-  l.add("rows", -47, -55, { name: "Machines awaiting service", p: { cols: 4, rows: 2, gx: 2, gz: 2, loads: "p-crate,p-drums", fill: 0.8 } });
+  l.add("tool-cabinet", -58.6, -56, { ry: 0.3, name: "Tool cabinet" }).add("tool-cabinet", -67, -56, { ry: P / 2, name: "Tool cabinet" }).add("cabinet", -39, -70, { name: "Spare drive cabinet" });
+  l.add("rows", -45, -55, { name: "Machines awaiting service", p: { cols: 3, rows: 2, gx: 2, gz: 2, loads: "p-crate,p-drums", fill: 0.8 } });
+  l.add("service-table", -54, -53.4, { p: { w: 4.4, d: 1.9 }, name: "Service table" });
+  l.in("maintenance", "service", undefined, 0.85).machine("mekanika-evo", -54, -53.4, 0, "idle", 0).in("maintenance", "service");
   person(l, -62.5, -55.8, P, "work");
   person(l, -66, -69.2, P, "work");
   person(l, -50, -63, 1.1, "walk", "engineer");

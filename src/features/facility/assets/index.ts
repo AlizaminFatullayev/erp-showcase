@@ -37,6 +37,30 @@ export const assets: Record<string, Asset> = {
   ...Object.fromEntries((Object.keys(models) as MachineSlug[]).map((k) => [k, machine(k)])),
   ...Object.fromEntries(Object.entries(extraModels).map(([k, m]) => [k, { build: (b: SiteBuilder) => bake(plain(b), m.nodes, 1) } satisfies Asset])),
 
+  /** Distant stand-in for the real machine, whose own files load when it is opened. */
+  "mekanika-evo": {
+    build: (b) => {
+      for (const x of [-0.385, 0.385]) b.box("steel", 0.06, 0.06, 0.77, x, 0.07, 0);
+      for (const z of [-0.33, 0, 0.33]) b.box("steel", 0.71, 0.03, 0.06, 0, 0.08, z);
+      for (const x of [-0.385, 0.385]) for (const z of [-0.35, 0.35]) b.cyl("rubber", 0.02, 0.07, x, 0, z, { seg: 10 });
+      for (const x of [-0.42, 0.42]) b.box("charcoal", 0.006, 0.36, 0.2, x, 0.05, 0.05);
+      b.box("steel", 0.83, 0.06, 0.06, 0, 0.33, 0.05);
+      b.box("charcoal", 0.16, 0.16, 0.01, 0.06, 0.28, 0.1);
+      b.box("housingDark", 0.16, 0.24, 0.05, 0.06, 0.28, 0.13);
+      b.cyl("charcoal", 0.04, 0.26, 0.06, 0.14, 0.19, { seg: 16 });
+      for (const x of [-0.45, 0.45]) b.box("charcoal", 0.06, 0.06, 0.08, x, 0.3, 0.05);
+    },
+  },
+  "service-table": {
+    build: (b, p) => {
+      const [w, d] = [n(p, "w", 3), n(p, "d", 1.6)];
+      b.box("slateDark", w, 0.05, d, 0, 0.79, 0, { ch: 0.01 });
+      b.box("slate", w - 0.1, 0.01, d - 0.1, 0, 0.84, 0);
+      for (const x of [-w / 2 + 0.1, 0, w / 2 - 0.1]) for (const z of [-d / 2 + 0.1, d / 2 - 0.1]) b.box("cobalt", 0.07, 0.79, 0.07, x, 0, z);
+      for (const z of [-d / 2 + 0.1, d / 2 - 0.1]) b.box("cobalt", w - 0.2, 0.05, 0.05, 0, 0.2, z);
+    },
+  },
+
   /* storage */
   "pallet-rack": {
     build: (b, p) => {

@@ -100,6 +100,10 @@ export interface Zone {
 export type Status = "running" | "setup" | "idle" | "maintenance";
 
 export interface EquipmentInfo {
+  /** Who stands behind the shape and the figures: nobody real, or the maker's published files. */
+  origin: "concept" | "manufacturer";
+  /** Folder under public/ with a machine converted from CAD (docs/CAD-IMPORT.md). */
+  cad?: string;
   /** Key of an explorable model in equipment/models.ts. */
   model: string;
   /** Plant number on the machine. */
@@ -222,6 +226,8 @@ export interface Scenario {
   moves: Move[];
   /** Places the load rests, by stage share; between them it rides its carrier. */
   load: { stage: string; at: number; on: Move["actor"] | Vec3; form: LoadForm }[];
+  /** Cameras that accompany the stages. */
+  views: Bookmark[];
   /** Line drawn on the floor from first to last stage. */
   route: Vec3[];
 }
