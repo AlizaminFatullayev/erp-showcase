@@ -5,7 +5,7 @@ import { useFactoryStore } from "@/store/factory-store";
 import { getZone, getZoneBySlug } from "../data/zones";
 
 /**
- * Mirrors the selection in the address bar: /?area=warehouse&view=inspect.
+ * Mirrors the selection in the address bar: /erp?area=warehouse&view=inspect.
  * Opening an inspection adds a history entry, so the browser's Back button closes it.
  */
 export function useUrlState() {

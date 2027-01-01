@@ -1,6 +1,15 @@
 # Industrial ERP website
 
-An ERP company website built around a real-time 3D factory. Visitors select an area, open it as its own scene and see which ERP function belongs to each piece of equipment.
+An interactive industrial site for presenting a manufacturing company, with the website of an ERP vendor around it.
+
+| Address | What it is |
+| --- | --- |
+| `/` | The facility: explore, open machines, run a production order, present |
+| `/editor` | Changes the facility: objects, zones, hotspots, views, presentations |
+| `/erp` and the pages below it | The ERP website with its own smaller factory |
+| `/showcase` | Machine list, inspection evidence and stock for buyers |
+
+How the facility works: [docs/FACILITY.md](docs/FACILITY.md). Machines from CAD: [docs/CAD-IMPORT.md](docs/CAD-IMPORT.md). The sections below on areas, Tools and the showcase describe the older pages.
 
 ## Run it
 
@@ -79,7 +88,9 @@ Copy `src/content/en` to `src/content/az`, translate it, and register it in `src
 
 ## 3D behaviour
 
-- All models are built in code, so there are no model files or third-party assets.
+This section describes `/erp`.
+
+- All models there are built in code. The only outside model on the site is the open Mekanika Evo in `public/cad/`.
 - The scene draws only when something changes. Machines slow to a stop when the stage is off screen, the tab is hidden, or the visitor has been idle for 45 seconds.
 - From a distance each area is drawn as a few merged meshes (`scenes/zone-batch.tsx`). Its selectable parts appear when it is opened.
 - Before the scene is shown, a few hidden frames are timed and the richest setting the device can hold is chosen (`core/tiers.ts`, `Boot` and `Pace` in `components/frame-loop.tsx`). Resolution, reflections, glow and moving shadows step down in that order of cost.

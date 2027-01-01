@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { modules, industries, guides, machines } = getContent();
   const paths = [
-    "/", "/solutions", "/industries", "/tools", "/technology", "/resources", "/company", "/contact", "/demo", "/showcase", "/showcase/quality", "/showcase/warehouse", "/credits",
+    "/", "/erp", "/solutions", "/industries", "/tools", "/technology", "/resources", "/company", "/contact", "/demo", "/showcase", "/showcase/quality", "/showcase/warehouse", "/credits",
     ...(await provider.machines()).map((m) => `/showcase/machine/${m.id}`),
     ...modules.map((m) => `/solutions/${m.slug}`),
     ...industries.map((i) => `/industries/${i.slug}`),

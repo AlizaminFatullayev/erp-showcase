@@ -13,7 +13,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 const { home, ui, modules, industries, zones, pages, tools, showcase } = getContent();
 
 export const metadata: Metadata = {
-  ...pageMetadata({ ...home.seo, path: "/" }),
+  ...pageMetadata({ ...home.seo, path: "/erp" }),
   title: { absolute: `${home.seo.title} | ${site.name}` },
 };
 

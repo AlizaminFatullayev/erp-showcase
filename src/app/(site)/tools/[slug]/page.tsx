@@ -94,7 +94,7 @@ export default async function MachinePage({ params }: PageProps<"/tools/[slug]">
           </ol>
           <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-edge pt-8">
             <p className="max-w-[56ch] text-soft">{floor ? t.factoryText : t.allText}</p>
-            <Link href={floor ? `/?area=${floor.area}` : "/tools"} className="btn btn-secondary">{floor ? t.factory : tools.viewer.all}</Link>
+            <Link href={floor ? `/erp?area=${floor.area}` : "/tools"} className="btn btn-secondary">{floor ? t.factory : tools.viewer.all}</Link>
           </div>
         </div>
       </section>

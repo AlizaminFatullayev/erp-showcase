@@ -1,5 +1,7 @@
 # Plan: the showcase
 
+Since 1 January 2027 the home page is the facility platform, described in [FACILITY.md](FACILITY.md). This plan covers `/showcase/` only.
+
 A factory sends `/showcase/` to a buyer before the first visit. It answers three questions: which machines and limits does the plant have, how are parts checked, and where is the material. 3D supports the answer and is never required to read it.
 
 | Phase | Result | State |

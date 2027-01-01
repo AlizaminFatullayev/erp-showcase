@@ -73,7 +73,7 @@ export function SiteHeader({ text }: { text: Content["ui"]["nav"] }) {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="/#explore" className="btn btn-small btn-secondary hidden xl:inline-flex">
+          <Link href="/erp#explore" className="btn btn-small btn-secondary hidden xl:inline-flex">
             {text.explore}
           </Link>
           <Link href="/contact" className="btn btn-small btn-primary hidden sm:inline-flex">
@@ -109,7 +109,7 @@ export function SiteHeader({ text }: { text: Content["ui"]["nav"] }) {
             <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-primary">
               {text.consult}
             </Link>
-            <Link href="/#explore" onClick={() => setOpen(false)} className="btn btn-secondary">
+            <Link href="/erp#explore" onClick={() => setOpen(false)} className="btn btn-secondary">
               {text.explore}
             </Link>
           </div>

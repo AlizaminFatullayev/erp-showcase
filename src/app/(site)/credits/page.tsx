@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageIntro } from "@/components/layout/page-intro";
 import { getContent } from "@/content";
 import { pageMetadata } from "@/lib/seo/metadata";
-import licences from "../../../assets/licenses.json";
+import licences from "../../../../assets/licenses.json";
 
 const t = getContent().showcase.credits;
 

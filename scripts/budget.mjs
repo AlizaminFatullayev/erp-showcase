@@ -1,6 +1,8 @@
-/** Limits for everything in public/models. The build on GitHub stops when a file exceeds them. */
+/** Limits for everything in public/models and public/cad. The build on GitHub stops when a file exceeds them. */
 export const budgets = [
   { match: /\.plant\.glb$/, bytes: 250_000, triangles: 25_000 },
+  // A machine from CAD, with every screw. Loaded only when it is opened.
+  { match: /^cad\//, bytes: 3_000_000, triangles: 250_000 },
   { match: /\.glb$/, bytes: 1_500_000, triangles: 200_000 },
 ];
 /** GitHub refuses larger files, and Pages sites must stay below one gigabyte. */

@@ -1,0 +1,20 @@
+.fx-editor { --drawer: 320px; }
+.fx-pick { margin-bottom: 14px; }
+.fx-edit { display: block; margin: 0 0 12px; }
+.fx-edit > span { display: block; margin-bottom: 4px; font-size: 12.5px; color: var(--dim); }
+.fx-edit textarea { resize: vertical; line-height: 1.4; }
+.fx-edits { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.fx input[type="number"] { font-variant-numeric: tabular-nums; appearance: textfield; }
+.fx-line-edit { display: grid; grid-template-columns: 1fr 1fr 36px; gap: 4px; align-items: start; }
+.fx-line-edit .fx-edit { margin-bottom: 6px; }
+.fx-nest { padding: 10px 10px 4px 12px; margin: 0 10px 10px; border-left: 2px solid var(--seam); }
+.fx-tree ul { margin-left: 12px; border-left: 1px solid var(--steel-3); }
+.fx-tree small { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-doc { padding: 4px 0 4px 10px; }
+.fx-doc > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fx-list button[data-hidden="true"] span { color: var(--dim); }
+.fx-checks { display: grid; gap: 2px; max-height: 190px; overflow-y: auto; margin: 10px 0; }
+.fx-checks legend { margin-bottom: 4px; font-size: 12.5px; color: var(--dim); }
+.fx-checks label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.fx .fx-checks input { width: 16px; min-height: 16px; padding: 0; accent-color: var(--amber); }
+.fx-editor h1 { font: inherit; }

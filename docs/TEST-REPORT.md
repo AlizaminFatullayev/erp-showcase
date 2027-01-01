@@ -1,4 +1,28 @@
-# Test report, 31 December 2026
+# Test report: facility platform, 1 January 2027
+
+Static build served under `/erp-showcase`, Chromium with software WebGL.
+
+| Test | Result |
+|---|---|
+| Typecheck, lint, asset limits, static build | Pass |
+| Search opens the right machine and the address follows | Pass |
+| Take a part off with its fasteners, put it back, take all 498 pieces apart | Pass |
+| Floors, reset, Escape closes step by step | Pass |
+| Presentation by keyboard: 11 steps, stops at the last, Escape ends it | Pass |
+| Production run: start, jump to a stage, scene and panel show the same state | Pass |
+| Walking, measuring a distance, line drawing, pulled-apart building, evening light | Pass |
+| Saved view; shared link opens the presentation, without a way into the editor | Pass |
+| Editor: number field, dragging an object, undo, hotspot | Pass |
+| Phone size (390 x 844): zone, section, presentation, machine | Pass |
+| Opening and closing machines five times | No growth in GPU resources |
+| WebGL switched off | Picture and text instead of 3D |
+| Old links `/?area=...`, older pages | Pass |
+
+Cost of a frame: about 580 draw calls and 2.0 M triangles in the CNC hall, 720 and 2.1 M with the whole roof open.
+
+Not tested: frame rate on a graphics card, Safari, Firefox, real phones, screen readers. Area measurement, file import and export, and fly mode were not run end to end in a browser.
+
+# Test report: showcase, 31 December 2026
 
 Static build, served locally under `/erp-showcase`, Chromium with software WebGL.
 

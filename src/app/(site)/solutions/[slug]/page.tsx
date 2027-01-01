@@ -113,7 +113,7 @@ export default async function ModulePage({ params }: PageProps<"/solutions/[slug
               {areas.map((a, i) => (
                 <span key={a.id}>
                   {i > 0 && ", "}
-                  <Link href={`/?area=${getZone(a.id).slug}`} className="link">{zones[a.id].name}</Link>
+                  <Link href={`/erp?area=${getZone(a.id).slug}`} className="link">{zones[a.id].name}</Link>
                 </span>
               ))}
             </p>
