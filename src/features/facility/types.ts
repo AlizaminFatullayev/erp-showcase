@@ -163,6 +163,8 @@ export interface Bookmark {
   target: Vec3;
   section?: Partial<SectionState>;
   zone?: string;
+  /** Vertical field of view in degrees. Without it: 30 outside, 40 in a hall. */
+  lens?: number;
 }
 
 export interface Step {
@@ -263,6 +265,8 @@ export interface Facility {
   isDemo: boolean;
   summary: string;
   buildings: Building[];
+  /** Folder under public/ with light baked for these buildings (art/README.md). */
+  light?: string;
   zones: Zone[];
   objects: SceneObject[];
   traffic: Traffic[];

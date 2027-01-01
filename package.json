@@ -12,6 +12,8 @@
     "stills": "node scripts/render-stills.mjs",
     "models": "node scripts/export-models.mjs",
     "assets": "node scripts/optimize-assets.mjs",
+    "facility:library": "node scripts/facility/library.mjs",
+    "facility:scene": "node scripts/facility/scene.mjs",
     "check:assets": "node scripts/check-assets.mjs"
   },
   "dependencies": {

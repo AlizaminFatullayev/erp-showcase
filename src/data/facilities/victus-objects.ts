@@ -299,13 +299,13 @@ function aisles(l: Layout) {
 
 function grounds(l: Layout) {
   l.in("site", undefined, undefined, YARD);
-  const pad = (x: number, z: number, w: number, d: number, c = "yard", y = 0) => l.add("pad", x, z, { p: { w, d, c, y }, name: "Paving" });
-  pad(-147, 2, 54, 130);
-  pad(147, 2, 54, 130);
-  pad(0, 98, 348, 9, "road", 0.01);
-  pad(0, -98, 348, 9, "road", 0.01);
+  const pad = (x: number, z: number, w: number, d: number, c = "yard", y = 0, kerbs = "") => l.add("pad", x, z, { p: { w, d, c, y, ...(kerbs ? { kerbs } : {}) }, name: "Paving" });
+  pad(-147, 2, 54, 130, "yard", 0, "ns");
+  pad(147, 2, 54, 130, "yard", 0, "ns");
+  pad(0, 98, 348, 9, "road", 0.01, "n");
+  pad(0, -98, 348, 9, "road", 0.01, "ns");
   for (const x of [-170, 170]) l.add("pad", x, 0, { ry: P / 2, p: { w: 205, d: 9, c: "road", y: 0.02 }, name: "Ring road" });
-  pad(58, 74, 104, 32);
+  pad(58, 74, 104, 32, "road", 0, "nsew");
   pad(20, 118, 11, 34, "road", 0.02);
   pad(0, 140, 1900, 12, "road", 0.03);
   pad(-4, -84, 130, 24, "yard", -0.01);
@@ -314,7 +314,7 @@ function grounds(l: Layout) {
     l.add("parking-lines", 58, z, { p: { count: 34 }, name: "Parking bays" });
     for (let i = 0; i < 34; i++) {
       if ((i * 7 + z) % 11 < 3) continue;
-      l.add("car", 58 + (i - 16.5) * 2.7, z, { ry: i % 3 ? P / 2 : -P / 2, p: { c: ["carWhite", "carSilver", "carBlack", "carBlue", "carWhite", "carRed", "carSilver"][(i * 5 + z) % 7] }, name: "Car" });
+      l.add("car", 58 + (i - 16.5) * 2.7, z, { ry: i % 3 ? P / 2 : -P / 2, p: { c: ["carWhite", "carSilver", "carBlack", "carBlue", "carWhite", "carRed", "carSilver"][(i * 5 + z) % 7], kind: ["sedan", "estate", "suv"][(i * 3 + z) % 3] }, name: "Car" });
     }
   }
   for (const z of range(-38, 42, 8)) l.add("lane", 138, z + 4, { p: { w: 26, d: 0.01, edge: "whiteLine" }, name: "Dock marking" });
@@ -327,20 +327,27 @@ function grounds(l: Layout) {
   l.add("fence", -14, 128, { p: { length: 30 } }).add("fence", 34, 128, { p: { length: 15 } });
   for (const x of range(-154, 154, 44)) l.add("fence", x, -110, { p: { length: 44 } });
   for (const x of [-182, 182]) for (const z of range(-88, 106, 44)) l.add("fence", x, z, { ry: P / 2, p: { length: 44 } });
+  for (const x of range(-150, 150, 50)) l.add("manhole", x, 95.6, { name: "Manhole" }).add("manhole", x + 21, 102, { p: { gully: true }, name: "Gully" });
+  for (const x of [-136, 136]) for (const z of range(-50, 52, 17)) l.add("manhole", x, z, { p: { gully: true }, name: "Gully" });
   // planting, in drifts rather than rows
   let s = 7;
   const rnd = () => ((s = (s * 16807) % 2147483647), (s - 1) / 2147483646);
   const grove = (x0: number, x1: number, z0: number, z1: number, count: number) => {
     for (let i = 0; i < count; i++) l.add("tree", x0 + rnd() * (x1 - x0), z0 + rnd() * (z1 - z0), { ry: rnd() * 6, scale: 0.75 + rnd() * 0.55, p: { v: 1 + Math.floor(rnd() * 5) }, name: "Tree" });
   };
-  grove(-160, -72, 106, 126, 26);
-  grove(38, 165, 107, 125, 30);
-  grove(-118, -72, 56, 90, 13);
-  grove(-16, 2, 58, 90, 6);
-  grove(-176, 176, -124, -114, 42);
-  grove(-210, -188, -110, 124, 34);
-  grove(188, 210, -110, 124, 34);
-  grove(-330, 330, 152, 172, 52);
+  grove(-160, -84, 106, 126, 20);
+  grove(42, 165, 107, 125, 24);
+  grove(-118, -78, 60, 88, 11);
+  grove(-12, 2, 60, 88, 5);
+  for (const [x, z, w, d, n, r] of [
+    [0, -128, 380, 22, 110, 0], [-204, 10, 24, 230, 70, 0], [204, 10, 24, 230, 70, 0], [-120, 172, 190, 26, 60, 0], [170, 174, 240, 30, 74, 0],
+    [-420, -60, 30, 330, 80, 0.12], [-250, -330, 340, 34, 90, -0.06], [180, -340, 420, 30, 100, 0.05], [450, -40, 34, 380, 90, -0.1],
+    [-470, 330, 360, 60, 110, 0.2], [420, 330, 320, 50, 90, -0.16], [-700, -260, 260, 90, 120, 0.3], [20, -560, 560, 70, 150, 0.04], [620, -380, 300, 80, 110, -0.3], [-380, -600, 380, 90, 130, 0.1], [760, 60, 120, 420, 120, 0],
+  ] as const) l.add("wood", x, z, { ry: r, p: { w, d, n }, name: "Trees" });
   for (const x of [20, 46, 72, 98]) l.add("hedge", x, 71.5, { p: { length: 18 } });
-  for (const [x, z, w, h, d, r] of [[-330, 20, 90, 12, 60, 0.1], [-300, -170, 120, 10, 56, 0], [-120, -240, 100, 14, 70, 0], [60, -230, 130, 11, 60, 0.05], [260, -190, 90, 16, 60, 0], [320, 10, 80, 11, 110, 0], [330, 210, 110, 12, 60, 0], [140, 250, 120, 10, 60, 0], [-60, 245, 110, 13, 54, 0], [-280, 230, 120, 11, 64, 0], [-520, -120, 140, 16, 80, 0], [520, 160, 150, 15, 90, 0], [-60, -420, 180, 18, 90, 0], [330, -420, 160, 14, 80, 0]] as const) l.add("neighbour", x, z, { ry: r, p: { w, h, d }, name: "Neighbouring building" });
+  for (const [x, z, w, h, d, r, kind] of [
+    [-320, 30, 84, 11, 58, 0.1, 0], [-310, -150, 96, 8, 44, 0.04, 2], [-130, -228, 110, 12, 62, 0, 3], [50, -236, 92, 8, 54, 0.05, 1], [250, -210, 120, 14, 66, 0, 0], [330, 0, 78, 9, 96, 0, 2],
+    [340, 190, 110, 12, 60, 0, 3], [130, 262, 100, 9, 52, 0, 2], [-70, 250, 110, 12, 54, 0, 0], [-290, 240, 100, 9, 56, 0, 1], [-560, -60, 130, 14, 70, 0.1, 3], [-500, -240, 90, 9, 50, 0.2, 2], [540, 150, 140, 14, 84, 0, 0],
+    [-60, -430, 160, 15, 84, 0, 3], [170, -450, 90, 9, 48, 0.1, 1], [330, -430, 150, 13, 74, 0, 0], [-300, -470, 120, 10, 60, -0.1, 2], [560, -190, 120, 11, 70, 0.1, 3],
+  ] as const) l.add("neighbour", x, z, { ry: r, p: { w, h, d, kind }, name: "Neighbouring building" });
 }

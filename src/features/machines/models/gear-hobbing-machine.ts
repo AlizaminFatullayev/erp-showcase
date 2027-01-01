@@ -116,8 +116,8 @@ export const gearHobbingMachine: MachineModel = {
     { sys: "workpiece", build: loader, at: [TX, 0, 0.92], offset: [0, 0, 0.6], move: (t) => ({ y: 0.44 * track(t, [[16.4, 0], [17.2, 1], [21, 1], [21.8, 0]]), ry: Math.PI * track(t, [[17.2, 0], [19.4, 0.5], [21.6, 0]]) - Math.PI / 2 }) },
     { sys: "coolant", build: tank(-0.1, -1.1, 1.8, 0.44), inner: true, offset: [0, 0, -1] },
     { sys: "enclosure", build: lampBar(-0.3, 2.62, 0.6, 1.4), offset: [0, 1.5, 0.4] },
-    { sys: "enclosure", shell: true, offset: [0, 2, 0], build: hood({ w: 3.05, h: 2.36, d: 2.5, z: 0.1, open: [-0.35, 0.85, 1.7, 1.5] }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.6], build: doors(-0.35, 0.85, 1.7, 1.5, 1.37) },
-    ...cabinet(1.95, 0.1, 0.7, 2.05, 1.4),
+    { sys: "enclosure", shell: true, offset: [0, 2, 0], build: hood({ of: "gear-hobbing-machine", w: 3.05, h: 2.36, d: 2.5, z: 0.1, open: [-0.35, 0.85, 1.7, 1.5] }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.6], build: doors(-0.35, 0.85, 1.7, 1.5, 1.37, 2, "gear-hobbing-machine") },
+    ...cabinet(1.95, 0.1, 0.7, 2.05, 1.4, [1, 0, 0], "gear-hobbing-machine"),
   ],
 };

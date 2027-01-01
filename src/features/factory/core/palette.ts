@@ -12,8 +12,8 @@ export const palette = {
   /** Marked traffic lanes. */
   lane: ["paint", "#3d434a"],
   wall: ["paint", "#2b3036"],
-  wood: ["paint", "#9a7146"],
-  woodDark: ["paint", "#6c4c2e"],
+  wood: ["paint", "#94765a"],
+  woodDark: ["paint", "#6a523d"],
   carton: ["paint", "#ad8458"],
   cartonLight: ["paint", "#c39e70"],
   asphalt: ["paint", "#12171b"],

@@ -24,6 +24,12 @@ const s = (p: P, k: string, d: string) => (typeof p[k] === "string" ? (p[k] as s
 
 const RACK = { bay: 2.7, level: 1.85, depth: 1.1 };
 
+/** The truck in one piece, for the ones that drive around. */
+const forkliftWhole = (b: SiteBuilder) => {
+  if (!b.part("forklift.frame")) return kit.forklift(plain(b));
+  for (const k of ["cover", "guard", "front", "rear", "mast", "forks"]) b.part(`forklift.${k}`);
+};
+
 const machine = (slug: MachineSlug): Asset => ({
   build: (b) => {
     const m = models[slug];
@@ -159,7 +165,7 @@ export const assets: Record<string, Asset> = {
   rail: { build: (b, p) => (b.box("steel", n(p, "length", 40), 0.07, 0.09, 0, 0, 0), void b.box("steel", n(p, "length", 40), 0.1, 0.1, 0, n(p, "height", 18), 0)) },
 
   /* movement of goods */
-  "forklift-loaded": { build: (b) => kit.forklift(plain(b)), goods: (b) => b.inst("p-cartons", 1.5, 0.12, 0, Math.PI / 2, 0.95) },
+  "forklift-loaded": { build: (b) => forkliftWhole(b), goods: (b) => b.inst("p-cartons", 1.5, 0.12, 0, Math.PI / 2, 0.95) },
   agv: { build: (b) => agv(b), goods: (b, p) => p.load && b.inst(String(p.load), 0, 0.34, 0) },
   "pallet-truck": {
     build: (b) => {
@@ -172,8 +178,17 @@ export const assets: Record<string, Asset> = {
   },
   "chip-bin": {
     build: (b) => {
-      b.prism("blue", [[-0.55, 0.2], [0.45, 0.2], [0.75, 0.95], [-0.6, 0.95]], 0.9);
-      b.box("steelDark", 1, 0.02, 0.7, 0.05, 0.9, 0);
+      // Tipping skip: pressed ribs, rolled rim, fork pockets, swarf inside
+      b.prism("blue", [[-0.55, 0.24], [0.42, 0.24], [0.74, 0.92], [-0.6, 0.92]], 0.86);
+      b.box("steel", 1.22, 0.03, 0.78, 0.07, 0.895, 0);
+      for (const z of [-0.45, 0.45]) b.box("blue", 1.42, 0.05, 0.05, 0.07, 0.9, z);
+      b.box("blue", 0.05, 0.05, 0.9, -0.62, 0.9, 0);
+      b.box("blue", 0.05, 0.05, 0.9, 0.76, 0.9, 0);
+      for (const z of [-0.44, 0.44]) for (const x of [-0.4, 0, 0.36]) b.box("blue", 0.05, 0.62, 0.03, x, 0.27, z);
+      for (const z of [-0.25, 0.25]) b.box("charcoal", 1.05, 0.09, 0.2, -0.05, 0.15, z);
+      b.bar("steelDark", 0.018, [-0.62, 0.75, -0.3], [-0.78, 1.02, -0.3]);
+      b.bar("steelDark", 0.018, [-0.62, 0.75, 0.3], [-0.78, 1.02, 0.3]);
+      b.bar("steelDark", 0.018, [-0.78, 1.02, -0.3], [-0.78, 1.02, 0.3]);
       for (const x of [-0.35, 0.35]) for (const z of [-0.35, 0.35]) b.cyl("rubber", 0.1, 0.06, x, 0.1, z, { axis: "z", seg: 10 });
     },
     near: true,
@@ -391,6 +406,8 @@ export const assets: Record<string, Asset> = {
   planter: {
     build: (b) => {
       b.box("render", 0.55, 0.55, 0.55, 0, 0, 0, { ch: 0.03 });
+      b.box("soil", 0.47, 0.02, 0.47, 0, 0.54, 0);
+      if (b.part("topiary", { at: [0, 0.45, 0] })) return;
       for (let i = 0; i < 6; i++) b.ball(i % 2 ? "leaf" : "leafDark", 0.24, Math.cos(i * 1.05) * 0.2, 0.85 + (i % 3) * 0.25, Math.sin(i * 1.05) * 0.2);
     },
     near: true,
@@ -421,11 +438,12 @@ export const assets: Record<string, Asset> = {
   sign: {
     // hanging department sign, readable from the main aisle
     build: (b) => {
-      b.box("trim", 4.2, 1.1, 0.14, 0, 6.2, 0, { ch: 0.02 });
-      b.box("white", 2.6, 0.16, 0.15, -0.4, 6.75, 0);
-      b.box("white", 1.7, 0.1, 0.15, -0.85, 6.45, 0);
-      b.box("amber", 0.5, 0.7, 0.15, 1.65, 6.4, 0);
-      for (const x of [-1.8, 1.8]) b.box("galvanised", 0.02, 4, 0.02, x, 7.3, 0);
+      // Plain aisle sign: direction arrow on a blue field, no lettering
+      b.box("galvanised", 3.2, 0.9, 0.05, 0, 6.3, 0);
+      b.box("white", 3.12, 0.82, 0.06, 0, 6.34, 0);
+      b.box("signBlue", 0.82, 0.82, 0.064, -1.15, 6.34, 0);
+      b.prism("white", [[-0.06, -0.24], [0.06, -0.24], [0.06, 0.02], [0.2, 0.02], [0, 0.26], [-0.2, 0.02], [-0.06, 0.02]], 0.068, -1.15, 6.75, 0);
+      for (const x of [-1.4, 1.4]) b.box("galvanised", 0.02, 4, 0.02, x, 7.3, 0);
     },
   },
 
@@ -435,7 +453,7 @@ export const assets: Record<string, Asset> = {
   /* outside */
   tree: { build: (b, p) => out.tree(b, n(p, "v", 1)) },
   hedge: { build: (b, p) => out.hedge(b, n(p, "length", 10)) },
-  car: { build: (b, p) => out.car(b, s(p, "c", "carWhite") as SiteColour) },
+  car: { build: (b, p) => out.car(b, s(p, "c", "carWhite") as SiteColour, s(p, "kind", "sedan")) },
   truck: { build: out.lorry },
   "lamp-post": { build: out.lampPost },
   fence: { build: (b, p) => out.fence(b, n(p, "length", 30)) },
@@ -446,8 +464,17 @@ export const assets: Record<string, Asset> = {
   tank: { build: (b, p) => out.tankVertical(b, n(p, "r", 2.2), n(p, "h", 6)) },
   "pipe-bridge": { build: (b, p) => out.pipeBridge(b, n(p, "length", 40), n(p, "y", 5.2)) },
   pylon: { build: out.pylon },
-  neighbour: { build: (b, p) => out.neighbour(b, n(p, "w", 60), n(p, "h", 10), n(p, "d", 40)) },
-  pad: { flat: true, build: (b, p) => void b.box(s(p, "c", "yard") as SiteColour, n(p, "w", 20), 0.12, n(p, "d", 20), 0, -0.1 + n(p, "y", 0), 0) },
+  neighbour: { build: (b, p) => out.neighbour(b, n(p, "w", 60), n(p, "h", 10), n(p, "d", 40), n(p, "kind", 0)) },
+  pad: { flat: true, build: (b, p) => out.pad(b, s(p, "c", "yard") as SiteColour, n(p, "w", 20), n(p, "d", 20), n(p, "y", 0), s(p, "kerbs", "")) },
+  manhole: { flat: true, build: (b, p) => out.manhole(b, !!p.gully) },
+  wood: {
+    // trees seen from a distance: n of them over w by d metres
+    build: (b, p) => void b.box("soil", n(p, "w", 60), 0.02, n(p, "d", 20), 0, -0.05, 0),
+    goods: (b, p, rnd) => {
+      const [w, d] = [n(p, "w", 60), n(p, "d", 20)];
+      for (let i = 0; i < n(p, "n", 40); i++) b.inst(`tree-${1 + Math.floor(rnd() * 5)}`, (rnd() - 0.5) * w, 0, (rnd() - 0.5) * d, rnd() * 6.28, 0.8 + rnd() * 0.7);
+    },
+  },
   kerb: { flat: true, build: (b, p) => void b.box("kerb", n(p, "w", 20), 0.16, 0.25, 0, 0, 0) },
   dashes: { flat: true, build: (b, p) => { for (let x = -n(p, "w", 40) / 2 + 2; x < n(p, "w", 40) / 2; x += 6) b.box("whiteLine", 3, 0.01, 0.15, x, 0.03, 0); } },
   "parking-lines": { flat: true, build: (b, p) => { const c = n(p, "count", 12); for (let i = 0; i <= c; i++) b.box("whiteLine", 0.1, 0.01, 5, (i - c / 2) * 2.7, 0.03, 0); } },

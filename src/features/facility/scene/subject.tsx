@@ -33,7 +33,7 @@ interface Subject {
 export const open: { subject: Subject | null; loading: boolean; failed: boolean } = { subject: null, loading: false, failed: false };
 
 const mark = (strength: number) =>
-  new THREE.MeshBasicMaterial({ color: "#f0a13c", transparent: true, opacity: strength, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  new THREE.MeshBasicMaterial({ color: "#3f6f8f", transparent: true, opacity: strength, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 
 /** Moves each piece in turn, so taking off ten screws reads as ten movements. */
 class Turns {

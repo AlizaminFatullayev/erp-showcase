@@ -4,6 +4,7 @@ export type Pose = "stand" | "walk" | "work" | "sit";
 
 /** A person, 1.78 m tall, facing +z. They give the halls their scale. */
 export function person(b: SiteBuilder, role: "operator" | "engineer" | "office" = "operator", pose: Pose = "stand") {
+  if (pose !== "sit" && b.part(`person.${role}.${pose}`)) return;
   const legs: SiteColour = role === "operator" ? "overall" : "suit";
   const top: SiteColour = role === "office" ? "shirt" : role === "engineer" ? "shirt" : "overall";
   const sit = pose === "sit";

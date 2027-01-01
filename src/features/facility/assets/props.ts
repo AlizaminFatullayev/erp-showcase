@@ -29,7 +29,12 @@ const defs: Record<string, (b: SiteBuilder) => void> = {
   },
   "p-totes": (b) => {
     pallet(b);
-    for (let l = 0; l < 3; l++) for (const x of [-0.29, 0.29]) b.box(l % 2 ? "slate" : "slateDark", 0.55, 0.29, 0.9, x, 0.15 + l * 0.31, 0);
+    for (let l = 0; l < 3; l++) for (const x of [-0.29, 0.29]) for (const z of [-0.24, 0.24]) {
+      // Stacking containers: drawn-in walls between a foot rim and a top rim
+      b.box("slate", 0.53, 0.28, 0.44, x, 0.145 + l * 0.29, z);
+      b.box("slate", 0.57, 0.05, 0.47, x, 0.375 + l * 0.29, z);
+      b.box("charcoal", 0.13, 0.035, 0.475, x, 0.325 + l * 0.29, z);
+    }
   },
   "p-blanks": (b) => {
     pallet(b);
@@ -65,6 +70,7 @@ const defs: Record<string, (b: SiteBuilder) => void> = {
     b.cyl("silver", 0.15, 0.2, 0, 0.12, 0, { seg: 16 });
   },
   drive: (b) => {
+    if (b.part("product")) return;
     b.box("graphite", 0.72, 0.08, 0.46, 0, 0, 0);
     b.box("housing", 0.36, 0.42, 0.4, 0.14, 0.08, 0, { ch: 0.04 });
     b.cyl("cobalt", 0.17, 0.36, -0.2, 0.28, 0, { axis: "x", seg: 16 });
@@ -80,6 +86,8 @@ const defs: Record<string, (b: SiteBuilder) => void> = {
     b.box("steelDark", 0.28, 0.01, 0.38, 0, 0.196, 0);
   },
 };
+
+for (let v = 1; v <= 5; v++) defs[`tree-${v}`] = (b) => void (b.part(`tree.${v}.far`) || b.ball("leaf", 2.6, 0, 4.6, 0));
 
 const cache = new Map<string, Built<SiteFinish>>();
 export function siteProp(name: string): Built<SiteFinish> {

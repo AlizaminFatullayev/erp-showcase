@@ -24,10 +24,12 @@ const reducer = (b: Parameters<BuildFn>[0], r: number, axis: "y" | "z") =>
   });
 
 const foot: BuildFn = (b) => {
+  if (b.part("robot.foot")) return;
   b.cyl("graphite", 0.52, 0.12, 0, 0, 0, { seg: 32 });
   for (let i = 0; i < 8; i++) b.cyl("steel", 0.028, 0.05, Math.cos(i * 0.785) * 0.46, 0.1, Math.sin(i * 0.785) * 0.46, { seg: 6 });
 };
 const footCasting: BuildFn = (b) => {
+  if (b.part("robot.casting")) return;
   b.cyl("charcoal", 0.4, 0.4, 0, 0.12, 0, { seg: 32, open: true });
   b.box("charcoal", 0.3, 0.22, 0.3, -0.42, 0.14, 0, { ch: 0.03 });
 };
@@ -36,6 +38,7 @@ const j1Drive: BuildFn = (b) => {
   servo(b, "y", [0, 0.32, 0], { r: 0.085, len: 0.18, dir: -1 });
 };
 const turret: BuildFn = (b) => {
+  if (b.part("robot.turret")) return;
   b.cyl("amber", 0.38, 0.35, 0, 0, 0, { seg: 32 });
   b.box("amber", 0.5, 0.6, 0.52, 0.05, 0.25, 0, { ch: 0.09 });
   b.cyl("graphite", 0.25, 0.66, 0.1, 0.62, 0, { axis: "z", seg: 32 });
@@ -46,6 +49,7 @@ const j2Drive: BuildFn = (b) => {
   bearing(b, "z", 0.17, [0.1, 0.62, 0.3]);
 };
 const lowerArm: BuildFn = (b) => {
+  if (b.part("robot.lower")) return;
   b.box("amber", 0.3, 1.5, 0.28, 0, 0, 0, { ch: 0.07 });
   b.cyl("graphite", 0.21, 0.46, 0, 1.5, 0, { axis: "z", seg: 32 });
 };
@@ -63,6 +67,7 @@ const j3Drive: BuildFn = (b) => {
   servo(b, "z", [0, 1.5, -0.04], { r: 0.08, len: 0.2, dir: -1 });
 };
 const upperArm: BuildFn = (b) => {
+  if (b.part("robot.upper")) return;
   b.box("amber", 0.34, 0.3, 0.3, 0, -0.15, 0, { ch: 0.06 });
   b.cyl("amber", 0.13, 1.1, 0.66, 0, 0, { axis: "x", seg: 28 });
   b.cyl("graphite", 0.15, 0.2, 1.3, 0, 0, { axis: "x", seg: 28 });

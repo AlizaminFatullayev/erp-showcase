@@ -1,0 +1,374 @@
+{
+"graphite": [
+"paint",
+"#25282b"
+],
+"charcoal": [
+"paint",
+"#15171a"
+],
+"rubber": [
+"paint",
+"#0b0d0f"
+],
+"concrete": [
+"paint",
+"#565c61"
+],
+"concreteDark": [
+"paint",
+"#3a4046"
+],
+"lane": [
+"paint",
+"#3d434a"
+],
+"wall": [
+"paint",
+"#2b3036"
+],
+"wood": [
+"paint",
+"#9a7146"
+],
+"woodDark": [
+"paint",
+"#6c4c2e"
+],
+"carton": [
+"paint",
+"#ad8458"
+],
+"cartonLight": [
+"paint",
+"#c39e70"
+],
+"asphalt": [
+"paint",
+"#12171b"
+],
+"line": [
+"paint",
+"#aab4ba"
+],
+"brick": [
+"paint",
+"#8d4c3a"
+],
+"cloth": [
+"paint",
+"#bcae90"
+],
+"clothBlue": [
+"paint",
+"#4a5664"
+],
+"clothGreen": [
+"paint",
+"#747d82"
+],
+"film": [
+"paint",
+"#a9b0b4"
+],
+"ice": [
+"paint",
+"#b9c0c5"
+],
+"housing": [
+"gloss",
+"#d2d5d7"
+],
+"housingDark": [
+"gloss",
+"#596067"
+],
+"white": [
+"gloss",
+"#d6d7d9"
+],
+"cobalt": [
+"gloss",
+"#27507f"
+],
+"cobaltDark": [
+"gloss",
+"#1d3552"
+],
+"blue": [
+"gloss",
+"#3c6a97"
+],
+"amber": [
+"gloss",
+"#d9771c"
+],
+"amberDark": [
+"gloss",
+"#8c4b15"
+],
+"red": [
+"gloss",
+"#8f3f35"
+],
+"slate": [
+"gloss",
+"#66727d"
+],
+"slateDark": [
+"gloss",
+"#4b555f"
+],
+"board": [
+"gloss",
+"#2f4a40"
+],
+"steel": [
+"metal",
+"#a4a9ad"
+],
+"steelDark": [
+"metal",
+"#4e5358"
+],
+"copper": [
+"metal",
+"#b0785a"
+],
+"brass": [
+"metal",
+"#bd9d66"
+],
+"silver": [
+"chrome",
+"#e2e4e6"
+],
+"glass": [
+"glass",
+"#b3bec4"
+],
+"lamp": [
+"emit",
+"#f4f5f6"
+],
+"lampWarm": [
+"emit",
+"#f0d0a6"
+],
+"screen": [
+"emit",
+"#1f262b"
+],
+"screenLine": [
+"emit",
+"#c3ccd1"
+],
+"iceLight": [
+"emit",
+"#dfe3e6"
+],
+"amberLight": [
+"emit",
+"#dcb679"
+],
+"greenLight": [
+"emit",
+"#93bfa3"
+],
+"slab": [
+"floor",
+"#9b9e9f"
+],
+"slabLab": [
+"tile",
+"#c9cbcb"
+],
+"carpet": [
+"paint",
+"#4c5054"
+],
+"timber": [
+"paint",
+"#8a7257"
+],
+"road": [
+"asphalt",
+"#55585b"
+],
+"yard": [
+"asphalt",
+"#8d8e8d"
+],
+"kerb": [
+"paint",
+"#a9a8a3"
+],
+"paving": [
+"tile",
+"#a5a39d"
+],
+"grass": [
+"grass",
+"#5d6b49"
+],
+"field": [
+"grass",
+"#76835f"
+],
+"soil": [
+"paint",
+"#54483c"
+],
+"panelLight": [
+"cladding",
+"#c9cccd"
+],
+"panelDark": [
+"cladding",
+"#41464b"
+],
+"panelInner": [
+"cladding",
+"#d3d5d4"
+],
+"roof": [
+"roofing",
+"#9ea2a4"
+],
+"plinth": [
+"paint",
+"#7f8182"
+],
+"trim": [
+"gloss",
+"#2d3135"
+],
+"render": [
+"paint",
+"#cfcfcb"
+],
+"ceiling": [
+"paint",
+"#dededb"
+],
+"window": [
+"window",
+"#20282d"
+],
+"skylight": [
+"skylight",
+"#dfe8ee"
+],
+"solar": [
+"window",
+"#131c2b"
+],
+"clear": [
+"glass",
+"#c4d2d6"
+],
+"girder": [
+"gloss",
+"#5b646c"
+],
+"galvanised": [
+"metal",
+"#b4b8ba"
+],
+"duct": [
+"metal",
+"#c3c7c9"
+],
+"sprinkler": [
+"gloss",
+"#8e352d"
+],
+"tray": [
+"metal",
+"#8d9295"
+],
+"highbay": [
+"lamp",
+"#fff3df"
+],
+"yellow": [
+"paint",
+"#e0aa2e"
+],
+"whiteLine": [
+"paint",
+"#dcdcd6"
+],
+"walkway": [
+"paint",
+"#3f7a5c"
+],
+"exit": [
+"emit",
+"#4f9a72"
+],
+"signRed": [
+"gloss",
+"#a83a30"
+],
+"signBlue": [
+"gloss",
+"#2f5277"
+],
+"vest": [
+"paint",
+"#d79a35"
+],
+"overall": [
+"paint",
+"#39485a"
+],
+"shirt": [
+"paint",
+"#b9bdc2"
+],
+"suit": [
+"paint",
+"#2b2f36"
+],
+"skin": [
+"paint",
+"#b58a6c"
+],
+"helmet": [
+"gloss",
+"#e4e3dd"
+],
+"leaf": [
+"foliage",
+"#5f7f3a"
+],
+"leafDark": [
+"foliage",
+"#456430"
+],
+"bark": [
+"paint",
+"#5b4a3b"
+],
+"carWhite": [
+"gloss",
+"#d7d9da"
+],
+"carSilver": [
+"gloss",
+"#8f9599"
+],
+"carBlack": [
+"gloss",
+"#1b1e21"
+],
+"carBlue": [
+"gloss",
+"#34495f"
+],
+"carRed": [
+"gloss",
+"#7b2f2a"
+]
+}

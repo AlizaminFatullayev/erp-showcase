@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { libraryPart } from "./library";
 import { palette, type Colour, type Finish } from "./palette";
 
 type Swatch = readonly [finish: string, hex: string];
@@ -213,6 +214,28 @@ export class Builder<C extends string = Colour, F extends string = Finish> {
     const shape = new THREE.Shape(outline.map(([px, py]) => new THREE.Vector2(px, py)));
     const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
     return this.add(g, colour, new THREE.Matrix4().setPosition(x, y, z - depth / 2));
+  }
+
+  /**
+   * Shape modelled in Blender (art/blender), standing at the origin. False while the library is
+   * not loaded, so the caller can draw its simpler version. `tint` paints white areas.
+   */
+  part(name: string, o: { at?: [number, number, number]; ry?: number; scale?: number | [number, number, number]; tint?: C } = {}): boolean {
+    const list = libraryPart(name);
+    if (!list) return false;
+    const s = typeof o.scale === "number" ? [o.scale, o.scale, o.scale] : (o.scale ?? [1, 1, 1]);
+    const m = new THREE.Matrix4().makeRotationY(o.ry ?? 0).scale(new THREE.Vector3(s[0], s[1], s[2])).setPosition(...(o.at ?? [0, 0, 0])).premultiply(this.m);
+    for (const { finish, geometry } of list) {
+      const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+      g.applyMatrix4(m);
+      if (o.tint) {
+        const c = new THREE.Color(this.table[o.tint][1]), a = g.attributes.color;
+        for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * c.r, a.getY(i) * c.g, a.getZ(i) * c.b);
+      }
+      if (!this.parts.has(finish)) this.parts.set(finish, []);
+      this.parts.get(finish)!.push(g);
+    }
+    return true;
   }
 
   /** Places one instance of a repeated prop from objects/props.ts. */

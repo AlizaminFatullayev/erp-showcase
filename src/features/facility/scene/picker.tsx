@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { inspect, selectObject, selectZone, sizes, useFacility, type Selection } from "../store";
 import type { Facility, Vec3, Zone } from "../types";
+import { site } from "../engine/site-materials";
 import { matrixOf } from "./batches";
 import { rig, walkTo } from "./rig";
 import { open } from "./subject";
@@ -225,50 +226,22 @@ export function zoneAt(facility: Facility, building: string, x: number, z: numbe
   return list.sort((a, b) => far(a) - far(b))[0];
 }
 
-/** Outline of a zone and frame around a machine: thin lines, one for the pointer and one for the choice. */
+/** What the pointer rests on brightens a little. The editor also frames the object being worked on. */
 function Marks({ scene, facility }: { scene: THREE.Scene; facility: Facility }) {
-  const refs = useRef<{ zone: THREE.Mesh; frame: THREE.LineSegments }[]>([]);
+  const ref = useRef<THREE.LineSegments | null>(null);
   useEffect(() => {
-    const group = new THREE.Group();
-    const made = [0, 1].map((k) => {
-      const zone = new THREE.Mesh(
-        new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
-        new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
-          uniforms: { uOn: { value: 0 }, uSize: { value: new THREE.Vector3(1, 1, 1) }, uCol: { value: new THREE.Color(k ? "#ffb35c" : "#eef3f6") } },
-          vertexShader: `varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-          fragmentShader: /* glsl */ `
-            varying vec3 vP; varying vec3 vN; uniform float uOn; uniform vec3 uSize, uCol;
-            void main(){
-              vec3 m = vec3(vP.x + .5, vP.y, vP.z + .5) * uSize;
-              vec2 q = abs(vN.y) > .5 ? m.xz : abs(vN.x) > .5 ? m.zy : m.xy;
-              vec2 s = abs(vN.y) > .5 ? uSize.xz : abs(vN.x) > .5 ? uSize.zy : uSize.xy;
-              vec2 e = min(q, s - q);
-              vec2 w = fwidth(q) * 1.3;
-              float line = 1. - min(smoothstep(0., w.x, e.x), smoothstep(0., w.y, e.y));
-              float ground = abs(vN.y) > .5 ? step(vP.y, .5) : 0.;
-              float rise = abs(vN.y) > .5 ? 0. : 1. - vP.y;
-              float a = line * (abs(vN.y) > .5 ? .9 : .28) + ground * .1 + rise * rise * .09;
-              if (a < .003) discard;
-              gl_FragColor = vec4(uCol, a * uOn);
-            }`,
-        }),
-      );
-      const frame = new THREE.LineSegments(corners(), new THREE.LineBasicMaterial({ color: k ? "#ffb35c" : "#ffffff", transparent: true, opacity: 0, depthTest: false }));
-      for (const m of [zone, frame]) {
-        m.renderOrder = 10;
-        m.visible = false;
-        m.matrixAutoUpdate = false;
-        m.raycast = () => {};
-        group.add(m);
-      }
-      return { zone, frame };
-    });
-    refs.current = made;
-    scene.add(group);
+    const frame = new THREE.LineSegments(corners(), new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthTest: false }));
+    frame.renderOrder = 10;
+    frame.visible = false;
+    frame.matrixAutoUpdate = false;
+    frame.raycast = () => {};
+    ref.current = frame;
+    scene.add(frame);
     return () => {
-      scene.remove(group);
-      made.forEach(({ zone, frame }) => [zone, frame].forEach((m) => (m.geometry.dispose(), (m.material as THREE.Material).dispose())));
+      scene.remove(frame);
+      frame.geometry.dispose();
+      frame.material.dispose();
+      site.uHoverOn.value = 0;
     };
   }, [scene]);
 
@@ -276,38 +249,44 @@ function Marks({ scene, facility }: { scene: THREE.Scene; facility: Facility }) 
   useFrame((_, dt) => {
     const s = useFacility.getState();
     const k = 1 - Math.exp(-dt * 10);
-    [s.hovered, s.selection].forEach((sel, n) => {
-      const pair = refs.current[n];
-      if (!pair) return;
-      const quiet = (n === 0 && sel?.id === s.selection?.id) || s.section.exploded || !!s.section.floor;
-      const z = sel?.kind === "zone" && !quiet ? facility.zones.find((q) => q.id === sel.id) : undefined;
-      const mat = pair.zone.material as THREE.ShaderMaterial;
-      const on = mat.uniforms.uOn;
-      // A chosen zone keeps its outline only while it is seen from outside.
-      const from = s.flight && n === 1 && z && !s.section.hidden.includes("roof") && inside(z, s.flight.position[0], s.flight.position[2]) ? 0 : 1;
-      on.value += ((z ? from : 0) - on.value) * k;
-      pair.zone.visible = on.value > 0.01;
-      if (z) {
-        const [x0, z0, x1, z1] = z.area;
-        const b = facility.buildings.find((q) => q.id === z.building);
-        const h = s.section.hidden.includes("roof") || !b ? z.height : b.height + 0.4;
-        mat.uniforms.uSize.value.set(x1 - x0, h, z1 - z0);
-        pair.zone.matrix.makeScale(x1 - x0, h, z1 - z0).setPosition((x0 + x1) / 2, 0.06, (z0 + z1) / 2);
-        pair.zone.matrixWorldNeedsUpdate = true;
-      }
-      const o = (sel?.kind === "equipment" || sel?.kind === "object") && !quiet && s.inspect?.id !== sel.id ? facility.objects.find((q) => q.id === sel.id) : undefined;
-      const line = pair.frame.material as THREE.LineBasicMaterial;
-      line.opacity += ((o ? 0.95 : 0) - line.opacity) * k;
-      pair.frame.visible = line.opacity > 0.02;
-      const size = o && sizes.get(o.id);
-      if (o && size) {
-        m.b.makeScale(size.size[0] + 0.16, size.size[1] + 0.12, size.size[2] + 0.16).setPosition(...size.centre);
-        pair.frame.matrix.multiplyMatrices(matrixOf(drag.id === o.id ? { ...o, at: drag.at } : o, m.a), m.b);
-        pair.frame.matrixWorldNeedsUpdate = true;
-      }
-    });
+    const h = s.hovered && !s.presenting && !s.section.exploded && !s.section.floor && s.hovered.id !== s.selection?.id ? s.hovered : null;
+    const lit = h ? footprint(facility, h) : null;
+    if (lit) {
+      site.uHoverBox.value.set(lit[0], lit[1], lit[2], lit[3]);
+      site.uHoverTop.value = lit[4];
+    }
+    site.uHoverOn.value += ((lit ? 1 : 0) - site.uHoverOn.value) * k;
+    if (site.uHoverOn.value < 0.004) site.uHoverOn.value = 0;
+
+    const frame = ref.current;
+    if (!frame) return;
+    const o = s.editing && s.selection && s.selection.kind !== "zone" ? facility.objects.find((q) => q.id === s.selection!.id) : undefined;
+    const line = frame.material as THREE.LineBasicMaterial;
+    line.opacity += ((o ? 0.95 : 0) - line.opacity) * k;
+    frame.visible = line.opacity > 0.02;
+    const size = o && sizes.get(o.id);
+    if (o && size) {
+      m.b.makeScale(size.size[0] + 0.16, size.size[1] + 0.12, size.size[2] + 0.16).setPosition(...size.centre);
+      frame.matrix.multiplyMatrices(matrixOf(drag.id === o.id ? { ...o, at: drag.at } : o, m.a), m.b);
+      frame.matrixWorldNeedsUpdate = true;
+    }
   }, -0.3);
   return null;
+}
+
+/** Edges on the ground and top of a zone or an object. */
+function footprint(facility: Facility, sel: NonNullable<Selection>): [number, number, number, number, number] | null {
+  if (sel.kind === "zone") {
+    const z = facility.zones.find((q) => q.id === sel.id);
+    const b = facility.buildings.find((q) => q.id === z?.building);
+    return z ? [z.area[0] - 1.4, z.area[1] - 1.4, z.area[2] + 1.4, z.area[3] + 1.4, (b?.height ?? z.height) + 3] : null;
+  }
+  const o = facility.objects.find((q) => q.id === sel.id), size = sizes.get(sel.id);
+  if (!o || !size) return null;
+  const c = Math.abs(Math.cos(o.ry ?? 0)), n = Math.abs(Math.sin(o.ry ?? 0)), [w, h, d] = size.size;
+  const at = new THREE.Vector3(...size.centre).applyMatrix4(matrixOf(o));
+  const [x, z] = [(w * c + d * n) / 2 + 0.05, (w * n + d * c) / 2 + 0.05];
+  return [at.x - x, at.z - z, at.x + x, at.z + z, o.at[1] + size.centre[1] + h / 2 + 0.05];
 }
 
 /** Corner brackets of a unit box. */
