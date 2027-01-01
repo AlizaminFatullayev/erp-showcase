@@ -14,6 +14,9 @@ const block = (c: SiteColour, h: number, label = true) => (b: SiteBuilder) => {
 const stacked = (a: SiteColour, c: SiteColour, rows: number, h: number) => (b: SiteBuilder) => {
   pallet(b);
   for (let i = 0; i < rows; i++) b.box(i % 2 ? a : c, 1.14 - (i % 2) * 0.03, h / rows - 0.012, 0.94 - (i % 2) * 0.03, 0, 0.14 + (i * h) / rows, 0);
+  // Joints between the cartons of a layer
+  b.box("woodDark", 0.008, h - 0.02, 0.943, 0, 0.145, 0);
+  b.box("woodDark", 1.143, h - 0.02, 0.008, 0, 0.145, 0);
 };
 
 const defs: Record<string, (b: SiteBuilder) => void> = {
@@ -87,6 +90,10 @@ const defs: Record<string, (b: SiteBuilder) => void> = {
   },
 };
 
+/** Closer versions of goods that stand on the floor, where people walk past them. */
+const CLOSE: Record<string, string> = { "p-empty": "pallet", "p-wrapped": "pallet.wrapped", "p-wrapped-low": "pallet.wrapped.low", "p-cartons": "pallet.cartons", "p-cartons-low": "pallet.cartons.low", "p-drums": "pallet.drums" };
+for (const [name, part] of Object.entries(CLOSE)) defs[`${name}+`] = (b) => void (b.part(part) || defs[name](b));
+export const closeUp = (name: string) => (name in CLOSE ? `${name}+` : name);
 for (let v = 1; v <= 5; v++) defs[`tree-${v}`] = (b) => void (b.part(`tree.${v}.far`) || b.ball("leaf", 2.6, 0, 4.6, 0));
 
 const cache = new Map<string, Built<SiteFinish>>();

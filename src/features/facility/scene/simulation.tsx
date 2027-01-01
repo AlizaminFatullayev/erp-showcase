@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { siteProp } from "../assets/props";
+import { closeUp, siteProp } from "../assets/props";
 import { Path } from "../engine/path";
 import { clock, goTo, runLength, stageStarts, useFacility } from "../store";
 import type { Facility, LoadForm, Move, Vec3 } from "../types";
@@ -55,7 +55,7 @@ function run(world: World, facility: Facility) {
   for (const l of loads) {
     if (l.form === "none") continue;
     if (!forms.has(l.form)) {
-      const g = solid(siteProp(PROP[l.form]).meshes);
+      const g = solid(siteProp(closeUp(PROP[l.form])).meshes);
       // Finished drives stand upright on their pallet.
       if (l.form === "assemblies") for (const x of [-0.3, 0.3]) for (const z of [-0.25, 0.25]) for (const { geometry, finish } of siteProp("drive").meshes) {
         const m = new THREE.Mesh(geometry, world.common.materials[finish]);

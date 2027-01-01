@@ -6,6 +6,7 @@ import type { MachineSlug } from "@/features/machines/types";
 import { extraModels } from "../equipment/extra";
 import { plain, type SiteBuilder, type SiteColour } from "../engine/finishes";
 import { person, type Pose } from "./people";
+import { closeUp } from "./props";
 import * as out from "./site";
 
 type P = Record<string, number | string | boolean>;
@@ -127,7 +128,7 @@ export const assets: Record<string, Asset> = {
         if (rnd() > n(p, "fill", 0.85)) continue;
         const kind = kinds[Math.floor(rnd() * kinds.length)];
         const [x, z] = [(i - (c - 1) / 2) * gx, (k - (r - 1) / 2) * gz];
-        for (let l = 0; l < n(p, "stack", 1); l++) b.inst(kind, x, l * n(p, "dy", 1), z, (rnd() - 0.5) * 0.05);
+        for (let l = 0; l < n(p, "stack", 1); l++) b.inst(closeUp(kind), x, l * n(p, "dy", 1), z, (rnd() - 0.5) * 0.05);
       }
     },
   },
@@ -160,15 +161,16 @@ export const assets: Record<string, Asset> = {
       b.box("slate", 0.9, 1.9, 0.6, -2, 0.5, 0);
       for (let i = 0; i < h; i += 0.5) b.box("steel", 0.03, 0.03, 0.3, -1.45, 0.6 + i, 0);
     },
-    goods: (b, p) => b.inst("p-wrapped", 0, n(p, "at", 7) + 0.16, 0),
+    goods: (b, p) => b.inst("p-wrapped+", 0, n(p, "at", 7) + 0.16, 0),
   },
   rail: { build: (b, p) => (b.box("steel", n(p, "length", 40), 0.07, 0.09, 0, 0, 0), void b.box("steel", n(p, "length", 40), 0.1, 0.1, 0, n(p, "height", 18), 0)) },
 
   /* movement of goods */
-  "forklift-loaded": { build: (b) => forkliftWhole(b), goods: (b) => b.inst("p-cartons", 1.5, 0.12, 0, Math.PI / 2, 0.95) },
+  "forklift-loaded": { build: (b) => forkliftWhole(b), goods: (b) => b.inst("p-cartons+", 1.5, 0.12, 0, Math.PI / 2, 0.95) },
   agv: { build: (b) => agv(b), goods: (b, p) => p.load && b.inst(String(p.load), 0, 0.34, 0) },
   "pallet-truck": {
     build: (b) => {
+      if (b.part("pallet-jack")) return;
       for (const z of [-0.2, 0.2]) b.box("amber", 1.15, 0.07, 0.16, 0.3, 0.08, z);
       b.box("amber", 0.25, 0.5, 0.5, -0.42, 0.08, 0, { ch: 0.05 });
       b.bar("charcoal", 0.025, [-0.5, 0.5, 0], [-0.95, 1.15, 0]);
@@ -333,6 +335,7 @@ export const assets: Record<string, Asset> = {
   switchgear: {
     build: (b, p) => {
       for (let i = 0; i < n(p, "count", 6); i++) b.at(i * 0.82, 0, 0, 0, () => {
+        if (b.part("switchgear")) return;
         b.box("charcoal", 0.8, 0.1, 0.9, 0, 0, 0);
         b.box("housing", 0.79, 2.15, 0.9, 0, 0.1, 0, { ch: 0.012 });
         b.box("graphite", 0.5, 0.28, 0.01, 0, 1.7, 0.455);
@@ -344,6 +347,7 @@ export const assets: Record<string, Asset> = {
   },
   boiler: {
     build: (b) => {
+      if (b.part("boiler")) return void b.cyl("duct", 0.32, 6, -1.6, 2.2, 0, { seg: 24 });
       b.box("girder", 4.6, 0.25, 1.5, 0, 0, 0);
       b.cyl("housing", 1, 4, 0, 1.3, 0, { axis: "x", seg: 32 });
       b.cyl("slateDark", 1.02, 0.25, 2, 1.3, 0, { axis: "x", seg: 32 });
@@ -533,6 +537,7 @@ export function agv(b: SiteBuilder) {
 }
 
 function cmm(b: SiteBuilder) {
+  if (b.part("cmm")) return;
   for (const x of [-1.3, 1.3]) for (const z of [-1.6, 1.6]) b.box("slate", 0.4, 0.55, 0.4, x, 0, z);
   b.box("graphite", 3.1, 0.42, 4.2, 0, 0.5, 0, { ch: 0.03 });
   for (const s of [-1, 1]) b.box("housing", 0.3, 1.9, 0.7, s * 1.32, 0.92, -0.4, { ch: 0.05 });
