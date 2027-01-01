@@ -78,7 +78,7 @@ const presentations: Presentation[] = [
     name: "Company presentation",
     steps: [
       { id: "welcome", title: "Welcome", text: "One site, one flow: steel arrives in the west, finished drives leave in the east.", view: "overview", seconds: 12, transition: "glide", orbit: true },
-      { id: "facility", title: "The facility", text: "Six connected buildings. With the roof open, every department is in view.", view: "open-plan", seconds: 12, transition: "glide", figures: ["site.area", "site.people"] },
+      { id: "facility", title: "The facility", text: "Seven connected buildings. With the roof open, every department is in view.", view: "open-plan", seconds: 12, transition: "glide", figures: ["site.area", "site.people"] },
       { id: "capacity", title: "Production capacity", text: "Two lines are planned for 480 geared drives a day.", view: "main-hall", seconds: 12, transition: "glide", figures: ["line.out", "line.oee", "line.rate"] },
       { id: "materials", title: "Raw material warehouse", text: "Material is registered at the dock and stored next to the machines that need it.", view: "raw", zone: "raw", seconds: 12, transition: "glide", figures: ["raw.fill", "raw.cover"] },
       { id: "operations", title: "Manufacturing operations", text: "Sheets are cut, bent and welded in one hall, without transport between sites.", view: "fabrication", zone: "fabrication", seconds: 12, transition: "glide", figures: ["fab.use", "fab.sheets"] },

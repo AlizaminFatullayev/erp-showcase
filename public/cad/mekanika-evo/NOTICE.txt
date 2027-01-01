@@ -1,0 +1,14 @@
+Mekanika EVO-S V1.0, model for the web
+Copyright 2025 Mekanika SRL. Licence: CERN Open Hardware Licence Version 2, Strongly Reciprocal (LICENSE.txt).
+
+Source: https://github.com/mekanika-dev/evo (cad/EVO-S V1.0.stp, and the parts list in bom/)
+
+Changed on 1 January 2027: turned into triangles and simplified for the web, thread detail reduced,
+bought units merged into one piece each, pieces named and grouped, removal order and directions added.
+The changed model (parts.glb, tree.json) is offered under the same licence. The scripts that made it are
+in scripts/cad of https://github.com/AlizaminFatullayev/erp-showcase, with the rules in
+scripts/cad/mekanika-evo.rules.json.
+
+Provided without warranty. The removal order is worked out from the geometry and is not a service
+instruction: use the maker's own guides for work on a real machine.
+This website is not connected with or endorsed by Mekanika SRL.

@@ -142,7 +142,7 @@ export function Share() {
       </div>
       <p>{t.share.note}</p>
       <dl className="fx-facts">
-        <div><dt>{t.share.public}</dt><dd>{t.settings.connected}</dd></div>
+        <div><dt>{t.share.public}</dt><dd>{t.share.works}</dd></div>
         <div><dt>{t.share.private}</dt><dd>{t.share.server.split(".")[0]}</dd></div>
         <div><dt>{t.share.expiring}</dt><dd>{t.share.server.split(".")[0]}</dd></div>
       </dl>

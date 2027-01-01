@@ -10,9 +10,13 @@ import { budgets, largestFile, largestSite, largestTexture } from "./budget.mjs"
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
 const problems = [];
 
-for (const file of (await readdir("public/models")).filter((f) => f.endsWith(".glb"))) {
-  const { size } = await stat(`public/models/${file}`);
-  const report = inspect(await io.read(`public/models/${file}`));
+const models = [
+  ...(await readdir("public/models")).map((f) => [f, `public/models/${f}`]),
+  ...(await readdir("public/cad", { recursive: true })).map((f) => [`cad/${f}`, `public/cad/${f}`]),
+].filter(([f]) => f.endsWith(".glb"));
+for (const [file, at] of models) {
+  const { size } = await stat(at);
+  const report = inspect(await io.read(at));
   const triangles = report.meshes.properties.reduce((n, m) => n + m.glPrimitives, 0);
   const texture = Math.max(0, ...report.textures.properties.flatMap((t) => t.resolution.split("x").map(Number)));
   const limit = budgets.find((b) => b.match.test(file));

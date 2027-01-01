@@ -14,8 +14,8 @@ const site = {
   yard: ["asphalt", "#8d8e8d"],
   kerb: ["paint", "#a9a8a3"],
   paving: ["tile", "#a5a39d"],
-  grass: ["grass", "#68794b"],
-  field: ["grass", "#7f8c62"],
+  grass: ["grass", "#5d6b49"],
+  field: ["grass", "#76835f"],
   soil: ["paint", "#54483c"],
   // envelope
   panelLight: ["cladding", "#c9cccd"],

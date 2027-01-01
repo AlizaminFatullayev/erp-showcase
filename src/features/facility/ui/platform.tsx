@@ -20,6 +20,7 @@ import { Toolbar } from "./toolbar";
 import "./platform.css";
 
 const Viewport = dynamic(() => import("../scene/viewport"), { ssr: false });
+const Debug = dynamic(() => import("./debug"), { ssr: false });
 
 /** Whether this browser can draw the scene at all. Asked once, on the client. */
 export function canDraw() {
@@ -51,6 +52,9 @@ export function Platform({ facility }: { facility: Facility }) {
   useEffect(() => {
     if (begun.current) return;
     begun.current = true;
+    // Links from before the facility became the home page.
+    const old = new URLSearchParams(location.search).get("area");
+    if (old) return location.replace(`${asset("/erp")}?area=${encodeURIComponent(old)}${location.hash}`);
     void (async () => {
       const shared = location.hash.startsWith("#show=") ? await linkShare.open(location.href) : undefined;
       const good = shared && shared.facility === facility.id;
@@ -99,11 +103,11 @@ function Interface({ notice, clear }: { facility: Facility; notice: string | nul
   const search = useFacility((s) => s.search);
   const settings = useFacility((s) => s.settings);
   const share = useFacility((s) => s.share);
-  // A phone has room for one sheet: what was opened last replaces the other.
+  // Small windows have room for one panel: what was opened last replaces the other.
   useEffect(
     () =>
       useFacility.subscribe((now, was) => {
-        if (window.innerWidth > 820) return;
+        if (window.innerWidth > 1020) return;
         if (now.selection && now.selection !== was.selection && now.panel && now.panel === was.panel) useFacility.setState({ panel: null });
         else if (now.panel && now.panel !== was.panel && now.selection) useFacility.setState({ selection: null, inspect: null });
       }),
@@ -120,6 +124,7 @@ function Interface({ notice, clear }: { facility: Facility; notice: string | nul
           <Navigator />
           <Details />
           <MoveHelp />
+          {new URLSearchParams(location.search).get("debug") === "1" && <Debug />}
           <div className="fx-dock">
             {running && <SimulationBar />}
             <Toolbar />
@@ -139,6 +144,7 @@ export function TopBar() {
   const facility = useFacility((s) => s.facility);
   const mode = useFacility((s) => (s.inspect ? "focus" : s.sim.on ? "simulation" : s.nav !== "orbit" ? s.nav : s.section.exploded || s.section.cut || s.section.hidden.length || s.section.building || s.section.floor ? "section" : s.flight?.position === s.facility.bookmarks.find((b) => b.id === s.facility.home)?.position ? "overview" : "orbit"));
   const view = useFacility((s) => {
+    if (s.sim.on && s.sim.follow) return s.facility.scenario.stages[s.sim.stage].name;
     if (s.selection?.kind === "equipment") return s.facility.objects.find((o) => o.id === s.selection!.id)?.name;
     if (s.section.floor) return s.facility.buildings.flatMap((b) => b.floors ?? []).find((f) => f.id === s.section.floor)?.name;
     if (s.selection?.kind === "zone") return s.facility.zones.find((z) => z.id === s.selection!.id)?.name;
@@ -254,12 +260,12 @@ function useAddress(on: boolean) {
     const s = useFacility.getState();
     if (s.guest || s.presenting) return;
     const u = new URL(location.href);
-    const debug = u.searchParams.has("debug");
+    const debug = u.searchParams.get("debug");
     u.search = "";
     u.hash = "";
     if (selection?.kind === "zone") u.searchParams.set("zone", selection.id);
     if (selection?.kind === "equipment") u.searchParams.set("machine", selection.id);
-    if (debug) u.searchParams.set("debug", "1");
+    if (debug !== null) u.searchParams.set("debug", debug);
     if (u.href !== location.href) history.replaceState(history.state, "", u);
   }, [selection, on]);
 }

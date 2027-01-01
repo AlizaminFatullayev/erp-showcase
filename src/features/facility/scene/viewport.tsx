@@ -37,12 +37,12 @@ const startTier = (q: string, small: boolean) => (q === "high" ? 0 : q === "bala
 export const stats = { fps: 0, calls: 0, triangles: 0, textures: 0, geometries: 0, tier: 0, built: 0 };
 
 /** Draws the finished picture, and lowers or raises its cost to hold a steady pace. */
-function Output({ world, small }: { world: World; small: boolean }) {
+function Output({ world, small, setDpr }: { world: World; small: boolean; setDpr: (v: number) => void }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
-  const setDpr = useThree((s) => s.setDpr);
+  const live = useThree((s) => s.viewport.dpr);
   const quality = useFacility((s) => s.quality);
   const light = useFacility((s) => s.light);
   const technical = useFacility((s) => s.technical);
@@ -57,8 +57,8 @@ function Output({ world, small }: { world: World; small: boolean }) {
   const dpr = Math.min(tier.dpr, typeof window === "undefined" ? 1 : window.devicePixelRatio * (tier.dpr > 1 ? 1 : tier.dpr));
   useEffect(() => setDpr(dpr), [setDpr, dpr]);
   useEffect(() => {
-    pipe.setSize(Math.round(size.width * dpr), Math.round(size.height * dpr));
-  }, [pipe, size, dpr]);
+    pipe.setSize(Math.floor(size.width * live), Math.floor(size.height * live));
+  }, [pipe, size, live]);
   useEffect(() => () => pipe.dispose(), [pipe]);
   useEffect(() => {
     const l = world.light(light);
@@ -95,13 +95,16 @@ function Output({ world, small }: { world: World; small: boolean }) {
   return null;
 }
 
-function Plant({ facility, small }: { facility: Facility; small: boolean }) {
+function Plant({ facility, small, setDpr }: { facility: Facility; small: boolean; setDpr: (v: number) => void }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   const [world, setWorld] = useState<World | null>(null);
   const gone = useRef(0);
+  const began = useRef(0);
   useEffect(() => {
+    began.current = performance.now();
+    stats.built = 0;
     const w = new World(useFacility.getState().facility, gl, scene, small ? 1024 : 4096);
     // The world owns GPU resources, so it lives and dies with this effect.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -123,6 +126,7 @@ function Plant({ facility, small }: { facility: Facility; small: boolean }) {
     const s = useFacility.getState();
     if (world.build(rig.travelling ? 5 : 14) || s.ready < 1) {
       const p = world.progress;
+      if (p === 1 && !stats.built) stats.built = Math.round(performance.now() - began.current);
       if (p === 1 || p - s.ready > 0.04) useFacility.setState({ ready: p });
     }
     const want = s.inspect?.isolated ? 1 : 0;
@@ -147,7 +151,7 @@ function Plant({ facility, small }: { facility: Facility; small: boolean }) {
       <Picker world={world} facility={facility} />
       <Labels world={world} />
       <MeasureProjector draw={measureLine} />
-      <Output world={world} small={small} />
+      <Output world={world} small={small} setDpr={setDpr} />
     </>
   );
 }
@@ -161,16 +165,18 @@ function debugHandle(world: World, camera: THREE.Camera) {
 
 export default function Viewport({ small }: { small: boolean }) {
   const facility = useFacility((s) => s.facility);
+  // Held here because the canvas applies its own value again whenever it updates.
+  const [dpr, setDpr] = useState(1);
   return (
     <Canvas
       flat
-      dpr={1}
+      dpr={dpr}
       camera={{ fov: 42, near: 0.5, far: 1900, position: [-212, 92, 196] }}
-      gl={{ antialias: false, powerPreference: "high-performance", stencil: false, depth: false }}
+      gl={{ alpha: false, antialias: false, powerPreference: "high-performance", stencil: false, depth: false }}
       style={{ touchAction: "none" }}
       aria-hidden
     >
-      <Plant facility={facility} small={small} />
+      <Plant facility={facility} small={small} setDpr={setDpr} />
     </Canvas>
   );
 }

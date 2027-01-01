@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import * as THREE from "three";
 import { useFacility } from "../store";
 import type { Vec3 } from "../types";
@@ -29,13 +29,8 @@ export function Labels({ world }: { world: World }) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const v = useRef(new THREE.Vector3());
-  const sizes = useRef(new Map<HTMLElement, [number, number]>());
-  const watch = useRef<ResizeObserver | null>(null);
-  useEffect(() => {
-    const known = sizes.current;
-    watch.current = new ResizeObserver((list) => list.forEach((e) => known.set(e.target as HTMLElement, [(e.target as HTMLElement).offsetWidth, (e.target as HTMLElement).offsetHeight])));
-    return () => watch.current?.disconnect();
-  }, []);
+  // An entry registers again when its content changes, so its size is read once for each content.
+  const sizes = useRef(new WeakMap<Anchor, [number, number]>());
 
   useFrame(() => {
     const s = useFacility.getState();
@@ -44,19 +39,18 @@ export function Labels({ world }: { world: World }) {
     const taken: [number, number, number, number][] = [];
     const list = [...anchors.values()].sort((a, b) => b.rank - a.rank);
     for (const a of list) {
-      if (!sizes.current.has(a.el)) {
-        sizes.current.set(a.el, [a.el.offsetWidth, a.el.offsetHeight]);
-        watch.current?.observe(a.el);
-      }
+      if (!sizes.current.has(a)) sizes.current.set(a, [a.el.offsetWidth, a.el.offsetHeight]);
       const p = a.at === "order" ? v.current.copy(order.at).setY(order.at.y + 1.9) : v.current.set(...a.at);
       const far = p.distanceTo(camera.position);
       const place = a.seen === "always" || (a.seen === "outside" ? !home || roofOpen : !!home || roofOpen);
       let show = place && far < a.reach && !rig.travelling && !s.inspect?.isolated && !(a.at === "order" && !order.shown) && !(s.section.exploded && a.seen !== "always");
       p.project(camera);
       if (p.z > 1 || Math.abs(p.x) > 1.02 || Math.abs(p.y) > 1.02) show = false;
-      const [w, h] = sizes.current.get(a.el)!;
+      const [w, h] = sizes.current.get(a)!;
       const x = ((p.x + 1) / 2) * size.width, y = ((1 - p.y) / 2) * size.height;
-      if (show && a.seen !== "always") {
+      // Nothing slides half under the title block.
+      if (a.rank < 8 && y - h < 50) show = false;
+      if (show && a.rank < 8) {
         const box: [number, number, number, number] = [x - w / 2 - 4, y - h - 4, x + w / 2 + 4, y + 2];
         if (taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) show = false;
         else taken.push(box);

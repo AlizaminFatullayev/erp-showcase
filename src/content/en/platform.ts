@@ -53,7 +53,7 @@ export const platform = {
   hint: { fly: "Drag to look. W A S D moves, Q and E change height, Shift is faster.", walk: "Drag to look. W A S D walks, or click where you want to go.", flyTouch: "Drag to look. Hold the arrows to move.", walkTouch: "Drag to look. Tap the floor to walk there." },
   share: {
     title: "Share this presentation", link: "Link", copy: "Copy link", copied: "Link copied", note: "Opens the presentation read-only. Editing tools are not part of it. Anyone who has the link can open it, and it does not expire.",
-    public: "Anyone with the link", private: "Signed-in people only", expiring: "Link with an end date", server: "Needs a server with accounts. This website is hosted as plain files, so it is prepared but switched off.", close: "Close", bad: "This presentation link is damaged or incomplete. Ask for a new one.",
+    public: "Anyone with the link", works: "Works now", private: "Signed-in people only", expiring: "Link with an end date", server: "Needs a server with accounts. This website is hosted as plain files, so it is prepared but switched off.", close: "Close", bad: "This presentation link is damaged or incomplete. Ask for a new one.",
   },
   fallback: { title: "The 3D facility needs WebGL", text: "This browser or device has it switched off. Turn on hardware acceleration in the browser settings, or open the page on another computer. The facility in words:", areas: "Zones" },
   move: { forward: "Forward", back: "Back", left: "Left", right: "Right" },

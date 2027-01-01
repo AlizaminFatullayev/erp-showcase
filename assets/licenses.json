@@ -1,9 +1,11 @@
 [
-  { "asset": "Factory, machines and all 3D models", "origin": "Modelled for this site in code, without third-party geometry", "licence": "Own work" },
+  { "asset": "Mekanika EVO-S V1.0, simplified for the web with removal order added", "origin": "© 2025 Mekanika SRL", "licence": "CERN-OHL-S-2.0", "url": "https://github.com/mekanika-dev/evo" },
+  { "asset": "Facility, machines and all other 3D models", "origin": "Modelled for this site in code, without third-party geometry", "licence": "Own work" },
   { "asset": "Pictures of the factory and machines", "origin": "Rendered from the same models", "licence": "Own work" },
   { "asset": "Inter", "origin": "The Inter Project Authors", "licence": "SIL Open Font License 1.1", "url": "https://github.com/rsms/inter" },
   { "asset": "three.js", "origin": "three.js authors", "licence": "MIT", "url": "https://github.com/mrdoob/three.js" },
   { "asset": "React Three Fiber and Drei", "origin": "Poimandres", "licence": "MIT", "url": "https://github.com/pmndrs/react-three-fiber" },
+  { "asset": "camera-controls", "origin": "yomotsu", "licence": "MIT", "url": "https://github.com/yomotsu/camera-controls" },
   { "asset": "meshoptimizer decoder", "origin": "Arseny Kapoulkine", "licence": "MIT", "url": "https://github.com/zeux/meshoptimizer" },
   { "asset": "GSAP", "origin": "Webflow", "licence": "Standard GSAP license, free of charge", "url": "https://gsap.com/community/standard-license/" },
   { "asset": "Lenis", "origin": "darkroom.engineering", "licence": "MIT", "url": "https://github.com/darkroomengineering/lenis" },

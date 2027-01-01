@@ -163,13 +163,14 @@
 .fx:has(.fx-drawer[data-open="true"]) .fx-dock { left: calc(var(--rail) + var(--drawer)); }
 .fx:has(.fx-details[data-open="true"]) .fx-dock { right: var(--details); }
 .fx-dock > * { pointer-events: auto; }
-.fx-toolbar { position: relative; display: flex; background: var(--steel); border: 1px solid var(--seam); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.fx-toolbar { display: flex; background: var(--steel); border: 1px solid var(--seam); border-bottom: 0; border-radius: 4px 4px 0 0; }
 .fx-toolbar > div:not(.fx-popover) { display: flex; align-items: center; }
 .fx-toolbar > div:not(.fx-popover) + div:not(.fx-popover) { border-left: 1px solid var(--seam); }
 .fx-tool { display: grid; justify-items: center; gap: 2px; min-width: 62px; padding: 7px 8px 6px; font-size: 12px !important; line-height: 1.2 !important; color: var(--soft) !important; border-top: 2px solid transparent; transition: background-color 0.15s, color 0.15s; }
 .fx-tool:hover { color: var(--ink) !important; background: var(--steel-2); }
 .fx-tool[aria-pressed="true"] { color: var(--ink) !important; border-top-color: var(--amber); background: var(--steel-2); }
-.fx-popover { position: absolute; bottom: calc(100% + 8px); left: 50%; width: 320px; max-height: min(64vh, 560px); overflow-y: auto; transform: translateX(-50%); padding: 0 16px 16px; background: var(--steel); border: 1px solid var(--seam); border-radius: 4px; box-shadow: 0 16px 40px rgb(10 14 18 / 0.35); animation: fx-rise 0.2s cubic-bezier(0.22, 0.7, 0.2, 1); }
+/* Beside the picture, not over it: the effect of a switch stays in view. */
+.fx-popover { position: absolute; z-index: 2; bottom: 66px; right: 12px; width: 304px; max-height: min(74vh, 600px); overflow-y: auto; padding: 0 16px 16px; background: var(--steel); border: 1px solid var(--seam); border-radius: 4px; box-shadow: 0 16px 40px rgb(10 14 18 / 0.35); animation: fx-rise 0.2s cubic-bezier(0.22, 0.7, 0.2, 1); }
 .fx-popover > header { padding: 12px 0 6px; margin-right: -8px; }
 .fx-popover h2 { font-size: 16px !important; }
 .fx-popover fieldset, .fx-dialog fieldset { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--steel-3); }
@@ -193,7 +194,7 @@
 
 /* ---- labels in the scene */
 .fx-pins { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.fx-pin { position: absolute; top: 0; left: 0; opacity: 0; visibility: hidden; transition: opacity 0.22s, visibility 0s 0.22s; will-change: transform; }
+.fx-pin { position: absolute; top: 0; left: 0; opacity: 0; visibility: hidden; transition: opacity 0.22s, visibility 0s 0.22s; }
 .fx-pin[data-on="true"] { opacity: 1; visibility: visible; transition: opacity 0.22s; }
 .fx-pin button { pointer-events: auto; }
 .fx-flag { position: relative; display: block; margin-bottom: 14px; padding: 4px 9px; text-align: left; font-size: 12.5px !important; line-height: 1.35; white-space: nowrap; color: var(--ink); background: rgb(27 31 35 / 0.92); border-radius: 3px; }
@@ -259,6 +260,8 @@ button.fx-flag:hover, .fx-flag[aria-pressed="true"] { box-shadow: inset 0 2px 0 
 .fx-notice { position: absolute; z-index: 8; top: calc(var(--top) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 4px 4px 4px 14px; background: var(--ink); color: #1b1f23; border-radius: 4px; }
 .fx-notice .fx-icon { color: #1b1f23 !important; background: none !important; }
 
+.fx-debug { position: absolute; z-index: 9; top: calc(var(--top) + 8px); right: 8px; padding: 6px 10px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: pre; background: rgb(27 31 35 / 0.9); pointer-events: none; }
+
 /* ---- arrival */
 .fx-curtain { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 1.4s, visibility 0s 1.4s; }
 .fx-curtain img { object-fit: cover; }
@@ -309,7 +312,7 @@ button.fx-flag:hover, .fx-flag[aria-pressed="true"] { box-shadow: inset 0 2px 0 
   .fx-toolbar:has(.fx-popover) { overflow: visible; }
   .fx-tool { min-width: 38px; padding-inline: 6px; }
   .fx-toolbar > div:not(.fx-popover) .fx-icon { display: none; }
-  .fx-popover { position: fixed; left: 8px; right: 8px; bottom: calc(var(--bar) + 60px); width: auto; transform: none; max-height: 56vh; }
+  .fx-popover { position: fixed; left: 8px; right: 8px; bottom: calc(var(--bar) + 60px); width: auto; max-height: 56vh; }
   .fx-run { margin-bottom: 0; width: 100%; border-inline: 0; border-radius: 0; }
   .fx-run-head p > span:not(.fx-source) { display: none; }
   .fx-hint { white-space: normal; width: calc(100% - 32px); text-align: center; }
