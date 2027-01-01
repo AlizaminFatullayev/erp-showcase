@@ -2,8 +2,10 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { palette, type Colour, type Finish } from "./palette";
 
-export interface Built {
-  meshes: { finish: Finish; geometry: THREE.BufferGeometry }[];
+type Swatch = readonly [finish: string, hex: string];
+
+export interface Built<F extends string = Finish> {
+  meshes: { finish: F; geometry: THREE.BufferGeometry }[];
   instances: { prop: string; matrices: THREE.Matrix4[] }[];
   bounds: THREE.Box3;
 }
@@ -69,12 +71,16 @@ function chamferBox(w: number, h: number, d: number, c: number) {
  * Composes many primitives into one mesh per surface finish, so a rack made of
  * two hundred beams costs a single draw call. `y` is always the underside of a solid.
  */
-export class Builder {
-  private parts = new Map<Finish, THREE.BufferGeometry[]>();
+export class Builder<C extends string = Colour, F extends string = Finish> {
+  private parts = new Map<string, THREE.BufferGeometry[]>();
   private props = new Map<string, THREE.Matrix4[]>();
   private stack = [new THREE.Matrix4()];
 
-  constructor(readonly detail: boolean) {}
+  /** `table` adds colours beyond the shared palette, as the facility does for its building surfaces. */
+  constructor(
+    readonly detail: boolean,
+    private table: Record<string, Swatch> = palette,
+  ) {}
 
   private get m() {
     return this.stack[this.stack.length - 1];
@@ -97,7 +103,7 @@ export class Builder {
     return this;
   }
 
-  private add(g: THREE.BufferGeometry, colour: Colour, local: THREE.Matrix4) {
+  private add(g: THREE.BufferGeometry, colour: C, local: THREE.Matrix4) {
     let geo = g;
     if (geo.index) {
       geo = geo.toNonIndexed();
@@ -105,7 +111,7 @@ export class Builder {
     }
     geo.deleteAttribute("uv");
     geo.applyMatrix4(local.premultiply(this.m));
-    const [finish, hex] = palette[colour];
+    const [finish, hex] = this.table[colour];
     const c = new THREE.Color(hex);
     const n = geo.attributes.position.count;
     const arr = new Float32Array(n * 3);
@@ -116,7 +122,7 @@ export class Builder {
     return this;
   }
 
-  box(colour: Colour, w: number, h: number, d: number, x = 0, y = 0, z = 0, o: BoxOpts = {}) {
+  box(colour: C, w: number, h: number, d: number, x = 0, y = 0, z = 0, o: BoxOpts = {}) {
     const g =
       o.ch && this.detail
         ? chamferBox(w, h, d, Math.min(o.ch, w / 3, h / 3, d / 3))
@@ -126,7 +132,7 @@ export class Builder {
   }
 
   /** For axis "y", `y` is the underside. For "x" and "z", (x, y, z) is the centre. */
-  cyl(colour: Colour, r: number, len: number, x = 0, y = 0, z = 0, o: CylOpts = {}) {
+  cyl(colour: C, r: number, len: number, x = 0, y = 0, z = 0, o: CylOpts = {}) {
     const seg = o.seg ?? (this.detail ? 20 : 10);
     const g = new THREE.CylinderGeometry(o.top ?? r, r, len, seg, 1, o.open ?? false);
     const m = new THREE.Matrix4();
@@ -137,7 +143,7 @@ export class Builder {
   }
 
   /** Straight round bar between two points. */
-  bar(colour: Colour, r: number, a: [number, number, number], b: [number, number, number], seg = 6) {
+  bar(colour: C, r: number, a: [number, number, number], b: [number, number, number], seg = 6) {
     const from = new THREE.Vector3(...a);
     const dir = new THREE.Vector3(...b).sub(from);
     const len = dir.length();
@@ -148,7 +154,7 @@ export class Builder {
   }
 
   /** Pipe run through the given points, with swept elbows and, if asked, bolted flanges at the ends of each straight. */
-  pipe(colour: Colour, r: number, pts: [number, number, number][], o: { flange?: Colour; bend?: number } = {}) {
+  pipe(colour: C, r: number, pts: [number, number, number][], o: { flange?: C; bend?: number } = {}) {
     const p = pts.map((v) => new THREE.Vector3(...v));
     const seg = this.detail ? 18 : 9;
     const bend = o.bend ?? r * 2.6;
@@ -179,22 +185,22 @@ export class Builder {
   }
 
   /** Solid of revolution around the vertical axis: [radius, height] from bottom to top. */
-  lathe(colour: Colour, profile: [number, number][], x: number, y: number, z: number, seg = this.detail ? 40 : 18) {
+  lathe(colour: C, profile: [number, number][], x: number, y: number, z: number, seg = this.detail ? 40 : 18) {
     const g = new THREE.LatheGeometry(profile.map(([pr, py]) => new THREE.Vector2(pr, py)), seg);
     return this.add(g, colour, new THREE.Matrix4().setPosition(x, y, z));
   }
 
   /** Small rolling element: few faces, meant to be placed by the dozen. */
-  ball(colour: Colour, r: number, x: number, y: number, z: number) {
+  ball(colour: C, r: number, x: number, y: number, z: number) {
     return this.add(new THREE.IcosahedronGeometry(r, 1), colour, new THREE.Matrix4().setPosition(x, y, z));
   }
 
-  sphere(colour: Colour, r: number, x: number, y: number, z: number, sy = 1) {
+  sphere(colour: C, r: number, x: number, y: number, z: number, sy = 1) {
     const g = new THREE.SphereGeometry(r, this.detail ? 20 : 10, this.detail ? 12 : 6);
     return this.add(g, colour, new THREE.Matrix4().makeScale(1, sy, 1).setPosition(x, y, z));
   }
 
-  torus(colour: Colour, r: number, tube: number, x: number, y: number, z: number, axis: "x" | "y" | "z" = "z") {
+  torus(colour: C, r: number, tube: number, x: number, y: number, z: number, axis: "x" | "y" | "z" = "z") {
     const g = new THREE.TorusGeometry(r, tube, 8, this.detail ? 28 : 14);
     const m = new THREE.Matrix4();
     if (axis === "y") m.makeRotationX(Math.PI / 2);
@@ -203,7 +209,7 @@ export class Builder {
   }
 
   /** Extruded outline in the x/y plane, `depth` along z, centred on z. */
-  prism(colour: Colour, outline: [number, number][], depth: number, x = 0, y = 0, z = 0) {
+  prism(colour: C, outline: [number, number][], depth: number, x = 0, y = 0, z = 0) {
     const shape = new THREE.Shape(outline.map(([px, py]) => new THREE.Vector2(px, py)));
     const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
     return this.add(g, colour, new THREE.Matrix4().setPosition(x, y, z - depth / 2));
@@ -221,15 +227,15 @@ export class Builder {
     return this;
   }
 
-  build(propBounds?: (prop: string) => THREE.Box3): Built {
+  build(propBounds?: (prop: string) => THREE.Box3): Built<F> {
     const bounds = new THREE.Box3();
-    const meshes: Built["meshes"] = [];
+    const meshes: Built<F>["meshes"] = [];
     for (const [finish, list] of this.parts) {
       const geometry = mergeGeometries(list, false)!;
       list.forEach((g) => g.dispose());
       geometry.computeBoundingBox();
       bounds.union(geometry.boundingBox!);
-      meshes.push({ finish, geometry });
+      meshes.push({ finish: finish as F, geometry });
     }
     const instances = [...this.props].map(([prop, matrices]) => {
       if (propBounds) matrices.forEach((m) => bounds.union(propBounds(prop).clone().applyMatrix4(m)));

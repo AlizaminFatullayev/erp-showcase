@@ -1,0 +1,155 @@
+"use client";
+
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { Pipeline } from "../engine/pipeline";
+import { lights } from "../engine/sky";
+import { clock, goTo, useFacility } from "../store";
+import type { Facility } from "../types";
+import { Living } from "./living";
+import { CameraRig, rig } from "./rig";
+import { World } from "./world";
+
+export interface Tier {
+  dpr: number;
+  samples: number;
+  ao: boolean;
+  bloom: boolean;
+}
+const TIERS: Tier[] = [
+  { dpr: 1.5, samples: 4, ao: true, bloom: true },
+  { dpr: 1.25, samples: 4, ao: true, bloom: true },
+  { dpr: 1, samples: 4, ao: true, bloom: true },
+  { dpr: 1, samples: 2, ao: false, bloom: true },
+  { dpr: 0.8, samples: 2, ao: false, bloom: false },
+  { dpr: 0.65, samples: 0, ao: false, bloom: false },
+];
+const startTier = (q: string, small: boolean) => (q === "high" ? 0 : q === "balanced" ? 2 : q === "light" ? 4 : small ? 3 : 1);
+
+export const stats = { fps: 0, calls: 0, triangles: 0, textures: 0, geometries: 0, tier: 0, built: 0 };
+
+/** Draws the finished picture, and lowers or raises its cost to hold a steady pace. */
+function Output({ world, small }: { world: World; small: boolean }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const size = useThree((s) => s.size);
+  const setDpr = useThree((s) => s.setDpr);
+  const quality = useFacility((s) => s.quality);
+  const light = useFacility((s) => s.light);
+  const technical = useFacility((s) => s.technical);
+  const [auto, setAuto] = useState({ q: quality, tier: startTier(quality, small) });
+  if (auto.q !== quality) setAuto({ q: quality, tier: startTier(quality, small) });
+  const index = auto.tier;
+  const tier = TIERS[index];
+  const { samples, ao, bloom } = tier;
+  const pipe = useMemo(() => new Pipeline({ samples, ao, bloom }), [samples, ao, bloom]);
+  const pace = useRef({ n: 0, sum: 0, fine: 0 });
+
+  const dpr = Math.min(tier.dpr, typeof window === "undefined" ? 1 : window.devicePixelRatio * (tier.dpr > 1 ? 1 : tier.dpr));
+  useEffect(() => setDpr(dpr), [setDpr, dpr]);
+  useEffect(() => {
+    pipe.setSize(Math.round(size.width * dpr), Math.round(size.height * dpr));
+  }, [pipe, size, dpr]);
+  useEffect(() => () => pipe.dispose(), [pipe]);
+  useEffect(() => {
+    const l = world.light(light);
+    pipe.setLight(l.horizon, l.sunColour, l.sun, l.haze, l.exposure);
+  }, [world, pipe, light]);
+
+  const lines = useRef(0);
+  useFrame((_, dt) => {
+    pipe.density = lights[light].haze * (1 - world.common.scope.uFade.value);
+    pipe.black = rig.curtain;
+    lines.current += ((technical ? 1 : 0) - lines.current) * (1 - Math.exp(-dt * 5));
+    pipe.technical = lines.current;
+    gl.info.autoReset = false;
+    gl.info.reset();
+    pipe.render(gl, scene, camera);
+    world.settled();
+    stats.calls = gl.info.render.calls;
+    stats.triangles = gl.info.render.triangles;
+    stats.geometries = gl.info.memory.geometries;
+    stats.textures = gl.info.memory.textures;
+    stats.tier = index;
+    // Pace: judged once the plant stands, over half-second windows.
+    const p = pace.current;
+    if (world.progress < 1 || dt > 0.5) return;
+    p.n++;
+    p.sum += dt;
+    if (p.sum < 0.7) return;
+    const fps = p.n / p.sum;
+    stats.fps = Math.round(fps);
+    p.n = p.sum = 0;
+    if (quality !== "auto") return;
+    if (fps < 42 && index < TIERS.length - 1) setAuto({ q: quality, tier: index + 1 });
+  }, 1);
+  return null;
+}
+
+function Plant({ facility, small }: { facility: Facility; small: boolean }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const [world, setWorld] = useState<World | null>(null);
+  const gone = useRef(0);
+  useEffect(() => {
+    const w = new World(useFacility.getState().facility, gl, scene, small ? 1024 : 4096);
+    // The world owns GPU resources, so it lives and dies with this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setWorld(w);
+    if (new URLSearchParams(location.search).has("debug")) debugHandle(w);
+    return () => w.dispose();
+  }, [gl, scene, small]);
+
+  const inspected = useFacility((s) => s.inspect?.id ?? null);
+  useEffect(() => {
+    world?.refresh(facility, inspected ? [inspected] : []);
+  }, [world, facility, inspected]);
+
+  useFrame(({ camera }, dt) => {
+    if (!world) return;
+    const s = useFacility.getState();
+    if (world.build(rig.travelling ? 5 : 14) || s.ready < 1) {
+      const p = world.progress;
+      if (p === 1 || p - s.ready > 0.04) useFacility.setState({ ready: p });
+    }
+    const want = s.inspect?.isolated ? 1 : 0;
+    gone.current += (want - gone.current) * (s.reduced ? 1 : 1 - Math.exp(-dt * 4));
+    if (Math.abs(want - gone.current) < 0.004) gone.current = want;
+    world.common.scope.uFade.value = gone.current;
+    const hidden = new Set(s.facility.zones.filter((z) => z.hidden).map((z) => z.id));
+    world.update(dt, camera.position, s.section, rig.openRoof, gone.current, hidden, s.reduced);
+  }, -1.5);
+
+  if (!world) return null;
+  return (
+    <>
+      <CameraRig world={world} facility={facility} />
+      <Living world={world} facility={facility} />
+      <Output world={world} small={small} />
+    </>
+  );
+}
+
+/** For ?debug=1 and the render checks: lands on a view without travelling. */
+function debugHandle(world: World) {
+  const w = window as unknown as Record<string, unknown>;
+  w.facility = { store: useFacility, stats, rig, clock, goTo, world };
+}
+
+export default function Viewport({ small }: { small: boolean }) {
+  const facility = useFacility((s) => s.facility);
+  return (
+    <Canvas
+      flat
+      dpr={1}
+      camera={{ fov: 42, near: 0.5, far: 1900, position: [-212, 92, 196] }}
+      gl={{ antialias: false, powerPreference: "high-performance", stencil: false, depth: false }}
+      style={{ touchAction: "none" }}
+      aria-hidden
+    >
+      <Plant facility={facility} small={small} />
+    </Canvas>
+  );
+}
