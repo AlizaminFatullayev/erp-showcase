@@ -90,3 +90,4 @@ Checked on the static build under its live path, in Chromium with software rende
 - Looked at: all 12 zones, overview, approach, entrance, long section, exploded view, open roof, evening, phone layout. The main hall was compared with a Cycles render from the same camera.
 - Drawing load at high quality: about 2.0 million triangles and 310 draw calls for the overview, up to 5.6 million and 800 inside the halls.
 - Not tested: frame rate on a real graphics card, Safari, real phones and tablets.
+- Found and fixed in the static build: the first view kept the camera's old direction and showed a neighbouring building. All 22 saved views were then measured against their targets. Development mode hides this fault, so check cameras on the static build.

@@ -55,6 +55,7 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
   const floor = useFacility((s) => s.section.floor);
   const trip = useRef<Trip | null>(null);
   const spin = useRef(false);
+  const roamed = useRef(false);
   const free = useRef({ yaw: 0, pitch: 0, v: new THREE.Vector3(), drag: false, x: 0, y: 0, ground: 0 });
   const first = useRef(true);
   const blocks = useRef<Solid[] | null>(null);
@@ -115,6 +116,7 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
       trip.current = null;
       rig.travelling = false;
       camera.position.copy(p1);
+      camera.lookAt(t1);
       camera.fov = lens;
       camera.updateProjectionMatrix();
       void controls.setLookAt(...p1.toArray(), ...t1.toArray(), false);
@@ -139,10 +141,14 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
     const el = gl.domElement;
     controls.enabled = nav === "orbit";
     if (nav === "orbit") {
+      // Only after flying or walking: a saved view already knows what it looks at.
+      if (!roamed.current) return;
+      roamed.current = false;
       const ahead = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(14).add(camera.position);
       if (!trip.current) void controls.setLookAt(...camera.position.toArray(), ahead.x, Math.max(0, ahead.y), ahead.z, false);
       return;
     }
+    roamed.current = true;
     trip.current = null;
     spin.current = false;
     rig.travelling = false;
