@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { platform as t } from "@/content/en/platform";
 import { nudge } from "../scene/rig";
-import { present, reset, section, toggleLayer, useFacility, WHOLE, type FacilityState } from "../store";
+import { present, reset, section, showCut, toggleLayer, useFacility, WHOLE, type FacilityState } from "../store";
 import type { Layer } from "../types";
 import { Icon, IconButton, Switch, type IconName } from "./bits";
 import { showBuilding } from "./navigator";
@@ -81,7 +81,7 @@ function SectionPanel() {
         <legend>{t.section.cut}</legend>
         <div className="fx-segment">
           {([null, "x", "z"] as const).map((axis) => (
-            <button key={axis ?? "off"} type="button" aria-pressed={(s.cut?.axis ?? null) === axis} onClick={() => section({ cut: axis ? { axis, at: (range(axis)[0] + range(axis)[1]) / 2 } : null, exploded: false })}>
+            <button key={axis ?? "off"} type="button" aria-pressed={(s.cut?.axis ?? null) === axis} onClick={() => showCut(axis ? { axis, at: (range(axis)[0] + range(axis)[1]) / 2 - (axis === "z" ? 9 : 0) } : null)}>
               {axis === null ? t.section.cutOff : axis === "x" ? t.section.cutX : t.section.cutZ}
             </button>
           ))}

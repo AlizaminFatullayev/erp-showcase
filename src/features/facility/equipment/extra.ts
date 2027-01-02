@@ -44,6 +44,7 @@ const truck: ExtraModel = {
     {
       sys: "frame",
       build: (b) => {
+        if (b.part("forklift.frame")) return; 
         b.box("graphite", 1.9, 0.16, 0.8, -0.25, 0.2, 0, { ch: 0.02 });
         b.prism("graphite", [[-1.38, 0.28], [-0.92, 0.22], [-0.92, 1.0], [-1.2, 1.0], [-1.42, 0.75]], 1.1);
         for (const z of [-0.5, 0.5]) b.box("amber", 1.35, 0.2, 0.1, -0.2, 0.34, z, { ch: 0.02 });
@@ -55,6 +56,7 @@ const truck: ExtraModel = {
       shell: true,
       offset: [-0.3, 1.5, 0],
       build: (b) => {
+        if (b.part("forklift.cover")) return; 
         b.box("amber", 1.02, 0.1, 1.04, -0.42, 0.89, 0, { ch: 0.03 });
         for (const z of [-0.5, 0.5]) b.box("amber", 1, 0.38, 0.05, -0.42, 0.52, z, { ch: 0.02 });
         b.box("charcoal", 0.5, 0.13, 0.5, -0.38, 0.99, 0, { ch: 0.05 });
@@ -64,20 +66,20 @@ const truck: ExtraModel = {
         b.torus("charcoal", 0.16, 0.018, 0.13, 1.34, 0, "x");
       },
     },
-    { sys: "guard", offset: [0, 1.4, 0], build: (b) => { for (const z of [-0.46, 0.46]) { b.bar("graphite", 0.032, [0.45, 1.0, z], [0.22, 2.12, z], 8); b.bar("graphite", 0.032, [-1.0, 0.95, z], [-0.82, 2.12, z], 8); b.box("graphite", 1.1, 0.06, 0.06, -0.3, 2.1, z); } for (let i = 0; i < 7; i++) b.box("graphite", 0.05, 0.04, 0.9, -0.78 + i * 0.16, 2.12, 0); b.cyl("amberLight", 0.05, 0.1, -0.7, 2.16, 0.3, { seg: 12 }); b.box("lamp", 0.05, 0.1, 0.16, 0.26, 2.0, 0.36); b.box("lamp", 0.05, 0.1, 0.16, 0.26, 2.0, -0.36); } },
+    { sys: "guard", offset: [0, 1.4, 0], build: (b) => { if (b.part("forklift.guard")) return; for (const z of [-0.46, 0.46]) { b.bar("graphite", 0.032, [0.45, 1.0, z], [0.22, 2.12, z], 8); b.bar("graphite", 0.032, [-1.0, 0.95, z], [-0.82, 2.12, z], 8); b.box("graphite", 1.1, 0.06, 0.06, -0.3, 2.1, z); } for (let i = 0; i < 7; i++) b.box("graphite", 0.05, 0.04, 0.9, -0.78 + i * 0.16, 2.12, 0); b.cyl("amberLight", 0.05, 0.1, -0.7, 2.16, 0.3, { seg: 12 }); b.box("lamp", 0.05, 0.1, 0.16, 0.26, 2.0, 0.36); b.box("lamp", 0.05, 0.1, 0.16, 0.26, 2.0, -0.36); } },
     {
       sys: "drive",
       offset: [0.1, -0.05, 1],
-      build: (b) => { for (const s of [-1, 1]) { wheelZ(b, 0.34, 0.24, 0.42, 0.34, s * 0.48); b.cyl("cobalt", 0.13, 0.26, 0.42, 0.34, s * 0.2, { axis: "z", seg: 20 }); } b.cyl("steelDark", 0.07, 0.9, 0.42, 0.34, 0, { axis: "z", seg: 14 }); },
+      build: (b) => { if (b.part("forklift.front")) return; for (const s of [-1, 1]) { wheelZ(b, 0.34, 0.24, 0.42, 0.34, s * 0.48); b.cyl("cobalt", 0.13, 0.26, 0.42, 0.34, s * 0.2, { axis: "z", seg: 20 }); } b.cyl("steelDark", 0.07, 0.9, 0.42, 0.34, 0, { axis: "z", seg: 14 }); },
     },
-    { sys: "steer", offset: [-0.5, -0.05, 0.8], build: (b) => { for (const s of [-1, 1]) wheelZ(b, 0.26, 0.18, -0.9, 0.26, s * 0.43); b.box("steelDark", 0.16, 0.14, 0.7, -0.9, 0.2, 0, { ch: 0.02 }); b.cyl("silver", 0.03, 0.62, -0.78, 0.28, 0, { axis: "z", seg: 10 }); } },
+    { sys: "steer", offset: [-0.5, -0.05, 0.8], build: (b) => { if (b.part("forklift.rear")) return; for (const s of [-1, 1]) wheelZ(b, 0.26, 0.18, -0.9, 0.26, s * 0.43); b.box("steelDark", 0.16, 0.14, 0.7, -0.9, 0.2, 0, { ch: 0.02 }); b.cyl("silver", 0.03, 0.62, -0.78, 0.28, 0, { axis: "z", seg: 10 }); } },
     {
       sys: "mast",
       offset: [1.1, 0, 0],
-      build: (b) => { for (const s of [-1, 1]) { b.box("steelDark", 0.14, 2.15, 0.07, 0.8, 0.1, s * 0.36); b.cyl("silver", 0.035, 1.9, 0.72, 0.2, s * 0.24, { seg: 12 }); b.cyl("graphite", 0.05, 1.1, 0.72, 0.15, s * 0.24, { seg: 12 }); } for (const y of [0.14, 1.1, 2.18]) b.box("steelDark", 0.1, 0.1, 0.72, 0.78, y, 0); },
+      build: (b) => { if (b.part("forklift.mast")) return; for (const s of [-1, 1]) { b.box("steelDark", 0.14, 2.15, 0.07, 0.8, 0.1, s * 0.36); b.cyl("silver", 0.035, 1.9, 0.72, 0.2, s * 0.24, { seg: 12 }); b.cyl("graphite", 0.05, 1.1, 0.72, 0.15, s * 0.24, { seg: 12 }); } for (const y of [0.14, 1.1, 2.18]) b.box("steelDark", 0.1, 0.1, 0.72, 0.78, y, 0); },
       children: [
         { sys: "mast", move: (t) => ({ y: lift(t) / 2 }), build: (b) => { for (const s of [-1, 1]) b.box("steel", 0.1, 2.05, 0.05, 0.84, 0.12, s * 0.28); b.box("steel", 0.08, 0.08, 0.56, 0.84, 2.1, 0); } },
-        { sys: "forks", offset: [0.9, 0, 0], move: (t) => ({ y: lift(t) }), build: (b) => { for (const y of [0.16, 0.5]) b.box("steelDark", 0.07, 0.1, 0.95, 0.95, y, 0, { ch: 0.01 }); for (const s of [-1, 1]) { b.box("steel", 0.05, 0.6, 0.12, 1.01, 0.08, s * 0.27); b.prism("steel", [[0.99, 0.06], [2.1, 0.06], [2.1, 0.07], [1.0, 0.11]], 0.12, 0, 0, s * 0.27); } for (let i = 0; i < 6; i++) b.box("steelDark", 0.03, 0.75, 0.025, 0.96, 0.5, -0.42 + i * 0.168); } },
+        { sys: "forks", offset: [0.9, 0, 0], move: (t) => ({ y: lift(t) }), build: (b) => { if (b.part("forklift.forks")) return; for (const y of [0.16, 0.5]) b.box("steelDark", 0.07, 0.1, 0.95, 0.95, y, 0, { ch: 0.01 }); for (const s of [-1, 1]) { b.box("steel", 0.05, 0.6, 0.12, 1.01, 0.08, s * 0.27); b.prism("steel", [[0.99, 0.06], [2.1, 0.06], [2.1, 0.07], [1.0, 0.11]], 0.12, 0, 0, s * 0.27); } for (let i = 0; i < 6; i++) b.box("steelDark", 0.03, 0.75, 0.025, 0.96, 0.5, -0.42 + i * 0.168); } },
       ],
     },
   ],

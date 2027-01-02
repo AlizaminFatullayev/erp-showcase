@@ -102,8 +102,8 @@ export const horizontalMachiningCentre: MachineModel = {
     } },
     { sys: "coolant", build: tank(-0.2, -1.42, 1.7, 0.42), inner: true, offset: [0, 0, -1.2] },
     { sys: "enclosure", build: lampBar(0.2, 2.42, 0.8, 1.5), offset: [0, 1.5, 0.5] },
-    { sys: "enclosure", shell: true, offset: [0, 1.9, 0], build: hood({ x: -0.2, w: 3.3, h: 2.1, d: 2.3, open: [0.35, 0.95, 1.6, 1.25], hump: [-1.0, -0.2, 1.1, 1.5, 0.4] }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.6], build: doors(0.35, 0.95, 1.6, 1.25, 1.17) },
+    { sys: "enclosure", shell: true, offset: [0, 1.9, 0], build: hood({ of: "horizontal-machining-centre", x: -0.2, w: 3.3, h: 2.1, d: 2.3, open: [0.35, 0.95, 1.6, 1.25], hump: [-1.0, -0.2, 1.1, 1.5, 0.4] }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.6], build: doors(0.35, 0.95, 1.6, 1.25, 1.17, 2, "horizontal-machining-centre") },
     { sys: "enclosure", shell: true, offset: [1, 1.2, 0], build: (b) => {
       for (const z of [-0.7, 0.7]) b.box("glass", 1.05, 1.3, 0.015, 2.0, 0.85, z);
       for (const z of [-0.7, 0.7]) b.box("housing", 1.05, 0.7, 0.03, 2.0, 0.12, z);
@@ -112,6 +112,6 @@ export const horizontalMachiningCentre: MachineModel = {
       for (const z of [-0.7, 0.7]) b.box("steelDark", 0.05, 2.06, 0.05, 2.52, 0.12, z);
       b.box("steelDark", 1.05, 0.05, 1.45, 2.0, 2.16, 0, { ch: 0.01 });
     } },
-    ...cabinet(-1.45, 1.42, 0.7, 1.9, 0.5, [-0.7, 0, 0.6]),
+    ...cabinet(-1.45, 1.42, 0.7, 1.9, 0.5, [-0.7, 0, 0.6], "horizontal-machining-centre"),
   ],
 };

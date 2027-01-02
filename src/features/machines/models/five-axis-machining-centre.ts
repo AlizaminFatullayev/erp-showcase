@@ -104,8 +104,8 @@ export const fiveAxisMachiningCentre: MachineModel = {
     { sys: "coolant", build: tank(0, -1.4, 1.8, 0.44), inner: true, offset: [0, 0, -1.3] },
     { sys: "axes", inner: true, offset: [0, 0.6, -0.4], build: (b) => rails(b, "x", 1.0, [0, 2.36, -0.5], 0.2) },
     { sys: "enclosure", build: lampBar(0, 2.62, 0.85, 1.5), offset: [0, 1.6, 0.5] },
-    { sys: "enclosure", shell: true, offset: [0, 2, 0], build: hood({ x: -0.25, w: 3.1, h: 2.4, d: 2.3, open: [-0.1, 0.85, 1.9, 1.45], hump: [0, -0.3, 1.5, 1.0, 0.2] }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.7], build: doors(-0.1, 0.85, 1.9, 1.45, 1.17) },
-    ...cabinet(1.72, 0.1, 0.72, 2.2, 1.7),
+    { sys: "enclosure", shell: true, offset: [0, 2, 0], build: hood({ of: "five-axis-machining-centre", x: -0.25, w: 3.1, h: 2.4, d: 2.3, open: [-0.1, 0.85, 1.9, 1.45], hump: [0, -0.3, 1.5, 1.0, 0.2] }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.7], build: doors(-0.1, 0.85, 1.9, 1.45, 1.17, 2, "five-axis-machining-centre") },
+    ...cabinet(1.72, 0.1, 0.72, 2.2, 1.7, [1, 0, 0], "five-axis-machining-centre"),
   ],
 };

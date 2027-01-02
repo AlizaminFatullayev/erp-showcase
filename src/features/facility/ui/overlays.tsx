@@ -51,7 +51,7 @@ export function Overlays() {
         );
       })}
       {!presenting && facility.hotspots.map((h) => (
-        <Pin key={h.id} id={`h.${h.id}`} at={h.at} rank={openSpot === h.id ? 8 : 2} reach={85} seen="always" className="fx-spot">
+        <Pin key={h.id} id={`h.${h.id}`} at={h.at} rank={openSpot === h.id ? 8 : 2} reach={34} seen="always" className="fx-spot">
           {openSpot === h.id && <div className="fx-spot-card"><b>{h.title}</b><p>{h.text}</p></div>}
           <button type="button" aria-expanded={openSpot === h.id} aria-label={h.title} onClick={() => setOpenSpot(openSpot === h.id ? null : h.id)}><i aria-hidden /></button>
         </Pin>

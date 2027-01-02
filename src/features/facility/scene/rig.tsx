@@ -22,6 +22,9 @@ export const walkTo: { at: THREE.Vector3 | null } = { at: null };
 /** Part of the window covered by panels, in pixels. The picture is centred in what remains. */
 export const covered = { left: 0, right: 0, bottom: 0 };
 
+/** Puts the camera somewhere and keeps it there. Development only, for pictures compared with Blender. */
+export const still: { at: { p: number[]; t: number[]; fov: number } | null } = { at: null };
+
 /** Movement keys held down, on the keyboard or on the screen. */
 export const held = new Set<string>();
 /** Moves closer (positive) or away. Set while the camera stands. */
@@ -29,6 +32,8 @@ export const nudge: { zoom: (way: 1 | -1) => void } = { zoom: () => {} };
 
 const YARD = -1.15;
 const EYE = 1.68;
+/** Fields of view of a camera with interchangeable lenses: longer outside, wider in a hall. */
+const LENS = { yard: 30, hall: 40, walk: 48 };
 
 interface Trip {
   t: number;
@@ -38,6 +43,7 @@ interface Trip {
   over: number;
   cut: boolean;
   orbit: boolean;
+  lens: [number, number];
 }
 
 /** Every camera movement: saved views, orbiting, flying and walking. */
@@ -49,6 +55,7 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
   const floor = useFacility((s) => s.section.floor);
   const trip = useRef<Trip | null>(null);
   const spin = useRef(false);
+  const roamed = useRef(false);
   const free = useRef({ yaw: 0, pitch: 0, v: new THREE.Vector3(), drag: false, x: 0, y: 0, ground: 0 });
   const first = useRef(true);
   const blocks = useRef<Solid[] | null>(null);
@@ -97,6 +104,8 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
     const p1 = new THREE.Vector3(...flight.position);
     const t1 = new THREE.Vector3(...flight.target);
     // Upright and narrow windows need more distance for the same composition.
+    const inHall = !!world.hall(p1.x, p1.z, p1.y);
+    const lens = flight.lens ?? (inHall ? LENS.hall : LENS.yard);
     const aspect = camera.aspect;
     if (aspect < 1.45) p1.sub(t1).multiplyScalar(Math.min(1.9, 1 + (1.45 - aspect) * 0.95)).add(t1);
     const inside = world.hall(p1.x, p1.z, p1.y);
@@ -107,6 +116,9 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
       trip.current = null;
       rig.travelling = false;
       camera.position.copy(p1);
+      camera.lookAt(t1);
+      camera.fov = lens;
+      camera.updateProjectionMatrix();
       void controls.setLookAt(...p1.toArray(), ...t1.toArray(), false);
       eye.target.copy(t1);
       spin.current = !!flight.orbit && !reduced;
@@ -118,7 +130,7 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
     const b = world.hall(p1.x, p1.z, p1.y);
     const far = p0.distanceTo(p1);
     const over = a !== b ? Math.max(a?.height ?? 0, b?.height ?? 0, 14) + 12 : 0;
-    trip.current = { t: 0, time: reduced || flight.cut ? 0.7 : THREE.MathUtils.clamp(1.3 + far / 62 + (over ? 0.9 : 0), 1.5, 4.8), p0, p1, t0, t1, over, cut: reduced || !!flight.cut, orbit: !!flight.orbit && !reduced };
+    trip.current = { t: 0, time: reduced || flight.cut ? 0.7 : THREE.MathUtils.clamp(1.3 + far / 62 + (over ? 0.9 : 0), 1.5, 4.8), p0, p1, t0, t1, over, cut: reduced || !!flight.cut, orbit: !!flight.orbit && !reduced, lens: [camera.fov, lens] };
     rig.travelling = true;
     controls.enabled = true;
   }, [flight, controls, camera, world]);
@@ -129,10 +141,14 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
     const el = gl.domElement;
     controls.enabled = nav === "orbit";
     if (nav === "orbit") {
+      // Only after flying or walking: a saved view already knows what it looks at.
+      if (!roamed.current) return;
+      roamed.current = false;
       const ahead = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(14).add(camera.position);
       if (!trip.current) void controls.setLookAt(...camera.position.toArray(), ahead.x, Math.max(0, ahead.y), ahead.z, false);
       return;
     }
+    roamed.current = true;
     trip.current = null;
     spin.current = false;
     rig.travelling = false;
@@ -161,7 +177,7 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
       const far = t0.distanceTo(to);
       const target = new THREE.Vector3(x - Math.sin(f.yaw) * 8, level + EYE - 0.3, z - Math.cos(f.yaw) * 8);
       const reduced = useFacility.getState().reduced;
-      trip.current = { t: 0, time: reduced ? 0.6 : THREE.MathUtils.clamp(0.9 + far / 60, 1, 4), p0: t0, p1: to, t0: eye.target.clone(), t1: target, over: in_ ? 0 : 26, cut: reduced, orbit: false };
+      trip.current = { t: 0, time: reduced ? 0.6 : THREE.MathUtils.clamp(0.9 + far / 60, 1, 4), p0: t0, p1: to, t0: eye.target.clone(), t1: target, over: in_ ? 0 : 26, cut: reduced, orbit: false, lens: [camera.fov, LENS.walk] };
       rig.travelling = true;
     }
     const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName));
@@ -225,12 +241,29 @@ export function CameraRig({ world, facility }: { world: World; facility: Facilit
   const tmp = useMemo(() => ({ look: new THREE.Vector3(), d: new THREE.Vector3(), r: new THREE.Vector3(), want: new THREE.Vector3() }), []);
 
   useFrame((_, raw) => {
+    if (still.at) {
+      const { p, t, fov } = still.at;
+      camera.position.set(p[0], p[1], p[2]);
+      eye.target.set(t[0], t[1], t[2]);
+      camera.lookAt(eye.target);
+      camera.fov = fov;
+      camera.near = 0.15;
+      camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+      return;
+    }
     const dt = Math.min(raw, 0.05);
     const was = camera.position.clone();
     const go = trip.current;
     if (go) {
       // Long frames while the plant is still being built must not swallow the journey.
       go.t = Math.min(1, go.t + dt / go.time);
+      const turn = go.cut ? (go.t >= 0.5 ? 1 : 0) : smooth(go.t);
+      const fov = go.lens[0] + (go.lens[1] - go.lens[0]) * turn;
+      if (Math.abs(camera.fov - fov) > 0.01) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
       if (go.cut) {
         rig.curtain = 1 - Math.abs(go.t * 2 - 1);
         if (go.t >= 0.5) {

@@ -137,8 +137,8 @@ export const cylindricalGrinder: MachineModel = {
       b.cyl("white", 0.11, 0.54, 0.9, 1.02, -1.62, { axis: "x", seg: 24 });
     } },
     { sys: "enclosure", build: lampBar(0, 2.02, 0.7, 1.8), offset: [0, 1.4, 0.4] },
-    { sys: "enclosure", shell: true, offset: [0, 1.7, 0], build: hood({ w: 3.1, h: 1.68, d: 2.3, open: [-0.05, 0.86, 2.1, 0.95] }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.5], build: doors(-0.05, 0.86, 2.1, 0.95, 1.17) },
-    ...cabinet(1.98, 0, 0.7, 1.85, 1.5),
+    { sys: "enclosure", shell: true, offset: [0, 1.7, 0], build: hood({ of: "cylindrical-grinder", w: 3.1, h: 1.68, d: 2.3, open: [-0.05, 0.86, 2.1, 0.95] }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.5], build: doors(-0.05, 0.86, 2.1, 0.95, 1.17, 2, "cylindrical-grinder") },
+    ...cabinet(1.98, 0, 0.7, 1.85, 1.5, [1, 0, 0], "cylindrical-grinder"),
   ],
 };

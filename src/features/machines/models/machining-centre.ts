@@ -178,6 +178,7 @@ const cabinetInside: BuildFn = (b) => {
   b.pipe("charcoal", 0.03, [[1.2, 2.2, -0.4], [0.9, 2.2, -0.4], [0.9, 2.42, -0.4], [0.3, 2.42, -0.4]]);
 };
 const cabinetShell: BuildFn = (b) => {
+  if (b.part("cnc-machining-centre.cabinet")) return;
   b.box("housing", 0.03, 1.95, 1.7, 1.77, 0.55, -0.1);
   b.box("housing", 0.03, 1.95, 1.7, 1.08, 0.55, -0.1);
   b.box("housing", 0.72, 0.04, 1.7, 1.42, 2.46, -0.1, { ch: 0.01 });
@@ -192,6 +193,7 @@ const hmi: BuildFn = (b) => {
   stackLight(b, 1.62, 2.5, 0.4);
 };
 const enclosure: BuildFn = (b) => {
+  if (b.part("cnc-machining-centre.hood")) return;
   // side walls
   for (const x of [-1.76, 1.04]) {
     b.box("housing", 0.04, 1.95, 1.9, x, 0.55, 0.03, { ch: 0.01 });
@@ -213,6 +215,7 @@ const enclosure: BuildFn = (b) => {
   b.box("cobalt", 0.52, 0.06, 0.012, -1.5, 1.9, 1.0);
 };
 const doors: BuildFn = (b) => {
+  if (b.part("cnc-machining-centre.doors")) return;
   for (const s of [-1, 1]) {
     const x = -0.31 + s * 0.475;
     b.box("glass", 0.8, 1.08, 0.014, x, 1.05, 0.99);

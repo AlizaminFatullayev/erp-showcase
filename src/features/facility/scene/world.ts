@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GROUND_DEPTH, shells, type Shell } from "../engine/buildings";
 import { siteBuilder } from "../engine/finishes";
-import { createScope, createSiteMaterials, disposeSiteMaterials, site, type Scope, type SiteMaterials } from "../engine/site-materials";
+import { createScope, createSiteMaterials, disposeSiteMaterials, site, solidify, type Scope, type SiteMaterials } from "../engine/site-materials";
 import { createSky, lights, skyEnvironment, type Light } from "../engine/sky";
 import { sizes } from "../store";
 import type { Building, Facility, SceneObject, SectionState } from "../types";
@@ -207,9 +207,16 @@ export class World {
       const roof = this.groups.find((g) => g.building === b.id && g.layer === "roof");
       const shut = roof && !state.exploded ? 1 - roof.fade : roof ? Math.max(0, 1 - roof.lift * 4) : 1;
       this.closed.set(b.id, shut);
-      site.uHallTop.value[i].y = state.cut ? Math.min(shut, 0.35) : shut;
+      site.uHallTop.value[i].y = shut;
     });
     site.uCut.value.set(state.cut?.axis === "x" ? 1 : 0, 0, state.cut?.axis === "z" ? 1 : 0, state.cut?.at ?? 1e6);
+
+    const sliced = state.cut !== null;
+    if (sliced !== this.sliced) {
+      this.sliced = sliced;
+      // Both faces are drawn while cut, so walls and slabs show as solid where the plane passes.
+      for (const m of [this.common.materials, ...this.groups.map((g) => g.materials)]) solidify(m, sliced);
+    }
 
     for (const g of this.groups) {
       let hide = false;
@@ -241,7 +248,7 @@ export class World {
       g.scope.uFade.value = g.fade;
       const sealed = g.inside && !peeled && !home && (this.closed.get(g.building!) ?? 1) > 0.98;
       g.root.visible = g.fade < 0.995 && gone < 0.995 && !sealed;
-      if (g.near && g.centre) g.near.visible = g.centre.distanceToSquared(eye) < 190 * 190;
+      if (g.near && g.centre) g.near.visible = g.centre.distanceToSquared(eye) < 140 * 140;
       // Light follows the move at once; the surface dissolves after it.
       const casts = !hide && g.lift < 0.01;
       if (casts !== (g.root.userData.casts ?? true) || (wasCasting && hide)) {
@@ -268,6 +275,7 @@ export class World {
       this.shadowsDue = false;
     }
   }
+  private sliced = false;
   private restore: (() => void) | null = null;
   /** Called after drawing: groups shown only for the shadow pass step back. */
   settled() {

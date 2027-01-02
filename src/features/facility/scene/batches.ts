@@ -30,6 +30,8 @@ export const matrixOf = (o: SceneObject, out = new THREE.Matrix4()) =>
   out.makeRotationY(o.ry ?? 0).scale(new THREE.Vector3().setScalar(o.scale ?? 1)).setPosition(o.at[0], o.at[1], o.at[2]);
 
 const NO_RAY = () => {};
+/** Light passes through these. */
+const CLEAR = new Set<SiteFinish>(["glass", "emit", "lamp", "opal", "skylight", "window"]);
 
 /**
  * Draws a list of objects with one call per shape and finish, however many there are.
@@ -61,7 +63,7 @@ export function batch(objects: SceneObject[], materials: SiteMaterials, skip: Re
     const mesh = new THREE.InstancedMesh(geometry, materials[finish], matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     mesh.computeBoundingSphere();
-    mesh.castShadow = shadow && finish !== "glass" && finish !== "emit" && finish !== "lamp";
+    mesh.castShadow = shadow && !CLEAR.has(finish);
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     if (finish === "glass") mesh.renderOrder = 2;
@@ -73,7 +75,7 @@ export function batch(objects: SceneObject[], materials: SiteMaterials, skip: Re
     for (const m of shape(list[0]).meshes) put(m.geometry, m.finish, matrices, def.near ? near : group, !def.flat);
   });
   goods.forEach((matrices, prop) => {
-    for (const m of siteProp(prop).meshes) put(m.geometry, m.finish, matrices, prop === "bin" ? near : group, true);
+    for (const m of siteProp(prop).meshes) put(m.geometry, m.finish, matrices, prop === "bin" || prop === "drive" ? near : group, true);
   });
   return { group, near, dispose: () => group.traverse((m) => m instanceof THREE.InstancedMesh && m.dispose()) };
 }
@@ -85,7 +87,7 @@ export function solid(built: Built<SiteFinish>, materials: SiteMaterials, shadow
   const g = new THREE.Group();
   for (const { finish, geometry } of built.meshes) {
     const mesh = new THREE.Mesh(geometry, materials[finish]);
-    mesh.castShadow = shadow && finish !== "glass" && finish !== "emit" && finish !== "lamp";
+    mesh.castShadow = shadow && !CLEAR.has(finish);
     mesh.receiveShadow = true;
     if (finish === "glass") mesh.renderOrder = 2;
     g.add(mesh);

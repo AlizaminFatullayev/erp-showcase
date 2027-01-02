@@ -124,6 +124,7 @@ export function switchgear(b: Builder, w: number, h: number, d: number) {
 
 /** Operator panel: screen, keys, overrides and emergency stop, facing +z. */
 export function panel(b: Builder, w: number, h: number) {
+  if (b.part("panel", { scale: [w / 0.54, h / 0.86, 1] })) return;
   b.box("charcoal", w, h, 0.06, 0, 0, 0, { ch: 0.012 });
   b.box("screen", w * 0.84, h * 0.46, 0.006, 0, h * 0.47, 0.032);
   for (let i = 0; i < 5; i++) b.box(i === 1 ? "amberLight" : "screenLine", w * (0.2 + ((i * 5) % 4) * 0.11), 0.008, 0.004, -w * 0.2, h * 0.56 + i * h * 0.07, 0.037);

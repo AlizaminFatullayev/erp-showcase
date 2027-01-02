@@ -60,12 +60,23 @@ function hall(o: Building): Shell[] {
       for (let k = 0; k <= spans; k++) {
         const z = Math.min(z1 - 0.5, Math.max(z0 + 0.5, z0 + k * span));
         b.box("girder", w - 1, 0.28, 0.16, cx, H - 2.1, z);
+        // Wind bracing in the end bays of the outer column lines, flat bars on gusset plates
+        if (k > 0 && k < spans) continue;
         for (const i of [0, frames - 1]) {
-          const a = x0 + i * bay + 0.5;
-          b.bar("galvanised", 0.045, [a, 0.6, z], [a + bay - 1, H - 2.2, z]);
-          b.bar("galvanised", 0.045, [a + bay - 1, 0.6, z], [a, H - 2.2, z]);
+          const a = x0 + i * bay + 0.6, e = a + bay - 1.2, half = (H - 2.2) / 2;
+          for (const [lo, hi] of [[0.5, half], [half + 0.15, H - 2.3]]) {
+            b.bar("girder", 0.04, [a, lo, z], [e, hi, z], 6);
+            b.bar("girder", 0.04, [e, lo, z], [a, hi, z], 6);
+            b.box("girder", 0.34, 0.34, 0.02, (a + e) / 2, (lo + hi) / 2 - 0.17, z);
+          }
+          b.box("girder", bay - 1, 0.14, 0.1, (a + e) / 2, half, z);
         }
       }
+      // Rails that carry the wall sheets
+      for (const [side, z, s] of [["n", z0, 1], ["s", z1, -1]] as const)
+        if (o.walls[side] && !o.walls[side].inner) for (let y = 2.6; y < H - 3.4; y += 1.8) b.box("girder", w - 1, 0.16, 0.07, cx, y, z + s * 0.24);
+      for (const [side, x, s] of [["w", x0, 1], ["e", x1, -1]] as const)
+        if (o.walls[side] && !o.walls[side].inner) for (let y = 4.4; y < H - 3.4; y += 1.8) b.box("girder", 0.07, 0.16, d - 1, x + s * 0.24, y, cz);
       o.cranes?.forEach((c) => crane(b, c));
     }),
     part("services", (b) => {
@@ -73,9 +84,11 @@ function hall(o: Building): Shell[] {
       // High-bay lamps in rows every 8 m: the shader lights the hall from the same rows.
       for (let z = z0 + 4; z < z1; z += 8)
         for (let x = x0 + 3; x < x1; x += 6) {
-          b.box("graphite", 1.7, 0.1, 0.34, x, y + 0.03, z);
-          b.box("highbay", 1.6, 0.03, 0.28, x, y, z);
-          for (const s of [-0.7, 0.7]) b.box("galvanised", 0.015, 1.9, 0.015, x + s, y + 0.1, z);
+          // Continuous trunking with a lit lens in each length
+          b.box("housing", 6, 0.07, 0.09, x, y + 0.07, z);
+          b.prism("housing", [[-2.78, 0], [2.78, 0], [2.74, 0.07], [-2.74, 0.07]], 0.24, x, y + 0.01, z);
+          b.box("highbay", 5.5, 0.022, 0.19, x, y - 0.01, z);
+          for (const s of [-1.5, 1.5]) b.box("galvanised", 0.012, 1.9, 0.012, x + s, y + 0.1, z);
         }
       // Cable trays either side of each column line, sprinkler mains and branches, spiral ducts
       for (let k = 0; k < spans; k++) {
@@ -83,8 +96,13 @@ function hall(o: Building): Shell[] {
         b.box("tray", w - 3, 0.05, 0.6, cx, H - 2.5, z + 1.6);
         for (const s of [-0.3, 0.3]) b.box("tray", w - 3, 0.12, 0.02, cx, H - 2.5, z + 1.6 + s);
         for (let i = 0; i < 3; i++) b.cyl(i === 1 ? "copper" : "charcoal", 0.035, w - 3, cx, H - 2.41, z + 1.42 + i * 0.16, { axis: "x", seg: 6 });
-        b.cyl("sprinkler", 0.08, w - 2, cx, H - 2.3, z + span - 2.4, { axis: "x", seg: 10 });
-        for (let x = x0 + 3; x < x1 - 1; x += 6) b.cyl("sprinkler", 0.03, span - 3, x + 1.4, H - 2.25, z + span / 2, { axis: "z", seg: 6 });
+        b.cyl("sprinkler", 0.065, w - 2, cx, H - 0.95, z + span - 2.4, { axis: "x", seg: 10 });
+        for (let x = x0 + 3; x < x1 - 1; x += 6) {
+          b.cyl("galvanised", 0.024, span - 3, x + 1.4, H - 0.72, z + span / 2, { axis: "z", seg: 6 });
+          for (let q = z + 3; q < z + span - 2; q += 3) b.cyl("brass", 0.02, 0.14, x + 1.4, H - 0.88, q, { seg: 5 });
+        }
+        busbar(b, o, z + span * 0.3);
+        busbar(b, o, z + span * 0.76);
       }
       for (let k = 0; k < spans; k++) {
         const z = z0 + k * span + span * 0.56;
@@ -113,14 +131,26 @@ function hall(o: Building): Shell[] {
 }
 
 function column(b: SiteBuilder, x: number, z: number, h: number) {
-  for (const s of [-1, 1]) b.box("girder", 0.42, h, 0.06, x, 0.03, z + s * 0.19);
-  b.box("girder", 0.05, h, 0.34, x, 0.03, z);
-  b.box("steelDark", 0.72, 0.05, 0.72, x, 0, z);
-  for (const i of [-1, 1]) for (const k of [-1, 1]) b.cyl("steel", 0.03, 0.09, x + i * 0.28, 0.04, z + k * 0.28, { seg: 6 });
-  // impact guard
-  b.box("yellow", 0.62, 1.1, 0.04, x, 0.02, z - 0.34);
-  b.box("yellow", 0.62, 1.1, 0.04, x, 0.02, z + 0.34);
-  for (const s of [-1, 1]) b.box("charcoal", 0.625, 0.16, 0.042, x, 0.5, z + s * 0.34);
+  for (const s of [-1, 1]) b.box("column", 0.38, h, 0.032, x, 0.05, z + s * 0.19);
+  b.box("column", 0.022, h, 0.36, x, 0.05, z);
+  // Stiffeners, base plate on grout, anchor bolts
+  for (const y of [0.9, h - 0.7]) b.box("column", 0.36, 0.02, 0.35, x, y, z);
+  for (const s of [-1, 1]) b.prism("column", [[-0.34, 0.05], [0.34, 0.05], [0.2, 0.34], [-0.2, 0.34]], 0.018, x, 0, z + s * 0.1);
+  b.box("concrete", 0.8, 0.03, 0.8, x, 0, z);
+  b.box("column", 0.7, 0.03, 0.7, x, 0.03, z);
+  for (const i of [-1, 1]) for (const k of [-1, 1]) {
+    b.cyl("galvanised", 0.032, 0.035, x + i * 0.28, 0.06, z + k * 0.28, { seg: 6 });
+    b.cyl("galvanised", 0.016, 0.1, x + i * 0.28, 0.06, z + k * 0.28, { seg: 6 });
+  }
+  // Impact guard: bent plate on two sides, scuffed by pallets
+  for (const s of [-1, 1]) {
+    b.box("guard", 0.64, 0.5, 0.025, x, 0.06, z + s * 0.37);
+    b.cyl("guard", 0.03, 0.64, x, 0.58, z + s * 0.37, { axis: "x", seg: 8 });
+    for (const e of [-0.24, 0.24]) b.prism("charcoal", [[e - 0.1, 0.061], [e - 0.02, 0.061], [e + 0.1, 0.555], [e + 0.02, 0.555]], 0.027, x, 0, z + s * 0.37);
+  }
+  // Grid mark
+  b.box("signBlue", 0.3, 0.3, 0.012, x, 3.4, z + 0.215);
+  b.box("whiteLine", 0.13, 0.15, 0.014, x, 3.475, z + 0.216);
 }
 
 /** Lattice girder across one span, from z to z + span, hanging from height `y`. */
@@ -129,12 +159,38 @@ function truss(b: SiteBuilder, x: number, z: number, span: number, y: number) {
   const n = Math.round(span / 2.4);
   const step = (span - 1) / n;
   const a = z + 0.5;
-  b.box("girder", 0.2, 0.16, span - 1, x, y - 0.16, z + span / 2);
-  b.box("girder", 0.18, 0.14, span - 1, x, y - depth, z + span / 2);
+  for (const [at, w, h] of [[y - 0.14, 0.24, 0.15], [y - depth, 0.2, 0.13]]) {
+    b.box("girder", w, 0.018, span - 1, x, at, z + span / 2);
+    b.box("girder", w, 0.018, span - 1, x, at + h, z + span / 2);
+    b.box("girder", 0.014, h, span - 1, x, at, z + span / 2);
+  }
   for (let i = 0; i < n; i++) {
     const [p, q] = i % 2 ? [y - 0.1, y - depth + 0.08] : [y - depth + 0.08, y - 0.1];
-    b.bar("girder", 0.055, [x, p, a + i * step], [x, q, a + (i + 1) * step], 4);
-    b.box("steelDark", 0.03, 0.3, 0.34, x, i % 2 ? y - 0.3 : y - depth, a + i * step);
+    b.bar("girder", 0.052, [x, p, a + i * step], [x, q, a + (i + 1) * step], 4);
+    if (i % 2) b.box("girder", 0.06, depth - 0.2, 0.06, x, y - depth + 0.1, a + i * step);
+    b.box("girder", 0.02, 0.3, 0.42, x, i % 2 ? y - 0.38 : y - depth + 0.05, a + i * step);
+    for (const e of [-0.13, 0, 0.13]) b.cyl("galvanised", 0.018, 0.045, x, i % 2 ? y - 0.3 : y - depth + 0.26, a + i * step + e, { axis: "x", seg: 6 });
+  }
+}
+
+/** Power rail above the machines with tap-off boxes and drops, left out where a crane passes. */
+function busbar(b: SiteBuilder, o: Building, z: number) {
+  const [x0, , x1] = o.box;
+  const y = Math.min(6.2, o.height - 4.2);
+  if (o.height > 15 || y < 4.4) return;
+  const c = o.cranes?.find((q) => Math.abs(z - q.at[1]) < q.span / 2 + 1);
+  const from = c && c.at[0] < (x0 + x1) / 2 ? c.at[0] + c.length / 2 + 2 : x0 + 4;
+  const to = x1 - 4;
+  if (to - from < 12) return;
+  b.box("housing", to - from, 0.16, 0.13, (from + to) / 2, y, z);
+  b.box("galvanised", to - from, 0.03, 0.17, (from + to) / 2, y + 0.16, z);
+  for (let x = from + 1.5; x < to; x += 3) {
+    b.box("steel", 0.06, 0.19, 0.16, x, y - 0.015, z);
+    if (Math.round(x / 3) % 2) b.box("galvanised", 0.012, o.height - 2.2 - y, 0.012, x, y + 0.18, z);
+  }
+  for (let x = from + 4; x < to - 2; x += 6) {
+    b.box("housing", 0.3, 0.16, 0.14, x, y - 0.17, z);
+    b.box("charcoal", 0.05, 0.07, 0.02, x + 0.08, y - 0.12, z + 0.075);
   }
 }
 
@@ -178,6 +234,11 @@ function roof(b: SiteBuilder, o: Building, spans: number, span: number) {
     const a = z0 + k * span;
     const mid = a + span / 2;
     const m = sky ? 2.2 : 0;
+    // White trapezoidal deck seen from below: ribs every 30 cm, coarse enough to read from the floor
+    for (const s of [-1, 1]) {
+      const wd = (span - m * 2) / 2;
+      for (let x = x0 + 0.5; x < x1; x += 0.6) b.box("ceiling", 0.26, 0.09, wd, x, H - 0.09, mid + s * (m + wd / 2));
+    }
     // Deck on both sides of the skylight, slightly raised towards it
     for (const s of [-1, 1]) {
       const wd = (span - m * 2) / 2;
@@ -189,18 +250,18 @@ function roof(b: SiteBuilder, o: Building, spans: number, span: number) {
     b.box("skylight", l, 0.02, m * 2 - 0.2, cx, H - 0.06, mid);
     for (const s of [-1, 1]) {
       b.box("render", l, 0.45, 0.14, cx, H + 0.1, mid + s * m);
-      b.box("window", l, 0.06, 2.45, cx, H + 0.86, mid + s * m * 0.52, { rx: s * 0.38 });
-      for (let x = x0 + 4; x <= x1 - 4 + 0.01; x += 3) b.box("trim", 0.09, 0.1, 2.5, x, H + 0.86, mid + s * m * 0.52, { rx: s * 0.38 });
+      b.box("opal", l, 0.05, 2.45, cx, H + 0.86, mid + s * m * 0.52, { rx: s * 0.38 });
+      for (let x = x0 + 4; x <= x1 - 4 + 0.01; x += 1.5) b.box("galvanised", 0.05, 0.075, 2.5, x, H + 0.86, mid + s * m * 0.52, { rx: s * 0.38 });
     }
-    b.box("trim", l, 0.14, 0.3, cx, H + 1.3, mid);
+    b.box("galvanised", l, 0.1, 0.3, cx, H + 1.3, mid);
     for (const s of [-1, 1]) b.at(cx + (s * l) / 2, H + 0.1, mid, Math.PI / 2, () => b.prism("render", [[-m, 0], [m, 0], [0, 1.25]], 0.14));
   }
   // Parapet with capping
   for (const [side, px, pz, len, along] of [["n", cx, z0, w, true], ["s", cx, z1, w, true], ["w", x0, cz, d, false], ["e", x1, cz, d, false]] as const) {
     if (!o.walls[side]) continue;
     const [bw, bd] = along ? [len + T, T] : [T, len + T];
-    b.box("panelDark", bw, 1.1, bd, px, H - 0.05, pz);
-    b.box("trim", bw + 0.14, 0.09, bd + 0.14, px, H + 1.05, pz);
+    b.box("panelLight", bw, 1.05, bd, px, H, pz);
+    b.box("panelDark", bw + 0.1, 0.16, bd + 0.1, px, H + 1, pz);
   }
   // Plant on the roof
   const units = o.roof.units ?? 0;
@@ -222,6 +283,16 @@ function roof(b: SiteBuilder, o: Building, spans: number, span: number) {
         b.box("solar", 4, 0.05, 2, x + 1, H + 0.5, z, { rx: 0.2 });
         b.box("galvanised", 4.02, 0.03, 0.04, x + 1, H + 0.68, z - 0.98);
       }
+  // Lightning conductor on blocks, overflow outlets, smoke vents
+  for (const z of [z0 + 1.2, z1 - 1.2]) {
+    b.box("galvanised", w - 2, 0.02, 0.02, cx, H + 0.3, z);
+    for (let x = x0 + 2; x < x1; x += 2) b.box("concrete", 0.2, 0.12, 0.2, x, H + 0.16, z);
+  }
+  for (let i = 0; i < Math.round((w * d) / 420); i++) {
+    const x = x0 + 9 + ((i * 17.3) % (w - 18)), z = z0 + span * (i % spans) + span * 0.13;
+    b.box("galvanised", 1.9, 0.4, 1.5, x, H + 0.16, z);
+    b.box("opal", 1.8, 0.12, 1.4, x, H + 0.56, z);
+  }
   // Walkway, ladder hoops
   b.box("galvanised", w - 6, 0.05, 0.8, cx, H + 0.24, z1 - 3.4);
 }
@@ -262,7 +333,10 @@ function drawWall(b: SiteBuilder, o: Building, side: Side, wall: Wall) {
   const solid = (a: number, c: number, y0: number, y1: number) => {
     const p = wall.inner ? 0.3 : 1.2;
     if (y0 < p) rect("plinth", a, c, y0, Math.min(p, y1), T + 0.04);
-    rect(skin, a, c, Math.max(p, y0), y1);
+    if (wall.inner || H < 20) return rect(skin, a, c, Math.max(p, y0), y1);
+    // A tall store steps from grey at the ground to white against the sky
+    const steps = [p, 4.8, 9.6, 14.4, 99], tones = ["panelGrey", "panelMid", "panelSoft", "panelLight"] as const;
+    tones.forEach((tone, i) => rect(tone, a, c, Math.max(steps[i], y0), Math.min(steps[i + 1], y1)));
   };
   for (const q of list) {
     const [a, c] = [q.at - q.w / 2, q.at + q.w / 2];
@@ -280,13 +354,67 @@ function drawWall(b: SiteBuilder, o: Building, side: Side, wall: Wall) {
     rect(skin, 0, len, top + ribbon, H);
   }
   if (wall.inner) return;
-  // Anthracite base band and downpipes give the long elevation its rhythm
-  for (let k = 0; k <= Math.round(len / 12); k++) {
-    const p = Math.min(len - 0.4, Math.max(0.4, k * 12));
-    if (list.some((q) => Math.abs(q.at - p) < q.w / 2 + 0.3)) continue;
-    rect("trim", p - 0.08, p + 0.08, 0, H - 0.4, 0.16, T / 2 + 0.1);
+  // Shadow gap over the plinth, steel corner, gutter outlets with round downpipes, wall lights
+  rect("galvanised", 0, len, 1.19, 1.235, T + 0.1);
+  const clearOf = (p: number, r: number) => !list.some((q) => Math.abs(q.at - p) < q.w / 2 + r);
+  const spot = (p: number, v: number): [number, number] => (along ? [at[0] + p, at[1] + v * out] : [at[0] + v * out, at[1] + p]);
+  for (let p = 0.9; p < len; p += len > 60 ? 24 : 12) {
+    if (!clearOf(p, 1)) continue;
+    const [x, z] = spot(p, T / 2 + 0.16);
+    b.cyl("galvanised", 0.075, H + GROUND_DEPTH - 0.5, x, -GROUND_DEPTH, z, { seg: 10 });
+    b.box("galvanised", 0.36, 0.34, 0.36, x, H - 0.66, z);
+    for (let y = 1.6; y < H - 1; y += 2.4) b.cyl("galvanised", 0.09, 0.05, x, y, z, { seg: 10 });
   }
-  for (const c of [0, len]) rect("panelDark", Math.max(0, c - 0.6), Math.min(len, c + 0.6), 1.2, H, T + 0.06);
+  for (let p = 9; p < len - 4; p += 18) {
+    if (!clearOf(p, 1)) continue;
+    const [x, z] = spot(p, T / 2 + 0.16), y = Math.min(H - 3.6, 7.2);
+    b.box("graphite", along ? 0.5 : 0.3, 0.16, along ? 0.3 : 0.5, x, y, z);
+    b.box("highbay", along ? 0.42 : 0.2, 0.015, along ? 0.2 : 0.42, x, y - 0.012, z);
+  }
+  // Intake louvres high on the wall
+  if (H < 20) for (let p = 15; p < len - 6; p += 36) {
+    if (!clearOf(p, 2)) continue;
+    const y = Math.min(top - 2.2, 5.4);
+    rect("galvanised", p - 1.4, p + 1.4, y, y + 1.6, T + 0.1);
+    for (let k = 0; k < 9; k++) rect("housingDark", p - 1.3, p + 1.3, y + 0.1 + k * 0.165, y + 0.2 + k * 0.165, T + 0.16);
+  }
+  for (const c of [0, len]) rect("galvanised", Math.max(0, c - 0.12), Math.min(len, c + 0.12), 1.2, H, T + 0.03);
+  // Steps from the yard to each side door; canopy over the docks
+  for (const q of list) {
+    const up = (c: Parameters<SiteBuilder["box"]>[0], u0: number, u1: number, y0: number, y1: number, v0: number, v1: number) => rect(c, u0, u1, y0, y1, v1 - v0, (v0 + v1) / 2);
+    if (q.kind === "door" && !q.y) {
+      up("galvanised", q.at - 0.9, q.at + 0.9, -0.06, -0.01, 0.15, 1.6);
+      for (let k = 1; k < 7; k++) up("galvanised", q.at + 0.6 + k * 0.28, q.at + 0.9 + k * 0.28, -0.03 - k * 0.165, 0 - k * 0.165, 0.3, 1.5);
+      for (const u of [q.at - 0.86, q.at + 0.86]) for (const v of [0.35, 1.55]) up("galvanised", u - 0.03, u + 0.03, -GROUND_DEPTH, v > 1 ? 1.05 : 0, v - 0.03, v + 0.03);
+      up("galvanised", q.at - 0.9, q.at + 0.9, 1.02, 1.07, 1.53, 1.58);
+      up("galvanised", q.at - 0.9, q.at + 0.9, 0.5, 0.54, 1.54, 1.57);
+      up("panelDark", q.at - 1, q.at + 1, q.h + 0.45, q.h + 0.53, 0.15, 1.3);
+    }
+    if (q.kind === "gate" && !q.y && !q.closed) continue;
+    if (q.kind === "gate" && !q.y) {
+      // Ramp up from the yard, with bollards
+      const n = 10;
+      for (let k = 0; k < n; k++) up("concrete", q.at - q.w / 2 - 0.5, q.at + q.w / 2 + 0.5, -GROUND_DEPTH, -0.02 - ((k + 0.5) * GROUND_DEPTH) / n, 0.17 + k * 0.9, 0.17 + (k + 1) * 0.9);
+      for (const e of [-1, 1]) {
+        const [x, z] = spot(q.at + e * (q.w / 2 + 0.75), 0.9);
+        b.cyl("guard", 0.09, GROUND_DEPTH + 1, x, -GROUND_DEPTH, z, { seg: 12 });
+      }
+    }
+  }
+  const docks = list.filter((q) => q.kind === "dock");
+  for (let k = 0; k < docks.length; ) {
+    let e = k;
+    while (e + 1 < docks.length && docks[e + 1].at - docks[e].at < 10) e++;
+    const [a, c] = [docks[k].at - 3, docks[e].at + 3];
+    rect("panelDark", a, c, 5.55, 5.8, 2.9, 1.5);
+    rect("galvanised", a, c, 5.5, 5.55, 2.8, 1.5);
+    for (let u = a + 0.6; u <= c; u += 3.9) {
+      const [x, z] = spot(u, 0.2), [x2, z2] = spot(u, 2.6);
+      b.bar("galvanised", 0.03, [x, 7.2, z], [x2, 5.8, z2], 6);
+    }
+    for (const u of docks.slice(k, e + 1)) rect("highbay", u.at - 0.6, u.at + 0.6, 5.48, 5.5, 0.16, 1.6);
+    k = e + 1;
+  }
 }
 
 type Rect = (c: Parameters<SiteBuilder["box"]>[0], u0: number, u1: number, y0: number, y1: number, t?: number, v?: number) => void;
@@ -303,13 +431,13 @@ function opening(b: SiteBuilder, rect: Rect, q: Opening, inner: boolean) {
   };
   if (q.kind === "door") {
     frame(0.08, 0.4);
-    rect("signBlue", a, c, y0, y1, 0.08);
+    rect("slate", a, c, y0, y1, 0.08);
     rect("exit", a + 0.2, c - 0.2, y1 + 0.25, y1 + 0.5, 0.06, -0.2);
     return;
   }
   if (q.kind === "gate") {
     frame(0.22, 0.5);
-    for (const [s, e] of [[a - 0.22, a], [c, c + 0.22]]) for (let k = 0; k < 4; k++) rect("yellow", s - 0.01, e + 0.01, 0.1 + k * 0.5, 0.35 + k * 0.5, 0.52);
+    for (const [s, e] of [[a - 0.22, a], [c, c + 0.22]]) for (let k = 0; k < 4; k++) rect("guard", s - 0.01, e + 0.01, 0.1 + k * 0.5, 0.35 + k * 0.5, 0.52);
     if (q.closed) for (let k = 0; k < q.h / 0.6; k++) rect("housingDark", a, c, y0 + k * 0.6, y0 + k * 0.6 + 0.57, 0.1);
     else rect("housingDark", a, c, y1 - 0.5, y1, 0.3, inner ? 0 : -0.3);
     return;
@@ -319,13 +447,13 @@ function opening(b: SiteBuilder, rect: Rect, q: Opening, inner: boolean) {
   rect("charcoal", a - 0.55, a - 0.05, -0.1, y1 + 0.5, 0.75, 0.45);
   rect("charcoal", c + 0.05, c + 0.55, -0.1, y1 + 0.5, 0.75, 0.45);
   rect("charcoal", a - 0.55, c + 0.55, y1 - 0.1, y1 + 0.55, 0.8, 0.45);
-  for (const s of [a - 0.35, c + 0.15]) rect("yellow", s, s + 0.2, 0.1, y1, 0.02, 0.84);
+  for (const s of [a - 0.35, c + 0.15]) rect("guard", s + 0.05, s + 0.15, 0.1, y1, 0.02, 0.84);
   for (const s of [a + 0.1, c - 0.4]) rect("rubber", s, s + 0.3, -0.7, -0.1, 0.3, 0.3);
   rect("steel", a + 0.3, c - 0.3, 0.005, 0.03, 2.2, -1.2);
   for (const s of [a + 0.2, c - 0.3]) rect("yellow", s, s + 0.1, 0.005, 0.035, 2.2, -1.2);
   if (q.closed) for (let k = 0; k < Math.round(q.h / 0.55); k++) rect("housing", a, c, y0 + k * 0.55, y0 + k * 0.55 + 0.53, 0.09);
   else rect("housing", a, c, y1 - 0.35, y1, 0.4, -0.2);
-  rect("signBlue", q.at - 0.5, q.at + 0.5, y1 + 0.9, y1 + 1.8, 0.06, 0.2);
+  rect("signBlue", q.at - 0.42, q.at + 0.42, y1 + 0.75, y1 + 1.5, 0.06, 0.2);
   rect(q.closed ? "signRed" : "exit", c + 0.7, c + 0.9, 2, 2.4, 0.1, 0.25);
 }
 

@@ -100,8 +100,8 @@ export const verticalTurningLathe: MachineModel = {
       for (let i = 0; i < 12; i++) b.box("steel", 0.4, 0.02, 0.025, -1.5, 0.245, -0.45 + i * 0.12);
     } },
     { sys: "enclosure", build: lampBar(0, 2.66, 0.9, 1.6), offset: [0, 1.7, 0.6] },
-    { sys: "enclosure", shell: true, offset: [0, 2.2, 0], build: hood({ w: 2.7, h: 2.75, d: 2.5, open: [0, 0.8, 1.7, 1.7], hump: [0.2, 0, 1.5, 0.9, 0.62] }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.8], build: doors(0, 0.8, 1.7, 1.7, 1.27) },
-    ...cabinet(1.8, 0.1, 0.72, 2.1, 1.6),
+    { sys: "enclosure", shell: true, offset: [0, 2.2, 0], build: hood({ of: "vertical-turning-lathe", w: 2.7, h: 2.75, d: 2.5, open: [0, 0.8, 1.7, 1.7], hump: [0.2, 0, 1.5, 0.9, 0.62] }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.8], build: doors(0, 0.8, 1.7, 1.7, 1.27, 2, "vertical-turning-lathe") },
+    ...cabinet(1.8, 0.1, 0.72, 2.1, 1.6, [1, 0, 0], "vertical-turning-lathe"),
   ],
 };

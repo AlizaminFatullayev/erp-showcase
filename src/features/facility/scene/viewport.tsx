@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Pipeline } from "../engine/pipeline";
 import { site } from "../engine/site-materials";
+import { loadLight, loadSurfaces } from "../engine/surfaces";
+import { loadLibrary } from "../assets/library";
 import { lights } from "../engine/sky";
 import * as store from "../store";
 import { useFacility } from "../store";
@@ -13,7 +15,7 @@ import { Living } from "./living";
 import { Labels, MeasureProjector } from "./labels";
 import { measureLine } from "./measure-link";
 import { Picker } from "./picker";
-import { CameraRig, rig } from "./rig";
+import { CameraRig, rig, still } from "./rig";
 import { Simulation } from "./simulation";
 import { InspectedMachine, open } from "./subject";
 import { World } from "./world";
@@ -23,14 +25,15 @@ export interface Tier {
   samples: number;
   ao: boolean;
   bloom: boolean;
+  mirror: boolean;
 }
 const TIERS: Tier[] = [
-  { dpr: 1.5, samples: 4, ao: true, bloom: true },
-  { dpr: 1.25, samples: 4, ao: true, bloom: true },
-  { dpr: 1, samples: 4, ao: true, bloom: true },
-  { dpr: 1, samples: 2, ao: false, bloom: true },
-  { dpr: 0.8, samples: 2, ao: false, bloom: false },
-  { dpr: 0.65, samples: 0, ao: false, bloom: false },
+  { dpr: 1.5, samples: 4, ao: true, bloom: true, mirror: true },
+  { dpr: 1.25, samples: 4, ao: true, bloom: true, mirror: true },
+  { dpr: 1, samples: 4, ao: true, bloom: true, mirror: true },
+  { dpr: 1, samples: 2, ao: false, bloom: true, mirror: false },
+  { dpr: 0.8, samples: 2, ao: false, bloom: false, mirror: false },
+  { dpr: 0.65, samples: 0, ao: false, bloom: false, mirror: false },
 ];
 const startTier = (q: string, small: boolean) => (q === "high" ? 0 : q === "balanced" ? 2 : q === "light" ? 4 : small ? 3 : 1);
 
@@ -50,8 +53,8 @@ function Output({ world, small, setDpr }: { world: World; small: boolean; setDpr
   if (auto.q !== quality) setAuto({ q: quality, tier: startTier(quality, small) });
   const index = auto.tier;
   const tier = TIERS[index];
-  const { samples, ao, bloom } = tier;
-  const pipe = useMemo(() => new Pipeline({ samples, ao, bloom }), [samples, ao, bloom]);
+  const { samples, ao, bloom, mirror } = tier;
+  const pipe = useMemo(() => new Pipeline({ samples, ao, bloom, mirror }), [samples, ao, bloom, mirror]);
   const pace = useRef({ n: 0, sum: 0, fine: 0 });
 
   const dpr = Math.min(tier.dpr, typeof window === "undefined" ? 1 : window.devicePixelRatio * (tier.dpr > 1 ? 1 : tier.dpr));
@@ -66,9 +69,13 @@ function Output({ world, small, setDpr }: { world: World; small: boolean; setDpr
   }, [world, pipe, light]);
 
   const lines = useRef(0);
+  const exposure = useRef(1);
   useFrame((_, dt) => {
     pipe.density = lights[light].haze * (1 - world.common.scope.uFade.value);
     pipe.black = rig.curtain;
+    const indoors = world.hall(camera.position.x, camera.position.z, camera.position.y) ? lights[light].indoors : lights[light].exposure;
+    exposure.current += (indoors - exposure.current) * (still.at ? 1 : 1 - Math.exp(-dt * 2.2));
+    pipe.exposure = exposure.current;
     lines.current += ((technical ? 1 : 0) - lines.current) * (1 - Math.exp(-dt * 5));
     pipe.technical = lines.current;
     gl.info.autoReset = false;
@@ -105,12 +112,19 @@ function Plant({ facility, small, setDpr }: { facility: Facility; small: boolean
   useEffect(() => {
     began.current = performance.now();
     stats.built = 0;
-    const w = new World(useFacility.getState().facility, gl, scene, small ? 1024 : 4096);
+    let w: World | undefined, gone = false;
+    const plan = useFacility.getState().facility;
+    void Promise.allSettled([loadSurfaces(), loadLibrary(), loadLight(plan.light)]).then(() => {
+      if (gone) return;
+      w = new World(useFacility.getState().facility, gl, scene, small ? 1024 : 4096);
+      setWorld(w);
+      if (new URLSearchParams(location.search).has("debug")) debugHandle(w, camera);
+    });
     // The world owns GPU resources, so it lives and dies with this effect.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setWorld(w);
-    if (new URLSearchParams(location.search).has("debug")) debugHandle(w, camera);
-    return () => w.dispose();
+    return () => {
+      gone = true;
+      w?.dispose();
+    };
   }, [gl, scene, camera, small]);
 
   const inspected = useFacility((s) => s.inspect?.id ?? null);
@@ -160,7 +174,7 @@ function Plant({ facility, small, setDpr }: { facility: Facility; small: boolean
 function debugHandle(world: World, camera: THREE.Camera) {
   const w = window as unknown as Record<string, unknown>;
   if (new URLSearchParams(location.search).get("debug") === "light") useFacility.setState({ quality: "light" });
-  w.facility = { store: useFacility, stats, rig, ...store, world, project: (p: [number, number, number]) => { const v = new THREE.Vector3(...p).project(camera); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; } };
+  w.facility = { store: useFacility, stats, rig, still, ...store, world, project: (p: [number, number, number]) => { const v = new THREE.Vector3(...p).project(camera); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; } };
 }
 
 export default function Viewport({ small }: { small: boolean }) {
@@ -171,7 +185,7 @@ export default function Viewport({ small }: { small: boolean }) {
     <Canvas
       flat
       dpr={dpr}
-      camera={{ fov: 42, near: 0.5, far: 1900, position: [-212, 92, 196] }}
+      camera={{ fov: 30, near: 0.5, far: 1900, position: [-212, 92, 196] }}
       gl={{ alpha: false, antialias: false, powerPreference: "high-performance", stencil: false, depth: false }}
       style={{ touchAction: "none" }}
       aria-hidden

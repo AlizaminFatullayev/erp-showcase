@@ -132,8 +132,8 @@ export const wireEdmMachine: MachineModel = {
     { sys: "wire", build: takeUp, inner: true, offset: [-0.3, 0, -0.6] },
     { sys: "dielectric", build: dielectric, offset: [0, 0, -1] },
     { sys: "enclosure", build: lampBar(0, 2.5, 0.7, 1.4), offset: [0, 1.5, 0.4] },
-    { sys: "enclosure", shell: true, offset: [0, 1.9, 0], build: hood({ w: 2.2, h: 2.2, d: 2.0, open: [0, 0.8, 1.6, 1.45] }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.5], build: doors(0, 0.8, 1.6, 1.45, 1.02) },
-    ...cabinet(1.55, 0, 0.72, 2.0, 1.6),
+    { sys: "enclosure", shell: true, offset: [0, 1.9, 0], build: hood({ of: "wire-edm-machine", w: 2.2, h: 2.2, d: 2.0, open: [0, 0.8, 1.6, 1.45] }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.5], build: doors(0, 0.8, 1.6, 1.45, 1.02, 2, "wire-edm-machine") },
+    ...cabinet(1.55, 0, 0.72, 2.0, 1.6, [1, 0, 0], "wire-edm-machine"),
   ],
 };

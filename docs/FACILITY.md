@@ -36,9 +36,12 @@ There are no accounts, because the site is hosted as plain files. Publishing edi
 
 A link carries its presentation inside (`#show=…`): read-only, no expiry, no server. Private and expiring links are described in `ShareProvider` and switched off until a server with accounts exists.
 
+Look and lenses: [ART-DIRECTION.md](ART-DIRECTION.md).
+
 ## Drawing large sites
 
 - Repeated objects share shapes and are drawn as instances; buildings are merged by layer.
+- Indoor light and yard shade are baked in Cycles (`art/README.md`) and loaded with the plant library.
 - Interiors are neither drawn nor moved while every roof is closed and the camera is outside.
 - The site is built in slices during the first frames: buildings first, then what stands inside. Detailed machine models load when a machine is opened.
 - Pointer tests use boxes from the data, not the drawn triangles.

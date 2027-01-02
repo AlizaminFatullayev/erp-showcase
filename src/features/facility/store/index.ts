@@ -16,6 +16,7 @@ export interface Flight {
   position: Vec3;
   target: Vec3;
   cut?: boolean;
+  lens?: number;
   orbit?: boolean;
 }
 
@@ -90,17 +91,30 @@ const set = useFacility.setState;
 const get = useFacility.getState;
 let flights = 0;
 
-export const fly = (position: Vec3, target: Vec3, o: { cut?: boolean; orbit?: boolean } = {}) => set({ flight: { n: ++flights, position, target, ...o } });
+export const fly = (position: Vec3, target: Vec3, o: { cut?: boolean; orbit?: boolean; lens?: number } = {}) => set({ flight: { n: ++flights, position, target, ...o } });
 
 export const section = (patch: Partial<SectionState>) => set((s) => ({ section: { ...s.section, ...patch } }));
 export const toggleLayer = (layer: Layer) => section({ hidden: get().section.hidden.includes(layer) ? get().section.hidden.filter((l) => l !== layer) : [...get().section.hidden, layer] });
+
+/** Cuts the plant open and steps back square to the cut, as a section drawing is read. */
+export function showCut(cut: SectionState["cut"], travel = true) {
+  section({ cut, exploded: false });
+  if (!cut || !travel) return;
+  const halls = get().facility.buildings.filter((b) => b.kind === "hall");
+  const x0 = Math.min(...halls.map((b) => b.box[0])), x1 = Math.max(...halls.map((b) => b.box[2]));
+  const z0 = Math.min(...halls.map((b) => b.box[1])), z1 = Math.max(...halls.map((b) => b.box[3]));
+  const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2];
+  set({ nav: "orbit" });
+  if (cut.axis === "z") fly([cx - 14, 15, cut.at + (x1 - x0) * 0.98], [cx - 2, 7.5, cut.at], { lens: 30 });
+  else fly([cut.at + (z1 - z0) * 1.15, 11, cz + 8], [cut.at, 6.5, cz], { lens: 32 });
+}
 
 /** Travels to a saved view and sets the building up the way the view was composed. */
 export function goTo(id: string, extra: { cut?: boolean; orbit?: boolean } = {}, views = get().facility.bookmarks) {
   const v = views.find((b) => b.id === id);
   if (!v) return;
   set({ nav: "orbit", section: { ...WHOLE, ...v.section } });
-  fly(v.position, v.target, extra);
+  fly(v.position, v.target, { ...extra, lens: v.lens });
 }
 
 export function selectZone(id: string, travel = true) {

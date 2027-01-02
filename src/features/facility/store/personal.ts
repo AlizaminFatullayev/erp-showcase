@@ -15,7 +15,7 @@ const sectionState = z.object({
   exploded: z.boolean(),
   cut: z.object({ axis: z.enum(["x", "z"]), at: z.number() }).nullable(),
 });
-export const bookmarkSchema = z.object({ id: z.string(), name: z.string().max(80), position: vec, target: vec, section: sectionState.partial().optional(), zone: z.string().optional() });
+export const bookmarkSchema = z.object({ id: z.string(), name: z.string().max(80), position: vec, target: vec, section: sectionState.partial().optional(), zone: z.string().optional(), lens: z.number().min(10).max(75).optional() });
 export const presentationSchema = z.object({
   id: z.string(),
   name: z.string().max(80),

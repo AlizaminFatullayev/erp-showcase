@@ -123,8 +123,8 @@ export const swissTypeLathe: MachineModel = {
       for (const s of [-1, 1]) b.pipe("copper", 0.01, [[0.12, 1.72, Z + s * 0.12], [0.24, 1.7, Z + s * 0.12], [0.24, Y + 0.1, Z + s * 0.03]], { bend: 0.04 });
     } },
     { sys: "enclosure", build: lampBar(0.2, 2.1, 0.5, 1.2), offset: [0, 1.2, 0.4] },
-    { sys: "enclosure", shell: true, offset: [0, 1.6, 0], build: hood({ w: 2.75, h: 1.75, d: 1.5, open: [0.15, 0.95, 1.5, 0.95], skirt: 0.26 }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.4], build: doors(0.15, 0.95, 1.5, 0.95, 0.77, 1) },
-    ...cabinet(1.72, 0, 0.62, 1.85, 1.2),
+    { sys: "enclosure", shell: true, offset: [0, 1.6, 0], build: hood({ of: "swiss-type-lathe", w: 2.75, h: 1.75, d: 1.5, open: [0.15, 0.95, 1.5, 0.95], skirt: 0.26 }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.4], build: doors(0.15, 0.95, 1.5, 0.95, 0.77, 1, "swiss-type-lathe") },
+    ...cabinet(1.72, 0, 0.62, 1.85, 1.2, [1, 0, 0], "swiss-type-lathe"),
   ],
 };

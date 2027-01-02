@@ -1,6 +1,8 @@
 [
   { "asset": "Mekanika EVO-S V1.0, simplified for the web with removal order added", "origin": "© 2025 Mekanika SRL", "licence": "CERN-OHL-S-2.0", "url": "https://github.com/mekanika-dev/evo" },
-  { "asset": "Facility, machines and all other 3D models", "origin": "Modelled for this site in code, without third-party geometry", "licence": "Own work" },
+  { "asset": "Buildings, concept machines and all other 3D models", "origin": "Modelled for this site in code, without third-party geometry", "licence": "Own work" },
+  { "asset": "Plant library: machines, robots, vehicles, people and trees", "origin": "Modelled for this site in Blender, sources in art/blender", "licence": "Own work" },
+  { "asset": "Surfaces, sky and baked light", "origin": "Computed for this site, sources in art/textures and art/blender", "licence": "Own work" },
   { "asset": "Pictures of the factory and machines", "origin": "Rendered from the same models", "licence": "Own work" },
   { "asset": "Inter", "origin": "The Inter Project Authors", "licence": "SIL Open Font License 1.1", "url": "https://github.com/rsms/inter" },
   { "asset": "three.js", "origin": "three.js authors", "licence": "MIT", "url": "https://github.com/mrdoob/three.js" },

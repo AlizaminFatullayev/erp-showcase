@@ -64,14 +64,17 @@ export function conveyor(b: Builder, length: number, o: { width?: number; height
     }
     b.box("graphite", 0.05, 0.05, w, x, 0.25, 0);
   }
-  b.box("cobalt", 0.34, 0.24, 0.22, length / 2 - 0.6, h - 0.42, w / 2 + 0.16, { ch: 0.03 });
+  if (!b.part("conveyor.motor", { at: [length / 2 - 0.3, h - 0.06, w / 2 + 0.07] })) b.box("cobalt", 0.34, 0.24, 0.22, length / 2 - 0.6, h - 0.42, w / 2 + 0.16, { ch: 0.03 });
 }
 
 export function stackLight(b: Builder, x: number, y: number, z: number, on: "greenLight" | "amberLight" | "iceLight" = "greenLight") {
-  b.cyl("steelDark", 0.025, 0.4, x, y, z, { seg: 6 });
-  b.cyl(on === "greenLight" || on === "iceLight" ? on : "cobaltDark", 0.055, 0.12, x, y + 0.4, z, { seg: 10 });
-  b.cyl(on === "amberLight" ? on : "amberDark", 0.055, 0.12, x, y + 0.53, z, { seg: 10 });
-  b.cyl("red", 0.055, 0.12, x, y + 0.66, z, { seg: 10 });
+  // Slim column of three lenses; only the lit one is bright.
+  b.cyl("steelDark", 0.011, 0.22, x, y, z, { seg: 8 });
+  b.cyl("charcoal", 0.036, 0.03, x, y + 0.2, z, { seg: 16 });
+  b.cyl(on === "greenLight" || on === "iceLight" ? on : "slateDark", 0.033, 0.075, x, y + 0.23, z, { seg: 16 });
+  b.cyl(on === "amberLight" ? on : "amberDark", 0.033, 0.075, x, y + 0.308, z, { seg: 16 });
+  b.cyl("red", 0.033, 0.075, x, y + 0.386, z, { seg: 16 });
+  b.cyl("charcoal", 0.034, 0.012, x, y + 0.462, z, { seg: 16 });
 }
 
 /** Operator panel on an arm, facing +z. */

@@ -81,3 +81,13 @@ Shadows on computers are drawn once when the scene opens, so that first frame co
 - Frame rate (targets 55 and 30). It needs a graphics card. Add `?debug=1` to a showcase address to see it.
 - The under 100 ms target for switching views. Without a graphics card it took 137 to 207 ms on the second round.
 - Screen readers. Names, roles and announcements were checked in the page code only.
+
+## Photographic redesign of the facility, 2027-01-01
+
+Checked on the static build under its live path, in Chromium with software rendering.
+
+- Passed: search opens a machine, take off and put back, floors, reset, presentation from start to end by keyboard, saving and sharing a view, shared link opens read-only, editor (move by number and by dragging, undo, hotspot, presentation, zone), words without WebGL, old links.
+- Looked at: all 12 zones, overview, approach, entrance, long section, exploded view, open roof, evening, phone layout. The main hall was compared with a Cycles render from the same camera.
+- Drawing load at high quality: about 2.0 million triangles and 310 draw calls for the overview, up to 5.6 million and 800 inside the halls.
+- Not tested: frame rate on a real graphics card, Safari, real phones and tablets.
+- Found and fixed in the static build: the first view kept the camera's old direction and showed a neighbouring building. All 22 saved views were then measured against their targets. Development mode hides this fault, so check cameras on the static build.

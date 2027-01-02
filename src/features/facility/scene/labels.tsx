@@ -17,7 +17,7 @@ export interface Anchor {
   rank: number;
   /** Beyond this distance the label steps aside. */
   reach: number;
-  /** Shown from outside or through an open roof, from inside a hall, or both. */
+  /** "outside": over an open roof, or when chosen. The closed building is shown as it is, without notes. */
   seen: "outside" | "inside" | "always";
 }
 /** Labels the interface has put up. They are page elements, so text stays sharp and readable. */
@@ -42,7 +42,7 @@ export function Labels({ world }: { world: World }) {
       if (!sizes.current.has(a)) sizes.current.set(a, [a.el.offsetWidth, a.el.offsetHeight]);
       const p = a.at === "order" ? v.current.copy(order.at).setY(order.at.y + 1.9) : v.current.set(...a.at);
       const far = p.distanceTo(camera.position);
-      const place = a.seen === "always" || (a.seen === "outside" ? !home || roofOpen : !!home || roofOpen);
+      const place = a.seen === "always" || (a.seen === "outside" ? roofOpen || a.rank === 9 : !!home || roofOpen);
       let show = place && far < a.reach && !rig.travelling && !s.inspect?.isolated && !(a.at === "order" && !order.shown) && !(s.section.exploded && a.seen !== "always");
       p.project(camera);
       if (p.z > 1 || Math.abs(p.x) > 1.02 || Math.abs(p.y) > 1.02) show = false;

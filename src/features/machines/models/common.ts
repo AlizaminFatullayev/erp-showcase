@@ -9,6 +9,8 @@ import { spindleBearings, spindleBody, spindleMotor, spindleShaft } from "./mach
 /** Pieces that many machines share: covers, doors, cabinets, tanks and spindles. */
 
 export interface Hood {
+  /** Machine whose modelled cover fits these measures. */
+  of?: string;
   w: number;
   h: number;
   d: number;
@@ -25,6 +27,7 @@ export interface Hood {
 
 /** Sheet-metal enclosure around a machine, with an opening at the front. */
 export const hood = (o: Hood): BuildFn => (b) => {
+  if (o.of && b.part(`${o.of}.hood`)) return;
   const { w, h, d, x = 0, z = 0, open: [ox, oy, ow, oh], skirt = 0.3, hump } = o;
   const y = 0.42;
   const front = z + d / 2;
@@ -46,7 +49,8 @@ export const hood = (o: Hood): BuildFn => (b) => {
 };
 
 /** One or two sliding leaves with a window, filling the opening of a hood. */
-export const doors = (x: number, y: number, w: number, h: number, z: number, leaves = 2): BuildFn => (b) => {
+export const doors = (x: number, y: number, w: number, h: number, z: number, leaves = 2, of?: string): BuildFn => (b) => {
+  if (of && b.part(`${of}.doors`)) return;
   const lw = w / leaves;
   for (let i = 0; i < leaves; i++) {
     const cx = x - w / 2 + lw * (i + 0.5);
@@ -59,7 +63,7 @@ export const doors = (x: number, y: number, w: number, h: number, z: number, lea
 };
 
 /** Control cabinet: switchgear inside, sheet metal around it, operator panel on the door. */
-export function cabinet(x: number, z: number, w: number, h: number, d: number, out: Vec3 = [1, 0, 0]): MachineNode[] {
+export function cabinet(x: number, z: number, w: number, h: number, d: number, out: Vec3 = [1, 0, 0], of?: string): MachineNode[] {
   const y = 0.12;
   const far = (k: number): Vec3 => [out[0] * k, out[1] * k, out[2] * k];
   return [
@@ -69,6 +73,7 @@ export function cabinet(x: number, z: number, w: number, h: number, d: number, o
       shell: true,
       offset: far(1.6),
       build: (b) => {
+        if (of && b.part(`${of}.cabinet`)) return;
         for (const s of [-1, 1]) b.box("housing", 0.025, h, d, x + (s * w) / 2, y, z);
         for (const s of [-1, 1]) b.box("housing", w, h, 0.025, x, y, z + (s * d) / 2);
         b.box("housing", w + 0.02, 0.035, d + 0.02, x, y + h, z, { ch: 0.01 });

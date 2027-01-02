@@ -115,8 +115,8 @@ export const millTurnCentre: MachineModel = {
       for (let i = 0; i < 30; i++) b.box("steel", 0.02, 0.022, 0.28, -1.2 + i * 0.096, 0.7, 0.62);
     } },
     { sys: "enclosure", build: lampBar(0.2, 2.44, 0.7, 2.2), offset: [0, 1.4, 0.5] },
-    { sys: "enclosure", shell: true, offset: [0, 1.9, 0], build: hood({ w: 4.2, h: 2.1, d: 2.0, open: [0.15, 0.85, 2.3, 1.3], hump: [-0.2, -0.2, 2.0, 0.9, 0.36] }) },
-    { sys: "enclosure", shell: true, offset: [0, 0, 1.6], build: doors(0.15, 0.85, 2.3, 1.3, 1.02) },
-    ...cabinet(2.48, 0, 0.7, 2.0, 1.5),
+    { sys: "enclosure", shell: true, offset: [0, 1.9, 0], build: hood({ of: "mill-turn-centre", w: 4.2, h: 2.1, d: 2.0, open: [0.15, 0.85, 2.3, 1.3], hump: [-0.2, -0.2, 2.0, 0.9, 0.36] }) },
+    { sys: "enclosure", shell: true, offset: [0, 0, 1.6], build: doors(0.15, 0.85, 2.3, 1.3, 1.02, 2, "mill-turn-centre") },
+    ...cabinet(2.48, 0, 0.7, 2.0, 1.5, [1, 0, 0], "mill-turn-centre"),
   ],
 };

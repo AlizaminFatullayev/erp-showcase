@@ -200,7 +200,7 @@ export function useCovered(extra = "") {
       const w = window.innerWidth, h = window.innerHeight;
       // Layout boxes, not painted ones: the panels are still sliding in.
       const box = open.map((e) => ({ l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }));
-      const wide = box.filter((b) => b.w < w * 0.9), sheets = box.filter((b) => b.w >= w * 0.9);
+      const wide = box.filter((b) => b.w < w * 0.9 && b.t > 0), sheets = box.filter((b) => b.w >= w * 0.9);
       covered.left = Math.max(0, ...wide.filter((b) => b.l < w / 2).map((b) => b.l + b.w));
       covered.right = Math.max(0, ...wide.filter((b) => b.l >= w / 2).map((b) => w - b.l));
       covered.bottom = Math.max(0, ...sheets.map((b) => h - b.t));

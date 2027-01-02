@@ -5,6 +5,7 @@ import { plain, type SiteBuilder, type SiteColour } from "../engine/finishes";
 /** What stands outside: planting, vehicles, fences and infrastructure. */
 
 export function tree(b: SiteBuilder, variant: number) {
+  if (b.part(`tree.${variant}`)) return;
   const r = seeded(variant * 97 + 13);
   const h = 6 + r() * 3.5;
   b.cyl("bark", 0.17, h * 0.5, 0, 0, 0, { top: 0.1, seg: 7 });
@@ -23,11 +24,16 @@ export function tree(b: SiteBuilder, variant: number) {
 }
 
 export function hedge(b: SiteBuilder, len: number) {
+  if (b.part("hedge", { at: [-len / 2 + 1, 0, 0] })) {
+    for (let x = -len / 2 + 3; x < len / 2; x += 2) b.part("hedge", { at: [x, 0, 0], ry: x % 4 > 1 ? Math.PI : 0 });
+    return;
+  }
   const r = seeded(Math.round(len * 10));
   for (let x = -len / 2 + 0.5; x < len / 2; x += 0.8) b.ball(r() > 0.5 ? "leaf" : "leafDark", 0.55 + r() * 0.12, x, 0.48, (r() - 0.5) * 0.12);
 }
 
-export function car(b: SiteBuilder, colour: SiteColour) {
+export function car(b: SiteBuilder, colour: SiteColour, kind = "sedan") {
+  if (b.part(`car.${kind}.paint`, { tint: colour }) && b.part(`car.${kind}.rest`)) return;
   // faces +x
   b.prism(colour, [[-2.15, 0.28], [2.15, 0.28], [2.2, 0.62], [2.05, 0.8], [1.15, 0.94], [-1.75, 0.98], [-2.18, 0.86]], 1.74);
   b.prism("trim", [[1.1, 0.93], [0.45, 1.4], [-0.95, 1.44], [-1.7, 0.96]], 1.5);
@@ -43,7 +49,7 @@ export function car(b: SiteBuilder, colour: SiteColour) {
 }
 
 /** Trailer doors at the origin, cab towards +z. */
-export const lorry = (b: SiteBuilder) => truck(plain(b));
+export const lorry = (b: SiteBuilder) => void (b.part("lorry") || truck(plain(b)));
 
 export function lampPost(b: SiteBuilder) {
   b.cyl("galvanised", 0.11, 9, 0, 0, 0, { top: 0.06, seg: 8 });
@@ -140,10 +146,58 @@ export function pylon(b: SiteBuilder) {
   b.prism("white", [[-0.55, 6.6], [-0.3, 6.6], [0, 6], [0.3, 6.6], [0.55, 6.6], [0.12, 5.72], [-0.12, 5.72]], 0.53);
 }
 
-/** Neighbouring buildings: plain volumes that only have to read as distance. */
-export function neighbour(b: SiteBuilder, w: number, h: number, d: number) {
-  b.box("panelLight", w, h, d, 0, 0, 0);
-  b.box("panelDark", w + 0.4, 1.2, d + 0.4, 0, h - 0.6, 0);
-  b.box("window", w * 0.9, 1.6, d + 0.1, 0, h * 0.62, 0);
-  for (let i = 0; i < w / 18; i++) b.box("housing", 4, 1.6, 3, -w / 2 + 9 + i * 18, h + 0.5, 0);
+/** Neighbouring buildings. Four kinds, detailed for a view from a few hundred metres. */
+export function neighbour(b: SiteBuilder, w: number, h: number, d: number, kind = 0) {
+  const wall = (["panelLight", "render", "housingDark", "panelInner"] as const)[kind % 4];
+  const roof = (["roof", "panelDark", "roof", "roof"] as const)[kind % 4];
+  if (kind % 4 === 1) {
+    // Older works with a saw-tooth roof, glazed to the north
+    const n = Math.round(w / 11);
+    b.box(wall, w, h, d, 0, 0, 0);
+    for (let i = 0; i < n; i++) b.at(-w / 2 + ((i + 0.5) * w) / n, h, 0, 0, () => {
+      b.prism(roof, [[-w / n / 2, 0], [w / n / 2, 0], [-w / n / 2, 4.2]], d + 0.4);
+      b.box("window", 0.1, 3, d * 0.94, -w / n / 2 - 0.02, 0.7, 0);
+    });
+  } else if (kind % 4 === 2) {
+    // Low gable with dark cladding
+    b.box(wall, w, h, d, 0, 0, 0);
+    b.turn([0, h, 0], [0, Math.PI / 2, 0], () => b.prism(roof, [[-d / 2 - 0.5, 0], [d / 2 + 0.5, 0], [0, d * 0.09]], w + 0.8));
+    for (let x = -w / 2 + 6; x < w / 2; x += 6) b.box("opal", 1.2, 0.06, d * 0.3, x, h + d * 0.045, d * 0.24, { rx: 0.18 });
+  } else {
+    b.box(wall, w, h + 0.9, d, 0, 0, 0);
+    b.box(roof, w - 0.7, 0.1, d - 0.7, 0, h + 0.84, 0);
+    b.box("panelDark", w + 0.15, 0.2, d + 0.15, 0, h + 0.85, 0);
+    for (let z = -d / 2 + 10; z < d / 2 - 4; z += 14) for (let x = -w / 2 + 10; x < w / 2 - 6; x += 12) b.box("opal", 4, 0.5, 2, x, h + 0.9, z);
+    for (let i = 0; i < w / 26; i++) b.box("housing", 4.4, 1.9, 2.4, -w / 2 + 14 + i * 24, h + 0.9, (i % 2 ? 1 : -1) * d * 0.2);
+  }
+  b.box("concrete", w + 0.2, 1.1, d + 0.2, 0, 0, 0);
+  for (const s of [-1, 1]) {
+    b.box("window", w * 0.94, 1.3, 0.1, 0, h - 2.6, (s * d) / 2);
+    for (let x = -w * 0.47; x <= w * 0.47; x += 2) b.box("trim", 0.1, 1.3, 0.2, x, h - 2.6, (s * d) / 2);
+    for (let x = -w / 2 + 9; x < w / 2 - 6; x += kind % 2 ? 22 : 9) {
+      b.box("housingDark", 3.4, 3.6, 0.16, x, 0.9, (s * d) / 2);
+      b.box("charcoal", 4, 0.5, 0.9, x, 4.6, (s * d) / 2 + s * 0.4);
+    }
+  }
+  b.box("window", 14, 6.4, 6, -w / 2 + 9, 0.6, d / 2 + 2.5);
+  b.box("render", 14.6, 0.5, 6.6, -w / 2 + 9, 7, d / 2 + 2.5);
+  b.box("render", 14.6, 0.9, 6.3, -w / 2 + 9, 3.2, d / 2 + 2.5);
+  b.box("yard", w + 24, 0.14, d + 44, 0, -0.14, 0);
+}
+
+/** Paved area with a raised kerb on the sides named, gullies and repair patches. */
+export function pad(b: SiteBuilder, colour: SiteColour, w: number, d: number, y: number, kerbs: string) {
+  b.box(colour, w, 0.12, d, 0, -0.1 + y, 0);
+  for (const [k, x, z, kw, kd] of [["n", 0, -d / 2, w, 0.18], ["s", 0, d / 2, w, 0.18], ["w", -w / 2, 0, 0.18, d], ["e", w / 2, 0, 0.18, d]] as const) if (kerbs.includes(k)) b.box("kerb", kw, 0.17, kd, x, y - 0.02, z);
+}
+
+/** Steel cover or gully grate set into the paving. */
+export function manhole(b: SiteBuilder, gully: boolean) {
+  if (gully) {
+    b.box("concrete", 0.7, 0.012, 0.7, 0, 0.02, 0);
+    for (let i = 0; i < 7; i++) b.box("charcoal", 0.5, 0.014, 0.035, 0, 0.022, -0.21 + i * 0.07);
+  } else {
+    b.cyl("concrete", 0.5, 0.012, 0, 0.02, 0, { seg: 24 });
+    b.cyl("steelDark", 0.33, 0.016, 0, 0.02, 0, { seg: 24 });
+  }
 }
